@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.94
+- Player: a focused OSD button keeps its round shape, with its ring in Jellyfin blue, in place
+  of the filled blue shape that grew on focus.
+
 ## 0.0.93
 - Player: the seek bar was drawn over the OSD, and its dark backing covered the buttons. The
   OSD now draws above it, and darkens behind its own buttons; the seek bar's backing stops

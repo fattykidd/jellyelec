@@ -226,6 +226,10 @@ def osd_icons():
     save(smooth(96, 96, lambda draw, s: draw.ellipse(
         (2 * s, 2 * s, 94 * s - 1, 94 * s - 1), fill=(255, 255, 255, 56),
         outline=(255, 255, 255, 230), width=4 * s)), "jellyelec-osd-button.png")
+    # Focused: the same circle, with the ring in Jellyfin blue (and a touch thicker).
+    save(smooth(96, 96, lambda draw, s: draw.ellipse(
+        (3 * s, 3 * s, 93 * s - 1, 93 * s - 1), fill=(0, 164, 220, 70),
+        outline=(0, 164, 220, 255), width=6 * s)), "jellyelec-osd-button-focus.png")
 
 
 # Weather -----------------------------------------------------------------------------
