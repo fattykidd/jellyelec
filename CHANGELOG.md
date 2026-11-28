@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.93
+- Player: the seek bar was drawn over the OSD, and its dark backing covered the buttons. The
+  OSD now draws above it, and darkens behind its own buttons; the seek bar's backing stops
+  above them.
+- The focused button's name gives way to "OK hides player info" while the stats show.
+
 ## 0.0.92
 - Player: the OSD shows at full brightness. The fade added in 0.0.89 to hide it behind Player
   info's stats was leaving the whole OSD dimmed; it's gone, and the stats sit over the OSD.

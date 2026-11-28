@@ -9,6 +9,8 @@
 -->
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
+    <!-- Above the seek bar, which is open at the same time -->
+    <zorder>2</zorder>
     <animation effect="fade" time="200">WindowOpen</animation>
     <animation effect="fade" time="200">WindowClose</animation>
     <!-- Player info's stats go when the OSD does -->
@@ -37,6 +39,15 @@
             <label>$INFO[System.Time]</label>
         </control>
 
+        <!-- Continues the seek bar's dark backing down behind the buttons -->
+        <control type="image">
+            <left>0</left>
+            <top>910</top>
+            <width>1920</width>
+            <height>170</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>F00B0C11</colordiffuse>
+        </control>
         <control type="grouplist" id="100">
             <left>96</left>
             <top>918</top>
@@ -208,7 +219,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Chapters</label>
-            <visible>Control.HasFocus(101)</visible>
+            <visible>Control.HasFocus(101) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -220,7 +231,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Back 10 seconds</label>
-            <visible>Control.HasFocus(102)</visible>
+            <visible>Control.HasFocus(102) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -232,7 +243,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Forward 30 seconds</label>
-            <visible>Control.HasFocus(104)</visible>
+            <visible>Control.HasFocus(104) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -244,7 +255,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Audio</label>
-            <visible>Control.HasFocus(105)</visible>
+            <visible>Control.HasFocus(105) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -256,7 +267,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Subtitles</label>
-            <visible>Control.HasFocus(106)</visible>
+            <visible>Control.HasFocus(106) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -268,7 +279,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Player info</label>
-            <visible>Control.HasFocus(107)</visible>
+            <visible>Control.HasFocus(107) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -280,7 +291,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>Stop</label>
-            <visible>Control.HasFocus(108)</visible>
+            <visible>Control.HasFocus(108) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>

@@ -14,7 +14,8 @@
     <controls>
 
         <!-- Darkens the bottom of the picture: a fade down to the logo, then nearly solid behind
-             the progress, the times and the OSD's buttons, so they read over bright scenes -->
+             the progress and the times, so they read over bright scenes. It stops above the
+             OSD's buttons; the OSD darkens behind them itself (this window can draw over it). -->
         <control type="image">
             <left>0</left>
             <top>400</top>
@@ -26,7 +27,7 @@
             <left>0</left>
             <top>799</top>
             <width>1920</width>
-            <height>281</height>
+            <height>111</height>
             <texture>jellyelec-white.png</texture>
             <colordiffuse>F00B0C11</colordiffuse>
         </control>
