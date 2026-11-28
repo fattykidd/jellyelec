@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.95
+- Subtitles stay off when a video starts, apart from forced ones (foreign-language dialogue
+  and signs): Kodi's "Preferred subtitle language" is set to Forced only once per box.
+- Settings > Subtitles: Forced only, Off, or Follow the file, in JellyELEC's picker.
+
 ## 0.0.94
 - Player: a focused OSD button keeps its round shape, with its ring in Jellyfin blue, in place
   of the filled blue shape that grew on focus.

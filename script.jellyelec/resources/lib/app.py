@@ -37,6 +37,7 @@ def run(splash):
         output_setup.upgrade_to_vp_mode()
         output_setup.apply_pending_dolby_vision()
         device_options.keep_box_name()
+        device_options.set_default_subtitles()
         closing_steps_due = False
     elif setup.run_before_sign_in():
         closing_steps_due = True

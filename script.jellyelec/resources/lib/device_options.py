@@ -1,18 +1,19 @@
 """Box options offered in Custom setup and in Settings: name, time zone, Wi-Fi, SSH, file
-sharing, Bluetooth and weather.
+sharing, Bluetooth, weather, and (in Settings) regional settings and subtitles.
 
 Each change_ or set_up_ function asks what it needs on screen, makes the change, and returns
 True if something changed. The *_summary functions say how each option is set right now.
 """
 
+import os
 import re
 import time
 
 import xbmc
 import xbmcgui
 
-from resources.lib import box_name, kodi_addons, kodi_settings, system_services
-from resources.lib.kodi import ADDON_NAME, log
+from resources.lib import box_name, kodi_addons, kodi_settings, picker, system_services
+from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log
 
 # Wi-Fi and Bluetooth pairing are done in CoreELEC's own settings screens.
 COREELEC_SETTINGS_ADDON = "service.coreelec.settings"
@@ -115,6 +116,67 @@ def region_settings():
 
 def change_region_setting(setting_id, name):
     return _pick(setting_id, name)
+
+
+# Subtitles ------------------------------------------------------------------------------
+
+# Kodi's "Preferred subtitle language" decides whether subtitles come on when a video starts.
+# Its own default shows any track the file marks as default, so subtitles were often on.
+SUBTITLE_SETTING = "locale.subtitlelanguage"
+SUBTITLE_CHOICES = (
+    ("forced_only", "Forced only", "Off, apart from the lines a film forces on, such as "
+                                   "foreign-language dialogue and signs"),
+    ("none", "Off", "No subtitles until you turn them on"),
+    ("original", "Follow the file", "Whatever the file marks as its default subtitles"),
+)
+DEFAULT_SUBTITLES = "forced_only"
+# Written once JellyELEC has set its default, so a later choice in Settings is left alone.
+SUBTITLES_MARKER = os.path.join(PROFILE_PATH, "subtitles_default_set")
+
+
+def subtitles_summary():
+    try:
+        current = kodi_settings.get_value(SUBTITLE_SETTING)
+    except kodi_settings.KodiSettingError:
+        return ""
+    names = {value: name for value, name, _detail in SUBTITLE_CHOICES}
+    return names.get(current, str(current))
+
+
+def change_subtitles():
+    """Pick Forced only, Off or Follow the file. Returns True if it changed."""
+    try:
+        current = kodi_settings.get_value(SUBTITLE_SETTING)
+    except kodi_settings.KodiSettingError as error:
+        log(f"Couldn't read the subtitle setting: {error}")
+        return False
+    values = [value for value, _name, _detail in SUBTITLE_CHOICES]
+    options = [(name, detail) for _value, name, detail in SUBTITLE_CHOICES]
+    choice = picker.choose("Subtitles", options, values.index(current) if current in values else -1)
+    if choice is None or values[choice] == current:
+        return False
+    try:
+        kodi_settings.set_value(SUBTITLE_SETTING, values[choice])
+    except kodi_settings.KodiSettingError as error:
+        log(f"Couldn't set the subtitle setting: {error}")
+        return False
+    log(f"Subtitles: {options[choice][0]}")
+    return True
+
+
+def set_default_subtitles():
+    """Once per box: subtitles to Forced only, in place of Kodi's own default."""
+    if os.path.exists(SUBTITLES_MARKER):
+        return
+    try:
+        kodi_settings.set_value(SUBTITLE_SETTING, DEFAULT_SUBTITLES)
+        log("Subtitles set to Forced only.")
+    except kodi_settings.KodiSettingError as error:
+        log(f"Couldn't set the subtitle setting: {error}")
+        return
+    os.makedirs(PROFILE_PATH, exist_ok=True)
+    with open(SUBTITLES_MARKER, "w", encoding="utf-8") as file:
+        file.write("1\n")
 
 
 # Time zone ----------------------------------------------------------------------------

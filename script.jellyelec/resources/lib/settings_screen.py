@@ -48,6 +48,7 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 CONNECTION = "connection"
 COLLECTIONS = "collections"
 MEDIA_DETAILS = "media_details"
+SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
 GUIDE_CORNER = "guide_corner"
 GUIDE_OK = "guide_ok"
@@ -108,6 +109,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             DOLBY_VISION: self._check_dolby_vision,
             COLLECTIONS: self._toggle_collections,
             MEDIA_DETAILS: self._toggle_media_details,
+            SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
             GUIDE_OK: self._change_guide_ok,
             REMOTE_CONTROL: self._toggle_remote_control,
@@ -156,6 +158,10 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(MEDIA_DETAILS, "Media details", media_details.style(),
                  "How a title's resolution, HDR format and audio are shown on the home screen and in "
                  "libraries: as badges, or as one line of text."),
+            _row(SUBTITLES, "Subtitles", device_options.subtitles_summary(),
+                 "Whether subtitles come on when a video starts. Forced only shows just the lines a "
+                 "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "
+                 "changes them for what's playing."),
             _row(GUIDE_CORNER, "Live TV guide: live picture", xbmcaddon.Addon().getSetting(GUIDE_CORNER_SETTING),
                  "Which top corner the live picture sits in while the guide is open."),
             _row(GUIDE_OK, "Live TV guide: OK on another channel", xbmcaddon.Addon().getSetting(GUIDE_OK_SETTING),
