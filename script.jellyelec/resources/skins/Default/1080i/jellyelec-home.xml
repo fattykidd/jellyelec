@@ -531,14 +531,16 @@
                     <textcolor>FFC3C5D0</textcolor>
                     <label>$INFO[Window.Property(spot_plot)]</label>
                 </control>
-                <control type="grouplist" id="130">
+                <!-- A plain group, not a grouplist: a grouplist would move focus between the two
+                     buttons itself, and home.py decides every move from them. -->
+                <control type="group" id="130">
                     <width>1100</width>
                     <height>56</height>
-                    <orientation>horizontal</orientation>
-                    <itemgap>16</itemgap>
                     <animation effect="fade" start="100" end="0" time="200" condition="String.IsEmpty(Window.Property(spot_buttons))">Conditional</animation>
                     <control type="button" id="131">
-                        <width min="180" max="500">auto</width>
+                        <left>0</left>
+                        <top>0</top>
+                        <width>200</width>
                         <height>56</height>
                         <textoffsetx>36</textoffsetx>
                         <align>center</align>
@@ -557,7 +559,9 @@
                         <visible>!String.IsEmpty(Window.Property(spot_play_label))</visible>
                     </control>
                     <control type="button" id="132">
-                        <width min="180" max="500">auto</width>
+                        <left>216</left>
+                        <top>0</top>
+                        <width>230</width>
                         <height>56</height>
                         <textoffsetx>36</textoffsetx>
                         <align>center</align>

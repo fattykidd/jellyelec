@@ -21,7 +21,7 @@ from resources.lib.kodi import ADDON_NAME, log
 from resources.lib.library import show_library
 from resources.lib.live_tv import show_live_tv
 from resources.lib.search import show_search
-from resources.lib.library_bar import LibraryBar
+from resources.lib.library_bar import FIRST_BUTTON_ID, LibraryBar
 from resources.lib.playback import play
 from resources.lib import media_details, weather
 from resources.lib.listitems import (
@@ -44,7 +44,6 @@ INFO_BUTTON = 132
 SPOTLIGHT_BUTTON_IDS = (PLAY_BUTTON, INFO_BUTTON)
 MOVES = (xbmcgui.ACTION_MOVE_UP, xbmcgui.ACTION_MOVE_DOWN, xbmcgui.ACTION_MOVE_LEFT, xbmcgui.ACTION_MOVE_RIGHT)
 RECENT_CHANNELS_ROW = 230
-ROW_STACK = 150
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
 RECENTLY_ADDED_ROW = 210
@@ -102,6 +101,7 @@ class HomeWindow(xbmcgui.WindowXML):
             self._spot_shown_at = time.monotonic()
             self._covered = 0  # how many of JellyELEC's screens are open over this one
             self._last_focus = None  # what had focus after the last key press
+            self._moved_focus_to = None  # where this key press sent focus (see onAction)
             self._open = True
             self._load_libraries()
             threading.Thread(target=self._cycle_spotlight, name="JellyELEC spotlight", daemon=True).start()
@@ -114,10 +114,17 @@ class HomeWindow(xbmcgui.WindowXML):
         # Kodi has already moved focus for this key by the time it gets here, so what had focus
         # before is kept from the last time round.
         before = self._last_focus
+        self._moved_focus_to = None
         try:
             self._handle_action(action.getId(), before)
         finally:
-            self._last_focus = self.getFocusId()
+            # Kodi applies setFocusId a moment later, so where this code sent focus is taken
+            # from _move_focus rather than asked for.
+            self._last_focus = self._moved_focus_to or self.getFocusId()
+
+    def _move_focus(self, control_id):
+        self.setFocusId(control_id)
+        self._moved_focus_to = control_id
 
     def _handle_action(self, action_id, before):
         self._spot_shown_at = time.monotonic()  # a key press restarts the spotlight's wait
@@ -134,8 +141,9 @@ class HomeWindow(xbmcgui.WindowXML):
 
         focus = self.getFocusId()
         if action_id in MOVES and focus in SPOTLIGHT_BUTTON_IDS and before in SPOTLIGHT_BUTTON_IDS:
-            # The buttons don't move focus themselves (the skin points them at themselves).
-            self._move_from_spotlight_buttons(focus, action_id)
+            # The buttons don't move focus themselves (the skin points them at themselves), so
+            # every move from them is decided here, from the button the key was pressed on.
+            self._move_from_spotlight_buttons(before, action_id)
         elif self._bar.follow_focus(focus):
             self._show_selected_library()
         elif focus in ROWS:
@@ -390,19 +398,21 @@ class HomeWindow(xbmcgui.WindowXML):
         """Up to the top bar; Down to the rows; Left and Right between Play and More info, and
         past them to the previous or next of the spotlight's titles."""
         if action_id == xbmcgui.ACTION_MOVE_UP:
-            self._bar.focus()
+            self._move_focus(FIRST_BUTTON_ID + self._bar.selected_index)
         elif action_id == xbmcgui.ACTION_MOVE_DOWN:
-            self.setFocusId(ROW_STACK)
-            focus = self.getFocusId()
-            if focus in ROWS:
-                self._update_spotlight(focus)
+            # To the first row with posters, named outright: Kodi applies setFocusId a moment
+            # later, so asking it what has focus straight after would still say the button.
+            row = next((row for row in ROWS if self.getControl(row).size()), None)
+            if row is not None:
+                self._move_focus(row)
+                self._update_spotlight(row)
         elif action_id == xbmcgui.ACTION_MOVE_LEFT:
             if button == INFO_BUTTON and self.getProperty("spot_play_label"):
-                self.setFocusId(PLAY_BUTTON)
+                self._move_focus(PLAY_BUTTON)
             else:
                 self._step_spotlight(-1)
         elif button == PLAY_BUTTON and self.getProperty("spot_info"):
-            self.setFocusId(INFO_BUTTON)
+            self._move_focus(INFO_BUTTON)
         else:
             self._step_spotlight(1)
 
@@ -412,7 +422,7 @@ class HomeWindow(xbmcgui.WindowXML):
             return
         self._spot_index = (self._spot_index + step) % len(self._spotlight)
         self._update_spotlight()
-        self.setFocusId(PLAY_BUTTON)
+        self._move_focus(PLAY_BUTTON)
         self._spot_shown_at = time.monotonic()
 
     def _use_spotlight(self, button):

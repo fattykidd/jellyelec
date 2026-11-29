@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.19
+- Spotlight buttons: Right from Play goes to More info (it had skipped to the next title), Left
+  from Play shows the previous title, and Down shows the focused poster in the spotlight. The
+  two buttons sit side by side at fixed widths, so only JellyELEC moves focus between them.
+
 ## 0.1.18
 - Spotlight layout: the details line sits in a dark pill, the resolution and audio badges show
   under it in every mode (their row keeps its place for titles without any), then four lines of
