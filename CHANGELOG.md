@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.10
+- Search: Up and Down move between the result rows (Movies, Shows, Episodes and so on),
+  skipping any row with no matches.
+
 ## 0.1.9
 - Search, from the new search button beside Settings on the home screen's top bar. One search
   across the whole server: an a-z keyboard on the left, and results on the right in rows

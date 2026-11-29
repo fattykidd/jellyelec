@@ -116,6 +116,8 @@ class SearchWindow(xbmcgui.WindowXML):
             self._go_back()
             return
         focus = self.getFocusId()
+        if focus in ROWS and action.getId() in (xbmcgui.ACTION_MOVE_UP, xbmcgui.ACTION_MOVE_DOWN):
+            focus = self._move_between_rows(focus, 1 if action.getId() == xbmcgui.ACTION_MOVE_DOWN else -1)
         if focus in ROWS:
             self._update_strip(focus)
         elif self.getProperty("strip_title"):
@@ -253,6 +255,18 @@ class SearchWindow(xbmcgui.WindowXML):
         if selected is None:
             return None, None
         return self._row_data[row].get(selected.getProperty("id"), (None, None))
+
+    def _move_between_rows(self, row, step):
+        """Up and Down between result rows, skipping empty ones. (Each row sits in its own group
+        with its heading, so the skin can't find the next row by itself.) Returns the row now
+        focused."""
+        index = ROWS.index(row) + step
+        while 0 <= index < len(ROWS):
+            if self.getControl(ROWS[index]).size():
+                self.setFocusId(ROWS[index])
+                return ROWS[index]
+            index += step
+        return row
 
     # The strip ----------------------------------------------------------------------
 
