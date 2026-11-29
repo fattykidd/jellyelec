@@ -1,6 +1,7 @@
 dist/
 __pycache__/
 *.pyc
+# image/inspect.sh's report, and the folder it's unpacked into
 p3i-report.tar.gz
-image/downloads/
 p3i-report/
+image/downloads/

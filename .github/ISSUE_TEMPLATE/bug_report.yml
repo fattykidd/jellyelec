@@ -1,0 +1,101 @@
+name: Something isn't working
+description: Report a problem with JellyELEC.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying JellyELEC and taking the time to report this. The more of this form
+        you fill in, the quicker it can be tracked down.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see instead.
+      placeholder: Pressing Play on a show's info page says "Couldn't get playback details from the server." I expected the next episode to start.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The steps, starting from the home screen. Say if it happens every time or only sometimes.
+      placeholder: |
+        1. Go to TV Shows
+        2. Open The Sandman from Recently Added
+        3. Press Play
+    validations:
+      required: true
+
+  - type: input
+    id: jellyelec-version
+    attributes:
+      label: JellyELEC version
+      description: Shown at the bottom left of Settings, and next to Settings › Updates › Check for updates.
+      placeholder: "0.1.21"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options:
+        - The JellyELEC image from Releases
+        - The add-on on my own CoreELEC (p3i or other)
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: box
+    attributes:
+      label: Box
+      placeholder: Ugoos AM6B+
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How is the box connected?
+      description: Settings › Picture and sound › Connected to.
+      options:
+        - Straight to the TV
+        - Through an AV receiver
+        - Receiver and video processor
+        - Not sure
+    validations:
+      required: false
+
+  - type: input
+    id: jellyfin-version
+    attributes:
+      label: Jellyfin server version
+      description: In Jellyfin's web page, Dashboard › General.
+      placeholder: "10.11.3"
+    validations:
+      required: false
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        A log helps more than anything else. Turn on Settings › Network and sharing › File
+        sharing, then from a computer on the same network open the box's **Logfiles** share
+        (`\\JELLYELEC\Logfiles` on Windows, `smb://jellyelec/Logfiles` on Mac or Linux) and
+        drag the newest zip into this box. Do it soon after the problem happens, as the log
+        only goes back so far.
+    validations:
+      required: false
+
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Photos or video
+      description: A photo of the screen, or a short clip, is often the quickest way to show it.
+    validations:
+      required: false

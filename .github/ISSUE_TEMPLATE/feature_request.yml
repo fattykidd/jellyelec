@@ -1,0 +1,27 @@
+name: An idea
+description: Suggest something JellyELEC could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What it would let you do, and where in JellyELEC you'd expect to find it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What you do now without it, or what gets in the way.
+    validations:
+      required: false
+
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures
+      description: A sketch, a photo, or a screenshot of another app that does it, if you have one.
+    validations:
+      required: false
