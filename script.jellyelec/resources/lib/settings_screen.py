@@ -9,6 +9,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import (
+    addon_tools,
     appliance,
     box_name,
     build_info,
@@ -68,6 +69,8 @@ SIGN_OUT_ROW = "sign_out"
 POWER = "power"
 EXIT_TO_KODI_ROW = "exit_to_kodi"
 UPDATES = "updates"
+UPDATE_ADDONS = "update_addons"
+INSTALL_ZIP = "install_zip"
 
 
 def show_settings(connection):
@@ -126,6 +129,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             POWER: self._show_power_menu,
             EXIT_TO_KODI_ROW: self._exit_to_kodi,
             UPDATES: self._check_for_updates,
+            UPDATE_ADDONS: addon_tools.update_addons,
+            INSTALL_ZIP: addon_tools.install_from_zip,
         }
         selected = self.getControl(SETTINGS_LIST).getSelectedItem()
         key = selected.getProperty("key")
@@ -204,6 +209,14 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Look for a newer JellyELEC on GitHub and install it: the add-on, or a system update "
                  "(a newer p3i with JellyELEC built in) that installs with a restart. JellyELEC also "
                  "checks once a day and mentions it when there's one."),
+            _row(UPDATE_ADDONS, "Update add-ons", "",
+                 "Have Kodi check its add-on repositories and install any updates, such as for the "
+                 "weather or FFmpeg Direct. Add-ons don't update on their own, so nothing changes "
+                 "unless you ask."),
+            _row(INSTALL_ZIP, "Install from a zip file", "",
+                 "Install an add-on from a zip file on the box, a USB drive or a network share, "
+                 "such as a JellyELEC test build. Copy zips into the Downloads share in Files "
+                 "(Samba) to find them under Home folder."),
             _row(POWER, "Power", "",
                  "Restart or power off the box."),
             _row(EXIT_TO_KODI_ROW, "Exit to Kodi", "",

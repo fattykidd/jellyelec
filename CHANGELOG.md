@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.98
+- Settings > Update add-ons: Kodi checks its repositories and installs any add-on updates,
+  then JellyELEC lists what changed. Automatic updates stay off otherwise; a skin update is
+  re-patched straight away, with a restart to finish.
+- Settings > Install from a zip file: Kodi's zip install, asking to allow "Unknown sources"
+  first if it's off.
+
 ## 0.0.97
 - Live TV in the v2 look: channel logos on dark tiles, rounded focus with a ring, a blue
   progress bar and "Watching" for the channel playing, and on the right the live picture

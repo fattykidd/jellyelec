@@ -59,7 +59,8 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
   video processors, and p3i's "DV Output Signal Type for Video Processor" (HDR10 4:2:2 12-bit).
 - **Settings** covers all of that, plus movie collections, how media details show (badges or
   text), Live TV guide options, remote control from other devices (for the Unfolded Circle Kodi
-  integration), regional settings, updates, power, and Exit to Kodi.
+  integration), regional settings, subtitles, updates (JellyELEC and add-ons), installing
+  add-ons from zip files, power, and Exit to Kodi.
 
 ### Appliance
 - Opens when the box starts and reopens if it ever closes. JellyELEC's splash covers every gap,
