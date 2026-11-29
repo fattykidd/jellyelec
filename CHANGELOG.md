@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.97
+- Live TV in the v2 look: channel logos on dark tiles, rounded focus with a ring, a blue
+  progress bar and "Watching" for the channel playing, and on the right the live picture
+  (framed in Jellyfin blue) or, when nothing's playing, the programme's own picture from the
+  guide data (or the channel's logo), with the title, time, plot and what's next.
+- Specials read "Special · Name" in place of "S0 · Name".
+
 ## 0.0.96
 - Episodes screen in the v2 look: the show's fanart and clear logo, seasons as a bar with a
   blue pill and underline, episode rows with rounded thumbnails, progress bars and a check for

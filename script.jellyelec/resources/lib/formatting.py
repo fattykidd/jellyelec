@@ -124,14 +124,18 @@ def episode_line(item):
 
 
 def episode_heading(item):
-    """S1 E2  ·  Episode name, for an episode's detail page. "" for anything else."""
+    """S1 E2  ·  Episode name (Special  ·  Name, for specials), for episodes. "" for anything else."""
     if item.get("Type") != "Episode":
         return ""
     numbers = []
-    if item.get("ParentIndexNumber") is not None:
-        numbers.append(f"S{item['ParentIndexNumber']}")
-    if item.get("IndexNumber") is not None:
-        numbers.append(f"E{item['IndexNumber']}")
+    if item.get("ParentIndexNumber") == 0:
+        # Season 0 is Specials.
+        numbers.append("Special")
+    else:
+        if item.get("ParentIndexNumber") is not None:
+            numbers.append(f"S{item['ParentIndexNumber']}")
+        if item.get("IndexNumber") is not None:
+            numbers.append(f"E{item['IndexNumber']}")
     parts = [" ".join(numbers), item.get("Name", "")]
     return "  ·  ".join(part for part in parts if part)
 

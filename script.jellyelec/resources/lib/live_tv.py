@@ -19,6 +19,9 @@ from resources.lib.live_playback import FFMPEG_DIRECT, LiveSession
 # Control IDs, matching jellyelec-livetv.xml.
 CHANNEL_LIST = 700
 
+# The programme picture on the right is 760 wide; twice that keeps it sharp on a 4K screen.
+PROGRAM_IMAGE_WIDTH = 1520
+
 # How far ahead to look for each channel's next programme.
 GUIDE_LOOKAHEAD = timedelta(hours=6)
 
@@ -201,6 +204,13 @@ class LiveTvWindow(xbmcgui.WindowXML):
 
     # Details panel ----------------------------------------------------------------
 
+    def _program_image(self, program):
+        """The programme's own picture from the guide data, when it has one."""
+        tag = (program.get("ImageTags") or {}).get("Primary")
+        if not tag or not program.get("Id"):
+            return ""
+        return self.client.image_url(program["Id"], "Primary", tag, max_width=PROGRAM_IMAGE_WIDTH)
+
     def _update_panel(self, position=None):
         """Show a channel's current programme in detail on the right.
 
@@ -221,6 +231,7 @@ class LiveTvWindow(xbmcgui.WindowXML):
         self.setProperty("now_episode", current.get("EpisodeTitle", ""))
         self.setProperty("now_time", item.getProperty("now_time"))
         self.setProperty("now_plot", current.get("Overview", ""))
+        self.setProperty("now_image", self._program_image(current))
         next_title = item.getProperty("next_title")
         next_time = item.getProperty("next_time")
         self.setProperty("next_line", f"Next: {next_title}  ·  {next_time}" if next_title else "")
