@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.7
+- Picker panel: the focused option's blue pill has smooth round ends. Its rounded edge was
+  being stretched from the wrong part of the texture, which left the ends jagged.
+
 ## 0.1.6
 - The picker panel (Power, Version and the other lists) dims the screen beside it and is solid,
   as the other popups are, so the screen behind no longer shows through. During playback it
