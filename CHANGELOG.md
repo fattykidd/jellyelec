@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.20
+- Chapter list (Back during a movie or episode) restyled to match: the picture fades to dark
+  behind it as under the seek bar, rounded cards with the purple ring, the chapter's number on
+  a dark tile when Jellyfin has no picture for it, "Playing now" on the chapter that's playing,
+  and a pill Stop button.
+
 ## 0.1.19
 - Spotlight buttons: Right from Play goes to More info (it had skipped to the next title), Left
   from Play shows the previous title, and Down shows the focused poster in the spotlight. The
