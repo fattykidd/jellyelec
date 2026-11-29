@@ -1,13 +1,21 @@
-"""The episodes screen: a season bar along the top and that season's episodes below."""
+"""The episodes screen: the show's seasons along the top, that season's episodes below, and
+the focused episode's details on the right (heading, Ends at, resolution and audio, plot).
+
+OK on an episode opens its detail page. Back from the episodes goes up to the seasons; Back
+from the seasons closes the screen.
+"""
+
+from datetime import datetime, timezone
 
 import xbmc
 import xbmcgui
 
+from resources.lib import media_details
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
-from resources.lib.formatting import meta_line
+from resources.lib.formatting import ends_at_text, episode_heading, spotlight_meta
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
-from resources.lib.listitems import backdrop_url, episode_item, episode_thumb_url
+from resources.lib.listitems import backdrop_url, episode_item, logo_url
 
 # Control IDs, matching jellyelec-episodes.xml.
 SEASON_BAR = 600
@@ -36,6 +44,7 @@ class EpisodesWindow(xbmcgui.WindowXML):
     _loaded = False
     _shown_season_id = None
     _episodes = None  # Jellyfin data for the listed episodes, keyed by item ID
+    _media = None  # loads the focused episode's resolution and audio
 
     # Kodi events ------------------------------------------------------------------
 
@@ -44,13 +53,15 @@ class EpisodesWindow(xbmcgui.WindowXML):
         if self._loaded:
             return
         self._loaded = True
+        self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
         self.setProperty("series_name", self.series.get("Name", ""))
+        self.setProperty("logo", logo_url(self.client, self.series) or "")
         self.setProperty("backdrop", backdrop_url(self.client, self.series) or "")
         self._load_seasons()
 
     def onAction(self, action):
         if action.getId() in CLOSE_ACTIONS:
-            self.close()
+            self._go_back()
             return
         focus = self.getFocusId()
         if focus == SEASON_BAR:
@@ -61,6 +72,16 @@ class EpisodesWindow(xbmcgui.WindowXML):
     def onClick(self, control_id):
         if control_id == EPISODE_LIST:
             self._open_selected_episode()
+        elif control_id == SEASON_BAR:
+            self._focus_episodes()
+
+    def _go_back(self):
+        """From the episodes, up to the seasons; from the seasons, close."""
+        if self.getFocusId() == EPISODE_LIST:
+            self.setFocusId(SEASON_BAR)
+            return
+        self._media.cancel()
+        self.close()
 
     # Seasons ----------------------------------------------------------------------
 
@@ -88,7 +109,7 @@ class EpisodesWindow(xbmcgui.WindowXML):
         # load the chosen season directly.
         bar.selectItem(start_position)
         self._show_season(seasons[start_position]["Id"])
-        self.setFocusId(EPISODE_LIST if self.getControl(EPISODE_LIST).size() else SEASON_BAR)
+        self._focus_episodes()
 
     def _show_selected_season(self):
         """Load the season highlighted in the bar, unless it's already showing."""
@@ -112,10 +133,13 @@ class EpisodesWindow(xbmcgui.WindowXML):
         episode_list.addItems([episode_item(self.client, episode) for episode in episodes])
         self._update_episode_panel(0)
 
+    def _focus_episodes(self):
+        self.setFocusId(EPISODE_LIST if self.getControl(EPISODE_LIST).size() else SEASON_BAR)
+
     # Episodes ---------------------------------------------------------------------
 
     def _update_episode_panel(self, position=None):
-        """Show an episode's picture and details on the right.
+        """Show an episode's details on the right.
 
         position: which episode to show. Leave it out to use the one highlighted in the list.
         """
@@ -125,10 +149,17 @@ class EpisodesWindow(xbmcgui.WindowXML):
         selected = episode_list.getListItem(position) if 0 <= position < episode_list.size() else None
 
         data = (self._episodes.get(selected.getProperty("id")) if selected else None) or {}
-        self.setProperty("episode_title", selected.getLabel() if selected else "")
-        self.setProperty("episode_meta", meta_line(data))
+        parts = [spotlight_meta(data), ends_at_text(data, datetime.now(timezone.utc))] if data else []
+        self.setProperty("episode_heading", episode_heading(data) if data else "")
+        self.setProperty("episode_meta", "  ·  ".join(part for part in parts if part))
         self.setProperty("episode_plot", data.get("Overview", ""))
-        self.setProperty("episode_thumb", (episode_thumb_url(self.client, data) if data else None) or "")
+        media_details.show(self, "episode", self._media.request(data["Id"]) if data else None)
+
+    def _show_media_info(self, item_id, info):
+        """The focused episode's resolution and audio, once loaded (from another thread)."""
+        selected = self.getControl(EPISODE_LIST).getSelectedItem()
+        if selected is not None and selected.getProperty("id") == item_id:
+            media_details.show(self, "episode", info)
 
     def _open_selected_episode(self):
         episode_list = self.getControl(EPISODE_LIST)

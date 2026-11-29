@@ -127,11 +127,13 @@ def season_item(client, data):
 
 
 def episode_item(client, data):
-    """An episode for the episode list: numbered title, its own picture, and watch status."""
+    """An episode for the episode list: numbered title, its own picture, and watch status
+    (also as the watched property, for a check mark)."""
     item = media_item(client, data)
     number = data.get("IndexNumber")
     item.setLabel(f"{number}. {data.get('Name', '')}" if number is not None else data.get("Name", ""))
     item.setProperty("status", watch_status(data))
+    item.setProperty("watched", "true" if (data.get("UserData") or {}).get("Played") else "")
     if data.get("RunTimeTicks"):
         item.setProperty("runtime", runtime_text(data["RunTimeTicks"]))
     thumb = episode_thumb_url(client, data)

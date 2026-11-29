@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.96
+- Episodes screen in the v2 look: the show's fanart and clear logo, seasons as a bar with a
+  blue pill and underline, episode rows with rounded thumbnails, progress bars and a check for
+  watched ones, and the focused episode's details on the right (S1 E2 · Name, Ends at,
+  resolution and audio badges, plot). Back goes up to the seasons, then closes.
+- Detail page: the plot starts just under the last detail line, so shows (no director or media
+  badges) no longer have a gap above it, and get more room for the plot.
+
 ## 0.0.95
 - Subtitles stay off when a video starts, apart from forced ones (foreign-language dialogue
   and signs): Kodi's "Preferred subtitle language" is set to Forced only once per box.

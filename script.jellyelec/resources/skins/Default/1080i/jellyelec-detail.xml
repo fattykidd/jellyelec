@@ -345,17 +345,67 @@
             </control>
         </control>
 
-        <!-- Plot, in its own space above the buttons -->
+        <!-- Plot, starting just under the last of the details above (detail.py counts them into
+             detail_lines: titles with fewer, like shows, get more room for the plot) -->
         <control type="textbox">
             <left>96</left>
-            <top>484</top>
+            <top>304</top>
             <width>1000</width>
-            <height>108</height>
+            <height>288</height>
             <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
             <font>JE_Body</font>
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFD5D6DE</textcolor>
             <label>$INFO[Window.Property(plot)]</label>
+            <visible>String.IsEqual(Window.Property(detail_lines),1)</visible>
+        </control>
+        <control type="textbox">
+            <left>96</left>
+            <top>348</top>
+            <width>1000</width>
+            <height>244</height>
+            <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+            <font>JE_Body</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window.Property(plot)]</label>
+            <visible>String.IsEqual(Window.Property(detail_lines),2)</visible>
+        </control>
+        <control type="textbox">
+            <left>96</left>
+            <top>392</top>
+            <width>1000</width>
+            <height>200</height>
+            <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+            <font>JE_Body</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window.Property(plot)]</label>
+            <visible>String.IsEqual(Window.Property(detail_lines),3)</visible>
+        </control>
+        <control type="textbox">
+            <left>96</left>
+            <top>436</top>
+            <width>1000</width>
+            <height>156</height>
+            <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+            <font>JE_Body</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window.Property(plot)]</label>
+            <visible>String.IsEqual(Window.Property(detail_lines),4)</visible>
+        </control>
+        <control type="textbox">
+            <left>96</left>
+            <top>480</top>
+            <width>1000</width>
+            <height>112</height>
+            <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+            <font>JE_Body</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window.Property(plot)]</label>
+            <visible>String.IsEqual(Window.Property(detail_lines),5)</visible>
         </control>
 
         <!-- Buttons: pills sized to their labels, Jellyfin blue when focused -->

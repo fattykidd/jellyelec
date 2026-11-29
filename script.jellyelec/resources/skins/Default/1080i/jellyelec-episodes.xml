@@ -1,210 +1,370 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    JellyELEC episodes screen: season bar along the top, episodes below,
-    and the focused episode's picture and details on the right.
+    JellyELEC episodes screen: the show's seasons along the top, that season's episodes below,
+    and the focused episode's details on the right.
     Control IDs here must match the constants in resources/lib/episodes.py:
       600  season bar
       610  episode list
-    The right-hand panel is filled by episodes.py through window properties (episode_*).
+    The rest is filled by episodes.py through window properties (logo, backdrop, episode_*).
 -->
 <window>
     <defaultcontrol always="true">610</defaultcontrol>
-    <backgroundcolor>0xFF101418</backgroundcolor>
+    <backgroundcolor>0xFF0B0C11</backgroundcolor>
     <controls>
 
-        <!-- Show backdrop, faint -->
+        <!-- The show's fanart, dimmed behind everything, and darker toward the bottom -->
         <control type="image">
             <left>0</left>
             <top>0</top>
             <width>1920</width>
             <height>1080</height>
             <aspectratio>scale</aspectratio>
-            <colordiffuse>26FFFFFF</colordiffuse>
+            <colordiffuse>59FFFFFF</colordiffuse>
+            <fadetime>400</fadetime>
             <texture background="true">$INFO[Window.Property(backdrop)]</texture>
         </control>
-
-        <!-- Show name -->
-        <control type="label">
-            <left>80</left>
-            <top>40</top>
-            <width>1760</width>
-            <height>60</height>
-            <aligny>center</aligny>
-            <textcolor>FFFFFFFF</textcolor>
-            <label>$INFO[Window.Property(series_name)]</label>
+        <control type="image">
+            <left>0</left>
+            <top>480</top>
+            <width>1920</width>
+            <height>600</height>
+            <texture>jellyelec-fade-bottom.png</texture>
+            <colordiffuse>B3FFFFFF</colordiffuse>
         </control>
 
-        <!-- Season bar -->
+        <!-- Clear logo, or the show's name -->
+        <control type="image">
+            <left>96</left>
+            <top>40</top>
+            <width>520</width>
+            <height>110</height>
+            <aspectratio align="left" aligny="center">keep</aspectratio>
+            <fadetime>300</fadetime>
+            <texture background="true">$INFO[Window.Property(logo)]</texture>
+            <visible>!String.IsEmpty(Window.Property(logo))</visible>
+        </control>
+        <control type="label">
+            <left>96</left>
+            <top>40</top>
+            <width>1200</width>
+            <height>110</height>
+            <aligny>center</aligny>
+            <font>JE_TitleSmall</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[Window.Property(series_name)]</label>
+            <visible>String.IsEmpty(Window.Property(logo))</visible>
+        </control>
+
+        <!-- Clock -->
+        <control type="label">
+            <left>1530</left>
+            <top>40</top>
+            <width>294</width>
+            <height>64</height>
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>JE_Clock</font>
+            <shadowcolor>B3000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[System.Time]</label>
+        </control>
+
+        <!-- Seasons -->
         <control type="list" id="600">
-            <left>80</left>
-            <top>110</top>
-            <width>1760</width>
-            <height>70</height>
+            <left>86</left>
+            <top>170</top>
+            <width>1750</width>
+            <height>64</height>
             <orientation>horizontal</orientation>
             <ondown>610</ondown>
-            <scrolltime>200</scrolltime>
-            <itemlayout width="220" height="70">
+            <scrolltime tween="cubic" easing="out">200</scrolltime>
+            <itemlayout width="230" height="64">
                 <control type="label">
                     <left>0</left>
                     <top>0</top>
-                    <width>200</width>
+                    <width>220</width>
                     <height>60</height>
                     <align>center</align>
                     <aligny>center</aligny>
-                    <textcolor>FF8A93A0</textcolor>
+                    <font>JE_Label</font>
+                    <shadowcolor>E6000000</shadowcolor>
+                    <textcolor>FFB7B9C6</textcolor>
                     <label>$INFO[ListItem.Label]</label>
                 </control>
             </itemlayout>
-            <focusedlayout width="220" height="70">
-                <control type="label">
-                    <left>0</left>
-                    <top>0</top>
-                    <width>200</width>
-                    <height>60</height>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <label>$INFO[ListItem.Label]</label>
-                </control>
+            <focusedlayout width="230" height="64">
+                <!-- While the bar has focus: a blue pill. Otherwise: the season showing, underlined. -->
                 <control type="image">
-                    <left>50</left>
-                    <top>60</top>
-                    <width>100</width>
-                    <height>4</height>
-                    <texture>jellyelec-white.png</texture>
-                    <colordiffuse>FFAA5CC3</colordiffuse>
+                    <left>10</left>
+                    <top>4</top>
+                    <width>200</width>
+                    <height>52</height>
+                    <texture border="26">jellyelec-pill.png</texture>
+                    <colordiffuse>FF00A4DC</colordiffuse>
                     <visible>Control.HasFocus(600)</visible>
                 </control>
                 <control type="image">
-                    <left>50</left>
-                    <top>60</top>
+                    <left>60</left>
+                    <top>58</top>
                     <width>100</width>
                     <height>4</height>
                     <texture>jellyelec-white.png</texture>
-                    <colordiffuse>FF6B7480</colordiffuse>
+                    <colordiffuse>FF00A4DC</colordiffuse>
                     <visible>!Control.HasFocus(600)</visible>
+                </control>
+                <control type="label">
+                    <left>0</left>
+                    <top>0</top>
+                    <width>220</width>
+                    <height>60</height>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_LabelBold</font>
+                    <shadowcolor>E6000000</shadowcolor>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
                 </control>
             </focusedlayout>
         </control>
 
-        <!-- Episode list -->
+        <!-- Episodes -->
         <control type="list" id="610">
-            <left>80</left>
-            <top>210</top>
+            <left>84</left>
+            <top>262</top>
             <width>1000</width>
-            <height>840</height>
+            <height>800</height>
             <orientation>vertical</orientation>
             <onup>600</onup>
-            <scrolltime>200</scrolltime>
-            <itemlayout width="1000" height="168">
+            <scrolltime tween="cubic" easing="out">200</scrolltime>
+            <itemlayout width="1000" height="200">
                 <control type="image">
-                    <left>0</left>
-                    <top>12</top>
-                    <width>256</width>
-                    <height>144</height>
+                    <left>12</left>
+                    <top>10</top>
+                    <width>300</width>
+                    <height>169</height>
                     <aspectratio>scale</aspectratio>
-                    <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                    <colordiffuse>D9FFFFFF</colordiffuse>
+                    <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(thumb)]</texture>
+                </control>
+                <control type="progress">
+                    <left>24</left>
+                    <top>164</top>
+                    <width>276</width>
+                    <height>6</height>
+                    <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                    <midtexture colordiffuse="FFD5D6DE">jellyelec-white.png</midtexture>
+                    <info>ListItem.PercentPlayed</info>
+                    <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                </control>
+                <!-- Watched: a check in the corner -->
+                <control type="image">
+                    <left>266</left>
+                    <top>18</top>
+                    <width>38</width>
+                    <height>38</height>
+                    <texture>jellyelec-icon-check-on.png</texture>
+                    <colordiffuse>FF00A4DC</colordiffuse>
+                    <visible>!String.IsEmpty(ListItem.Property(watched))</visible>
                 </control>
                 <control type="label">
-                    <left>290</left>
-                    <top>30</top>
-                    <width>700</width>
-                    <height>40</height>
-                    <textcolor>FFCFD6DE</textcolor>
+                    <left>340</left>
+                    <top>46</top>
+                    <width>640</width>
+                    <height>44</height>
+                    <font>JE_Label</font>
+                    <shadowcolor>E6000000</shadowcolor>
+                    <textcolor>FFD5D6DE</textcolor>
+                    <scroll>false</scroll>
                     <label>$INFO[ListItem.Label]</label>
                 </control>
                 <control type="label">
-                    <left>290</left>
-                    <top>80</top>
-                    <width>700</width>
+                    <left>340</left>
+                    <top>94</top>
+                    <width>640</width>
                     <height>36</height>
-                    <textcolor>FF6B7480</textcolor>
+                    <font>JE_Small</font>
+                    <shadowcolor>E6000000</shadowcolor>
+                    <textcolor>FF8D90A0</textcolor>
                     <label>$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]</label>
                 </control>
             </itemlayout>
-            <focusedlayout width="1000" height="168">
+            <focusedlayout width="1000" height="200">
                 <control type="image">
-                    <left>-10</left>
+                    <left>4</left>
                     <top>2</top>
-                    <width>1010</width>
-                    <height>164</height>
-                    <texture>jellyelec-white.png</texture>
-                    <colordiffuse>1FFFFFFF</colordiffuse>
-                    <visible>Control.HasFocus(610)</visible>
-                </control>
-                <control type="image">
-                    <left>-6</left>
-                    <top>6</top>
-                    <width>268</width>
-                    <height>156</height>
-                    <texture>jellyelec-white.png</texture>
+                    <width>316</width>
+                    <height>185</height>
+                    <texture border="18">jellyelec-ring.png</texture>
                     <colordiffuse>FFAA5CC3</colordiffuse>
                     <visible>Control.HasFocus(610)</visible>
                 </control>
                 <control type="image">
-                    <left>0</left>
-                    <top>12</top>
-                    <width>256</width>
-                    <height>144</height>
+                    <left>12</left>
+                    <top>10</top>
+                    <width>300</width>
+                    <height>169</height>
                     <aspectratio>scale</aspectratio>
-                    <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                    <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(thumb)]</texture>
+                </control>
+                <control type="progress">
+                    <left>24</left>
+                    <top>164</top>
+                    <width>276</width>
+                    <height>6</height>
+                    <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                    <midtexture colordiffuse="FFAA5CC3">jellyelec-white.png</midtexture>
+                    <info>ListItem.PercentPlayed</info>
+                    <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                </control>
+                <!-- Watched: a check in the corner -->
+                <control type="image">
+                    <left>266</left>
+                    <top>18</top>
+                    <width>38</width>
+                    <height>38</height>
+                    <texture>jellyelec-icon-check-on.png</texture>
+                    <colordiffuse>FF00A4DC</colordiffuse>
+                    <visible>!String.IsEmpty(ListItem.Property(watched))</visible>
                 </control>
                 <control type="label">
-                    <left>290</left>
-                    <top>30</top>
-                    <width>700</width>
-                    <height>40</height>
+                    <left>340</left>
+                    <top>46</top>
+                    <width>640</width>
+                    <height>44</height>
+                    <font>JE_LabelBold</font>
+                    <shadowcolor>E6000000</shadowcolor>
                     <textcolor>FFFFFFFF</textcolor>
+                    <scroll>true</scroll>
                     <label>$INFO[ListItem.Label]</label>
                 </control>
                 <control type="label">
-                    <left>290</left>
-                    <top>80</top>
-                    <width>700</width>
+                    <left>340</left>
+                    <top>94</top>
+                    <width>640</width>
                     <height>36</height>
-                    <textcolor>FF8A93A0</textcolor>
+                    <font>JE_Small</font>
+                    <shadowcolor>E6000000</shadowcolor>
+                    <textcolor>FF8D90A0</textcolor>
                     <label>$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]</label>
                 </control>
             </focusedlayout>
         </control>
 
-        <!-- Focused episode details, on the right -->
-        <control type="group">
-            <left>1160</left>
-            <top>220</top>
-            <control type="image">
-                <left>0</left>
-                <top>0</top>
+        <!-- The focused episode: S1 E2 · Name, details with Ends at, resolution and audio, plot -->
+        <control type="grouplist">
+            <left>1150</left>
+            <top>282</top>
+            <width>680</width>
+            <height>220</height>
+            <orientation>vertical</orientation>
+            <itemgap>10</itemgap>
+            <control type="label">
                 <width>680</width>
-                <height>383</height>
-                <aspectratio>scale</aspectratio>
-                <fadetime>200</fadetime>
-                <texture background="true">$INFO[Window.Property(episode_thumb)]</texture>
+                <height>96</height>
+                <aligny>bottom</aligny>
+                <wrapmultiline>true</wrapmultiline>
+                <font>JE_Heading</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFF2F2F5</textcolor>
+                <label>$INFO[Window.Property(episode_heading)]</label>
             </control>
             <control type="label">
-                <left>0</left>
-                <top>405</top>
                 <width>680</width>
-                <height>50</height>
-                <textcolor>FFFFFFFF</textcolor>
-                <label>$INFO[Window.Property(episode_title)]</label>
-            </control>
-            <control type="label">
-                <left>0</left>
-                <top>455</top>
-                <width>680</width>
-                <height>40</height>
-                <textcolor>FFCFD6DE</textcolor>
+                <height>36</height>
+                <font>JE_Label</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFE6E7EC</textcolor>
                 <label>$INFO[Window.Property(episode_meta)]</label>
+                <visible>!String.IsEmpty(Window.Property(episode_meta))</visible>
             </control>
-            <control type="textbox">
-                <left>0</left>
-                <top>505</top>
+            <control type="label">
                 <width>680</width>
-                <height>320</height>
-                <textcolor>FFAAB2BC</textcolor>
-                <label>$INFO[Window.Property(episode_plot)]</label>
+                <height>36</height>
+                <font>JE_LabelBold</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFF2F2F5</textcolor>
+                <label>$INFO[Window.Property(episode_media)]</label>
+                <visible>!String.IsEmpty(Window.Property(episode_media))</visible>
             </control>
+            <control type="grouplist">
+                <width>680</width>
+                <height>36</height>
+                <orientation>horizontal</orientation>
+                <itemgap>10</itemgap>
+                <visible>!String.IsEmpty(Window.Property(episode_badge_1))</visible>
+                <control type="button">
+                    <width min="44" max="420">auto</width>
+                    <height>36</height>
+                    <textoffsetx>12</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_Kicker</font>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
+                    <texturenofocus border="10">jellyelec-badge-filled.png</texturenofocus>
+                    <texturefocus border="10">jellyelec-badge-filled.png</texturefocus>
+                    <enable>false</enable>
+                    <label>$INFO[Window.Property(episode_badge_1)]</label>
+                    <visible>!String.IsEmpty(Window.Property(episode_badge_1))</visible>
+                </control>
+                <control type="button">
+                    <width min="44" max="420">auto</width>
+                    <height>36</height>
+                    <textoffsetx>12</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_Kicker</font>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
+                    <texturenofocus border="10">jellyelec-badge-filled.png</texturenofocus>
+                    <texturefocus border="10">jellyelec-badge-filled.png</texturefocus>
+                    <enable>false</enable>
+                    <label>$INFO[Window.Property(episode_badge_2)]</label>
+                    <visible>!String.IsEmpty(Window.Property(episode_badge_2))</visible>
+                </control>
+                <control type="button">
+                    <width min="44" max="420">auto</width>
+                    <height>36</height>
+                    <textoffsetx>12</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_Kicker</font>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
+                    <texturenofocus border="10">jellyelec-badge-filled.png</texturenofocus>
+                    <texturefocus border="10">jellyelec-badge-filled.png</texturefocus>
+                    <enable>false</enable>
+                    <label>$INFO[Window.Property(episode_badge_3)]</label>
+                    <visible>!String.IsEmpty(Window.Property(episode_badge_3))</visible>
+                </control>
+                <control type="button">
+                    <width min="44" max="420">auto</width>
+                    <height>36</height>
+                    <textoffsetx>12</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_Kicker</font>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
+                    <texturenofocus border="10">jellyelec-badge-filled.png</texturenofocus>
+                    <texturefocus border="10">jellyelec-badge-filled.png</texturefocus>
+                    <enable>false</enable>
+                    <label>$INFO[Window.Property(episode_badge_4)]</label>
+                    <visible>!String.IsEmpty(Window.Property(episode_badge_4))</visible>
+                </control>
+            </control>
+        </control>
+        <control type="textbox">
+            <left>1150</left>
+            <top>524</top>
+            <width>680</width>
+            <height>500</height>
+            <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+            <font>JE_Body</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window.Property(episode_plot)]</label>
         </control>
 
     </controls>

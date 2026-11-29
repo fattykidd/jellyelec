@@ -209,6 +209,19 @@ class DetailWindow(xbmcgui.WindowXML):
         source = versions.chosen_source(item)
         media = media_details.MediaInfo(media_summary(item, source), media_badges(item, source))
         media_details.show(self, "detail", media)
+        self._count_detail_lines()
+
+    def _count_detail_lines(self):
+        """How many detail lines show above the plot, so the skin can start the plot just
+        under them: shows, with no director or media badges, get more room for it."""
+        lines = [
+            self.getProperty("episode"),
+            self.getProperty("meta"),
+            self.getProperty("detail_media") or self.getProperty("detail_badge_1"),
+            self.getProperty("detail_studio") or self.getProperty("detail_genre_1"),
+            self.getProperty("detail_director_1"),
+        ]
+        self.setProperty("detail_lines", str(max(1, sum(1 for line in lines if line))))
 
     def _show_chips(self):
         """The studio, genres and directors, each a chip that opens the titles sharing it.
