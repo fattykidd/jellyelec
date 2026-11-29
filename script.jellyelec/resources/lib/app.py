@@ -10,6 +10,7 @@ from resources.lib import (
     appliance,
     device_options,
     output_setup,
+    restart,
     setup,
     skin_patch,
     storage,
@@ -28,6 +29,7 @@ def run(splash):
     Returns True if it was left to switch to a newly installed version.
     """
     install_keymap()
+    restart.watch_for_updates()
     remove_live_tv_keymap()
     _keep_skin_patched()
     if after_update.finish_if_updated(splash):
@@ -65,7 +67,9 @@ def run(splash):
             appliance.leave_for_maintenance()
             return
         elif next_step == RESTART:
-            return True
+            # A new version was installed: restart Kodi, so the new skin screens load with it.
+            restart.restart_kodi("to run the new JellyELEC")
+            return
         elif next_step != SIGN_OUT:
             return
 

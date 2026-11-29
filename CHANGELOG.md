@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.0
+- Restarting into a new version: JellyELEC notices when a newer version has been installed
+  (from Check for updates, a zip file, or anything else) and offers to restart, once nothing
+  is playing. It puts the new skin screens in first, then restarts Kodi (a few seconds, not a
+  reboot), so one restart loads everything: no more rebooting twice.
+- Settings > Power > Restart JellyELEC does the same by hand. Check for updates restarts the
+  same way after installing.
+
 ## 0.0.99
 - Live TV plays with FFmpeg Direct's timeshift, so a channel can be paused and rewound.
 - Live TV OSD: Back 30 seconds and Return to live take the place of the skip buttons.
