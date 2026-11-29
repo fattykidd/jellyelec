@@ -3,7 +3,7 @@
 import xbmc
 import xbmcgui
 
-from resources.lib import storage
+from resources.lib import popups, storage
 from resources.lib.api import (
     AuthenticationFailed,
     JellyfinClient,
@@ -50,7 +50,7 @@ def _restore_session(connection):
             storage.save(connection)
             return None
         except ServerUnreachable:
-            retry = xbmcgui.Dialog().yesno(
+            retry = popups.yesno(
                 ADDON_NAME,
                 f"Couldn't reach {connection.server_name or connection.server_url}.[CR]"
                 "Check that the server is running.",
@@ -85,7 +85,7 @@ def _sign_in(connection):
             info = client.get_public_info()
         except JellyfinError as error:
             log(f"Server check failed for {server_url}: {error}", xbmc.LOGWARNING)
-            dialog.ok(ADDON_NAME, f"Couldn't connect to {server_url}.[CR]Check the address and try again.")
+            popups.ok(ADDON_NAME, f"Couldn't connect to {server_url}.[CR]Check the address and try again.")
             continue
 
         user = sign_in_with_quick_connect(client, info.get("ServerName", ""))
@@ -117,7 +117,7 @@ def _choose_server(dialog, current_url):
     labels.append("Enter server address...")
 
     while True:
-        choice = dialog.select("Choose your Jellyfin server", labels)
+        choice = popups.select("Choose your Jellyfin server", labels)
         if choice < 0:
             return None
         if choice < len(servers):
@@ -139,9 +139,9 @@ def _ask_credentials(dialog, client, last_user_name):
         try:
             return client.authenticate(username, password)
         except AuthenticationFailed:
-            dialog.ok(ADDON_NAME, "Wrong username or password.")
+            popups.ok(ADDON_NAME, "Wrong username or password.")
             last_user_name = username
         except JellyfinError as error:
             log(f"Sign-in failed: {error}", xbmc.LOGWARNING)
-            dialog.ok(ADDON_NAME, "Lost connection to the server while signing in.")
+            popups.ok(ADDON_NAME, "Lost connection to the server while signing in.")
             return None

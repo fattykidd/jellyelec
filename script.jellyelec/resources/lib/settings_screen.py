@@ -16,6 +16,7 @@ from resources.lib import (
     device_options,
     media_details,
     output_setup,
+    popups,
     remote_control,
     restart,
     updater,
@@ -239,29 +240,29 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         names = [name for _connection_type, name in output_setup.CONNECTIONS]
         current = output_setup.current_connection()
         preselect = connection_types.index(current) if current in connection_types else -1
-        choice = xbmcgui.Dialog().select("How is this box connected?", names, preselect=preselect)
+        choice = popups.select("How is this box connected?", names, preselect=preselect)
         if choice < 0:
             return
         connection_type = output_setup.CONNECTIONS[choice][0]
         if not output_setup.apply_connection(connection_type):
             show_settings_warning()
         elif connection_type == output_setup.VIDEO_PROCESSOR and output_setup.waiting_for_lldv():
-            xbmcgui.Dialog().ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
+            popups.ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
         else:
             _notify("Sound and picture settings updated.")
 
     def _check_dolby_vision(self):
         if not output_setup.dolby_vision_ready():
-            xbmcgui.Dialog().textviewer("Dolby Vision", output_setup.dovi_instructions())
+            popups.textviewer("Dolby Vision", output_setup.dovi_instructions())
         elif output_setup.dolby_vision_pending():
             if not output_setup.apply_pending_dolby_vision():
                 show_settings_warning()
             elif output_setup.waiting_for_lldv():
-                xbmcgui.Dialog().ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
+                popups.ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
             else:
                 _notify("Dolby Vision settings finished.")
         else:
-            xbmcgui.Dialog().ok("Dolby Vision", "The Dolby Vision module is installed and set up.")
+            popups.ok("Dolby Vision", "The Dolby Vision module is installed and set up.")
 
     def _toggle_collections(self):
         addon = xbmcaddon.Addon()
@@ -283,7 +284,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
     def _change_bluetooth(self):
         enabled = device_options.bluetooth_summary() == "On"
         toggle = "Turn Bluetooth off" if enabled else "Turn Bluetooth on"
-        choice = xbmcgui.Dialog().select("Bluetooth", ["Pair a device", toggle])
+        choice = popups.select("Bluetooth", ["Pair a device", toggle])
         if choice == 0:
             device_options.open_bluetooth_pairing()
         elif choice == 1:
@@ -293,7 +294,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         if device_options.weather_summary() != "On":
             device_options.set_up_weather()
             return
-        choice = xbmcgui.Dialog().select("Weather", ["Change location", "Turn the weather off"])
+        choice = popups.select("Weather", ["Change location", "Turn the weather off"])
         if choice == 0:
             device_options.set_up_weather()
         elif choice == 1:
@@ -303,25 +304,25 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         appliance.set_enabled(not appliance.is_enabled())
 
     def _run_setup(self):
-        if xbmcgui.Dialog().yesno(ADDON_NAME, "Run setup again now?"):
+        if popups.yesno(ADDON_NAME, "Run setup again now?"):
             log("Running setup again from Settings.")
             self.next_step = RUN_SETUP
             self.close()
 
     def _sign_out(self):
-        if xbmcgui.Dialog().yesno(ADDON_NAME, f"Sign out of {self.connection.server_name}?"):
+        if popups.yesno(ADDON_NAME, f"Sign out of {self.connection.server_name}?"):
             self.next_step = SIGN_OUT
             self.close()
 
     def _check_for_updates(self):
-        progress = xbmcgui.DialogProgress()
+        progress = popups.Progress(cancellable=False)
         progress.create("Check for updates", "Looking for a newer version…")
         try:
             system_update, addon_release = updater.check()
         except updater.UpdateError as error:
             progress.close()
             log(f"Update check failed: {error}", xbmc.LOGWARNING)
-            xbmcgui.Dialog().ok(
+            popups.ok(
                 "Check for updates", "Couldn't check for updates. Check the network and try again."
             )
             return
@@ -333,10 +334,10 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         elif addon_release:
             self._offer_addon_update(addon_release)
         else:
-            xbmcgui.Dialog().ok("Check for updates", f"JellyELEC is up to date ({_version_summary()}).")
+            popups.ok("Check for updates", f"JellyELEC is up to date ({_version_summary()}).")
 
     def _offer_addon_update(self, release):
-        if xbmcgui.Dialog().yesno(
+        if popups.yesno(
             "Check for updates",
             f"JellyELEC {release.version} is available (this is {ADDON_VERSION}).[CR]Install it now?",
             nolabel="Not now",
@@ -346,7 +347,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
 
     def _offer_system_update(self, update):
         size = f"about {update.tar_size // 2**20} MB" if update.tar_size else "a large download"
-        if not xbmcgui.Dialog().yesno(
+        if not popups.yesno(
             "System update",
             f"A system update is available: {update.description}.[CR][CR]"
             f"It downloads now ({size}) and installs when the box restarts, which takes a few "
@@ -357,7 +358,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             return
 
         missing = updater.missing_dovi_module(update)
-        if missing and not xbmcgui.Dialog().yesno(
+        if missing and not popups.yesno(
             "System update",
             f"This update needs a different Dolby Vision module: {missing}.[CR][CR]"
             f"Before restarting, shut the box down and copy {missing} onto the drive named "
@@ -367,7 +368,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         ):
             return
 
-        progress = xbmcgui.DialogProgress()
+        progress = popups.Progress()
         progress.create("System update", f"Downloading {update.description}…")
         try:
             updater.download_system_update(
@@ -376,11 +377,11 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         except updater.UpdateError as error:
             progress.close()
             log(f"System update download failed: {error}", xbmc.LOGWARNING)
-            xbmcgui.Dialog().ok("System update", f"The update didn't download: {error}")
+            popups.ok("System update", f"The update didn't download: {error}")
             return
         progress.close()
 
-        if xbmcgui.Dialog().yesno(
+        if popups.yesno(
             "System update",
             "The update is ready. Restart now to install it?[CR][CR]"
             "The box shows CoreELEC's progress while it installs, then starts JellyELEC again.",
@@ -393,18 +394,18 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _notify("The system update installs the next time the box restarts.")
 
     def _install_update(self, release):
-        progress = xbmcgui.DialogProgress()
+        progress = popups.Progress(cancellable=False)
         progress.create("Updating JellyELEC", f"Installing version {release.version}…")
         try:
             updater.install(release)
         except updater.UpdateError as error:
             progress.close()
             log(str(error), xbmc.LOGWARNING)
-            xbmcgui.Dialog().ok("Updating JellyELEC", f"The update didn't install: {error}")
+            popups.ok("Updating JellyELEC", f"The update didn't install: {error}")
             return
         progress.close()
 
-        xbmcgui.Dialog().ok(
+        popups.ok(
             "Updating JellyELEC",
             f"Version {release.version} is installed. The box will now restart into it, which takes about half a minute.",
         )
@@ -412,7 +413,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         self.close()
 
     def _show_power_menu(self):
-        choice = xbmcgui.Dialog().select("Power", [label for label, _command in POWER_CHOICES])
+        choice = popups.select("Power", [label for label, _command in POWER_CHOICES])
         if choice < 0:
             return
         label, command = POWER_CHOICES[choice]
@@ -423,7 +424,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             xbmc.executebuiltin(command)
 
     def _exit_to_kodi(self):
-        if xbmcgui.Dialog().yesno(ADDON_NAME, "Exit to Kodi? JellyELEC opens again at the next restart."):
+        if popups.yesno(ADDON_NAME, "Exit to Kodi? JellyELEC opens again at the next restart."):
             self.next_step = EXIT_TO_KODI
             self.close()
 

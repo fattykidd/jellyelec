@@ -12,7 +12,7 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import box_name, build_info, device_options, output_setup, remote_control
+from resources.lib import box_name, build_info, device_options, output_setup, popups, remote_control
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
 
 # Control IDs, matching jellyelec-setup.xml.
@@ -82,7 +82,7 @@ def run_after_sign_in():
 
 def show_settings_warning():
     """Shown when Kodi refuses some of the sound and picture changes."""
-    xbmcgui.Dialog().ok(
+    popups.ok(
         ADDON_NAME,
         "Some settings couldn't be changed automatically on this version of CoreELEC.[CR]"
         "Everything else is set up, and the details are in the log.",
@@ -145,7 +145,7 @@ def _connection_step():
     if not output_setup.apply_connection(connection_type):
         show_settings_warning()
     elif connection_type == output_setup.VIDEO_PROCESSOR and output_setup.waiting_for_lldv():
-        xbmcgui.Dialog().ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
+        popups.ok("Dolby Vision", output_setup.LLDV_WAITING_MESSAGE)
     return NEXT
 
 

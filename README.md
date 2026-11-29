@@ -53,6 +53,12 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - **Recent channels** on the home screen's Live TV page: the channels you've watched, with what's
   on them now. OK starts the channel straight away.
 
+### Popups
+- JellyELEC's own questions, messages, progress and text viewer, in place of Kodi's dialogs.
+  Lists (versions, the power menu and the like) use the same panel as the audio and subtitle
+  pickers, and Kodi's notifications are restyled to match. The on-screen keyboard and the file
+  browser are still Kodi's.
+
 ### Setup and Settings
 - **Quick setup:** Dolby Vision, how the box is connected (TV, AV receiver, or receiver and video
   processor), then finding the server on the network and signing in, by Quick Connect code or

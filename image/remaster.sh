@@ -150,12 +150,14 @@ chown -R root:root "$work/system/usr/share/kodi/addons/$ADDON_ID" "$work/system/
 
 step "Replacing the skins' startup screen and player screens"
 # The same files skin_patch.py keeps in a skin installed into /storage: Startup.xml (no Kodi
-# home screen at boot), and the full-screen video window, OSD and seek bar, with their textures.
+# home screen at boot), the full-screen video window, OSD and seek bar, and the notification,
+# with their textures.
 skin_media="$ADDON_DIR/resources/skins/Default/media"
 for skin in "${SKINS[@]}"; do
     skin_dir="$work/system/usr/share/kodi/addons/$skin"
     [ -d "$skin_dir/xml" ] || continue
-    for window in Startup.xml VideoFullScreen.xml VideoOSD.xml DialogSeekBar.xml Custom_1109_TopBarOverlay.xml; do
+    for window in Startup.xml VideoFullScreen.xml VideoOSD.xml DialogSeekBar.xml Custom_1109_TopBarOverlay.xml \
+        DialogNotification.xml; do
         install -o root -g root -m 0644 "$ADDON_DIR/resources/skin_patch/$window" "$skin_dir/xml/$window"
     done
     mkdir -p "$skin_dir/media"

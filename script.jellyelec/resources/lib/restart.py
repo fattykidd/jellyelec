@@ -24,8 +24,8 @@ import re
 import threading
 
 import xbmc
-import xbmcgui
 
+from resources.lib import popups
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, ADDON_VERSION, log
 
 # How often to look at the installed version, and how long to wait before asking again after
@@ -77,7 +77,7 @@ def _watch():
         if xbmc.getCondVisibility("Player.HasMedia"):
             continue  # don't interrupt what's playing; ask once it's finished
         log(f"JellyELEC {version} is installed (running {ADDON_VERSION}).")
-        restart = xbmcgui.Dialog().yesno(
+        restart = popups.yesno(
             ADDON_NAME,
             f"JellyELEC {version} is installed. Restart the box now to start using it?[CR]"
             "It takes about half a minute, then JellyELEC opens again.",

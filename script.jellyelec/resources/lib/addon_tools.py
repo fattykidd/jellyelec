@@ -11,7 +11,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import jsonrpc, kodi_settings, skin_patch
+from resources.lib import jsonrpc, kodi_settings, popups, skin_patch
 from resources.lib.kodi import ADDON_NAME, log
 
 UNKNOWN_SOURCES_SETTING = "addons.unknownsources"
@@ -47,7 +47,7 @@ def _unknown_sources_allowed():
     except kodi_settings.KodiSettingError as error:
         log(f"Couldn't read {UNKNOWN_SOURCES_SETTING}: {error}", xbmc.LOGWARNING)
         return False
-    allow = xbmcgui.Dialog().yesno(
+    allow = popups.yesno(
         ADDON_NAME,
         "Kodi only installs add-ons from zip files with \"Unknown sources\" allowed.[CR]"
         "Only install zips you trust: they get the same access to the box as any add-on.",
@@ -88,7 +88,7 @@ def update_addons():
                      if addon_id in before and before[addon_id] != version)
     if not updated:
         log("Add-on updates: everything was up to date.")
-        xbmcgui.Dialog().ok(ADDON_NAME, "Your add-ons are up to date.")
+        popups.ok(ADDON_NAME, "Your add-ons are up to date.")
         return
 
     for addon_id in updated:
@@ -100,12 +100,12 @@ def update_addons():
         # back in now, and Kodi loads them at the next start.
         skin_patch.patch_active_skin()
         message += "[CR][CR]The skin was updated: restart the box to finish."
-    xbmcgui.Dialog().ok(ADDON_NAME, message)
+    popups.ok(ADDON_NAME, message)
 
 
 def _wait_for_updates(before):
     """Wait, with a progress dialog, while Kodi checks and installs. Returns the versions after."""
-    progress = xbmcgui.DialogProgress()
+    progress = popups.Progress()
     progress.create(ADDON_NAME, "Checking for add-on updates…")
     started = last_change = time.monotonic()
     current = dict(before)

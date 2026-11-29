@@ -12,7 +12,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import box_name, kodi_addons, kodi_settings, picker, system_services
+from resources.lib import box_name, kodi_addons, kodi_settings, picker, popups, system_services
 from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log
 
 # Wi-Fi and Bluetooth pairing are done in CoreELEC's own settings screens.
@@ -45,7 +45,7 @@ def ask_box_name(current):
             return None
         if VALID_BOX_NAME.match(name):
             return name
-        xbmcgui.Dialog().ok(
+        popups.ok(
             "Box name", "Use letters, numbers and hyphens only, with no spaces, up to 63 characters."
         )
 
@@ -220,7 +220,7 @@ def ssh_summary():
 def change_ssh():
     """Turn SSH off, or on with a new root password (CoreELEC's own is public knowledge)."""
     if system_services.is_enabled(system_services.SSH):
-        if not xbmcgui.Dialog().yesno("SSH", "Turn SSH off?"):
+        if not popups.yesno("SSH", "Turn SSH off?"):
             return False
         system_services.set_enabled(system_services.SSH, False)
         return True
@@ -235,13 +235,13 @@ def turn_on_ssh():
         refused_because = system_services.set_root_password(password)
         if refused_because is None:
             break
-        xbmcgui.Dialog().ok(
+        popups.ok(
             "SSH",
             f"That password was refused: {refused_because}.[CR]"
             "Choose a different one, unlike the box's name and not too simple.",
         )
     system_services.set_enabled(system_services.SSH, True)
-    xbmcgui.Dialog().ok(
+    popups.ok(
         "SSH", f"SSH is on. Sign in as root, with the password you just set, at {_box_address()}."
     )
     return True
@@ -299,11 +299,11 @@ def set_up_weather():
     if not kodi_addons.is_installed(addon_id):
         xbmcgui.Dialog().notification("Weather", "Finding the weather add-on…")
         if not kodi_addons.install(addon_id):
-            xbmcgui.Dialog().ok(
+            popups.ok(
                 "Weather", "The weather add-on couldn't be installed. Check the network and try again."
             )
             return False
-    xbmcgui.Dialog().ok("Weather", "Next, choose your location in the weather add-on's settings, then go back.")
+    popups.ok("Weather", "Next, choose your location in the weather add-on's settings, then go back.")
     xbmc.executebuiltin(f"Addon.OpenSettings({addon_id})", True)
     _wait_for_weather_dialogs(appear_seconds=2)
     try:
@@ -352,7 +352,7 @@ def _pick(setting_id, heading):
         return False
     values = [value for value, _label in choices]
     preselect = values.index(current) if current in values else -1
-    choice = xbmcgui.Dialog().select(heading, [label for _value, label in choices], preselect=preselect)
+    choice = popups.select(heading, [label for _value, label in choices], preselect=preselect)
     if choice < 0:
         return False
     try:
@@ -374,11 +374,11 @@ def _ask_new_password():
         if not first:
             return None
         if len(first) < MIN_PASSWORD_LENGTH:
-            dialog.ok("SSH", f"Use at least {MIN_PASSWORD_LENGTH} characters.")
+            popups.ok("SSH", f"Use at least {MIN_PASSWORD_LENGTH} characters.")
             continue
         if dialog.input("Type the password again", option=xbmcgui.ALPHANUM_HIDE_INPUT) == first:
             return first
-        dialog.ok("SSH", "The two passwords didn't match. Try again.")
+        popups.ok("SSH", "The two passwords didn't match. Try again.")
 
 
 def _open_coreelec_settings():

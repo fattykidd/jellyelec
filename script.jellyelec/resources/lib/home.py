@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, recent_channels, storage
+from resources.lib import appliance, popups, recent_channels, storage
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_line, programme_meta, spotlight_meta
@@ -364,7 +364,7 @@ class HomeWindow(xbmcgui.WindowXML):
             self.close()
 
     def _confirm_sign_out(self):
-        if xbmcgui.Dialog().yesno(ADDON_NAME, f"Sign out of {self.connection.server_name}?"):
+        if popups.yesno(ADDON_NAME, f"Sign out of {self.connection.server_name}?"):
             self._sign_out()
 
     def _sign_out(self):

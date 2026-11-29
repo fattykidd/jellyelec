@@ -7,9 +7,8 @@ CoreELEC's Dolby Vision, FEL and audio passthrough handling all apply.
 import uuid
 
 import xbmc
-import xbmcgui
 
-from resources.lib import osd_info, player_tracks, versions
+from resources.lib import osd_info, player_tracks, popups, versions
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.chapters import STOP, choose_chapter
 from resources.lib.formatting import format_time
@@ -246,7 +245,7 @@ def _ask_start_position(data):
     if not ticks:
         return 0
     seconds = ticks / TICKS_PER_SECOND
-    choice = xbmcgui.Dialog().contextmenu([f"Resume from {format_time(seconds)}", "Play from beginning"])
+    choice = popups.contextmenu([f"Resume from {format_time(seconds)}", "Play from beginning"], heading=data.get("Name", ""))
     if choice < 0:
         return None
     return seconds if choice == 0 else 0

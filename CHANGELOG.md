@@ -2,6 +2,18 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.4
+- Themed popups. Questions and messages (the restart prompt, sign out, update and setup
+  messages and the rest) are a dark card over the dimmed screen with pill buttons, the first
+  one focused in blue. Progress (Check for updates, Update add-ons, system updates) has a blue
+  progress bar and Cancel where the work can be stopped. The Dolby Vision instructions open in
+  a text viewer that scrolls with Up and Down.
+- Lists (Version, Power, connection type, Bluetooth, Weather, choosing a server, Resume or
+  Play from beginning) use the picker panel on the right.
+- Kodi's notifications are restyled in the skin to match: a dark card in the top-right corner
+  with a purple accent.
+- The on-screen keyboard and the file browser are still Kodi's for now.
+
 ## 0.1.3
 - Restarting into a new version now restarts the box (about half a minute). Restarting only
   Kodi, by RestartApp or as a service, left the menus unscaled when a video changed the display

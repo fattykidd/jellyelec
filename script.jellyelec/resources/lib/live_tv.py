@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import kodi_addons
+from resources.lib import kodi_addons, popups
 from resources.lib.api import JellyfinError
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, setting
 from resources.lib.listitems import channel_item, program_image_url
@@ -66,7 +66,7 @@ def _check_ffmpeg_direct():
     installed = kodi_addons.is_installed(FFMPEG_DIRECT)
     problem = "is turned off" if installed else "isn't installed"
     log(f"Live TV: {FFMPEG_DIRECT} {problem}.", xbmc.LOGWARNING)
-    fix = xbmcgui.Dialog().yesno(
+    fix = popups.yesno(
         ADDON_NAME,
         f"Live TV uses Kodi's FFmpeg Direct add-on to keep channels playing smoothly, and it {problem}.[CR]"
         "Without it, channels may stall.",

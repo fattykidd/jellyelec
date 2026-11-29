@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details, versions
+from resources.lib import media_details, popups, versions
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.formatting import (
     ends_at_text,
@@ -390,7 +390,7 @@ class DetailWindow(xbmcgui.WindowXML):
         item_sources = versions.sources(self._item)
         current = versions.chosen_source(self._item)
         labels = [versions.version_label(self._item, source) for source in item_sources]
-        choice = xbmcgui.Dialog().select("Version", labels, preselect=item_sources.index(current))
+        choice = popups.select("Version", labels, preselect=item_sources.index(current))
         if choice < 0:
             return
         versions.remember(self.item_id, item_sources[choice]["Id"])
