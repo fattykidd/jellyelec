@@ -6,11 +6,16 @@ already loaded (the OSD, the seek bar). So after an update JellyELEC:
 
   1. puts the new version's skin screens into the skin, using the new version's own list of
      them (its skin_patch.py, read again from disk), and
-  2. restarts Kodi (not the box: a few seconds), which loads the new screens and the new code
-     together, and appliance mode opens JellyELEC again.
+  2. restarts the box, which loads the new screens and the new code together, and appliance
+     mode opens JellyELEC again.
+
+It's the whole box, not just Kodi, because only a full start sets the display up properly.
+After Kodi alone was restarted (by Kodi's RestartApp or as a service), the menus weren't
+rescaled when a video changed the display mode, so the OSD and guide were drawn far too big
+over Live TV until the next reboot.
 
 While JellyELEC runs, a background check notices when the version on disk is newer than the
-one running and offers to restart; Settings > Power has Restart JellyELEC to do it by hand.
+one running and offers to restart; Settings > Power > Restart the box does the same by hand.
 """
 
 import importlib
@@ -33,9 +38,9 @@ ADDON_XML = os.path.join(ADDON_PATH, "addon.xml")
 ADDON_VERSION_PATTERN = re.compile(r'<addon\b[^>]*\bversion="([^"]+)"')
 
 
-def restart_kodi(reason):
-    """Patch the skin with the installed version's screens, then restart Kodi."""
-    log(f"Restarting Kodi: {reason}.")
+def restart_box(reason):
+    """Patch the skin with the installed version's screens, then restart the box."""
+    log(f"Restarting the box: {reason}.")
     try:
         # Read skin_patch.py again from disk, so a new version's new screens go in too.
         from resources.lib import skin_patch
@@ -43,7 +48,7 @@ def restart_kodi(reason):
         importlib.reload(skin_patch).patch_active_skin()
     except Exception as error:  # a failed patch shouldn't stop the restart
         log(f"Couldn't patch the skin before restarting: {error}", xbmc.LOGWARNING)
-    xbmc.executebuiltin("RestartApp")
+    xbmc.executebuiltin("Reboot")
 
 
 def installed_version():
@@ -74,13 +79,13 @@ def _watch():
         log(f"JellyELEC {version} is installed (running {ADDON_VERSION}).")
         restart = xbmcgui.Dialog().yesno(
             ADDON_NAME,
-            f"JellyELEC {version} is installed. Restart now to start using it?[CR]"
-            "Kodi restarts, which takes a few seconds; the box doesn't reboot.",
+            f"JellyELEC {version} is installed. Restart the box now to start using it?[CR]"
+            "It takes about half a minute, then JellyELEC opens again.",
             nolabel="Later",
             yeslabel="Restart now",
         )
         if restart:
-            restart_kodi(f"to run JellyELEC {version}")
+            restart_box(f"to run JellyELEC {version}")
             return
         asked_version = version
         # Ask again in a while.

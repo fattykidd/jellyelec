@@ -67,8 +67,8 @@ def run(splash):
             appliance.leave_for_maintenance()
             return
         elif next_step == RESTART:
-            # A new version was installed: restart Kodi, so the new skin screens load with it.
-            restart.restart_kodi("to run the new JellyELEC")
+            # A new version was installed: restart the box, so the new skin screens load with it.
+            restart.restart_box("to run the new JellyELEC")
             return
         elif next_step != SIGN_OUT:
             return

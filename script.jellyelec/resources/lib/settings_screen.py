@@ -32,13 +32,12 @@ RUN_SETUP = "run_setup"
 EXIT_TO_KODI = "exit_to_kodi"
 RESTART = "restart"  # after an update, so the new version runs
 
-# The power menu's choices, and the Kodi commands that carry them out.
-# Restart JellyELEC restarts Kodi (a few seconds; see restart.py), loading a newly installed
-# version and its skin screens. The others are Kodi builtins for the whole box.
-RESTART_JELLYELEC = "restart_jellyelec"
+# The power menu's choices, and the Kodi commands that carry them out. Restart the box goes
+# through restart.py, which puts in the installed version's skin screens first, so a newly
+# installed JellyELEC starts complete.
+RESTART_BOX = "restart_box"
 POWER_CHOICES = (
-    ("Restart JellyELEC", RESTART_JELLYELEC),
-    ("Restart the box", "Reboot"),
+    ("Restart the box", RESTART_BOX),
     ("Power off", "Powerdown"),
 )
 
@@ -226,8 +225,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "such as a JellyELEC test build. Copy zips into the Downloads share in Files "
                  "(Samba) to find them under Home folder."),
             _row(POWER, "Power", "",
-                 "Restart JellyELEC (a few seconds: loads a newly installed version), restart the "
-                 "box, or power off."),
+                 "Restart the box (which also loads a newly installed JellyELEC), or power off."),
             _row(EXIT_TO_KODI_ROW, "Exit to Kodi", "",
                  "Leave JellyELEC for Kodi's own menus, for maintenance. JellyELEC opens again at the "
                  "next restart."),
@@ -408,7 +406,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
 
         xbmcgui.Dialog().ok(
             "Updating JellyELEC",
-            f"Version {release.version} is installed. JellyELEC will now restart into it, which takes a few seconds.",
+            f"Version {release.version} is installed. The box will now restart into it, which takes about half a minute.",
         )
         self.next_step = RESTART
         self.close()
@@ -419,8 +417,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             return
         label, command = POWER_CHOICES[choice]
         log(f"Power menu: {label}.")
-        if command == RESTART_JELLYELEC:
-            restart.restart_kodi("Restart JellyELEC, from the power menu")
+        if command == RESTART_BOX:
+            restart.restart_box("Restart the box, from the power menu")
         else:
             xbmc.executebuiltin(command)
 

@@ -2,6 +2,19 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.3
+- Restarting into a new version now restarts the box (about half a minute). Restarting only
+  Kodi, by RestartApp or as a service, left the menus unscaled when a video changed the display
+  mode, so the OSD and guide were far too big over Live TV; only a full start sets the display
+  up properly. Settings > Power is now Restart the box (which puts the installed version's skin
+  screens in first) and Power off.
+
+## 0.1.2
+- Restart JellyELEC (and the restart after an update) restarts Kodi as a service, the way the
+  box starts it, instead of with Kodi's RestartApp. After RestartApp the menus weren't rescaled
+  when a video changed the display mode, so the OSD and guide were far too big over Live TV
+  until the box was rebooted.
+
 ## 0.1.1
 - Home's Live TV page has a Recent channels row: the last 12 channels watched (for at least
   10 seconds, so flicking past one doesn't count), newest first. Each card shows the
@@ -15,7 +28,7 @@ Every add-on version is listed from 0.0.77 on. Earlier versions are summarised b
   is playing. It puts the new skin screens in first, then restarts Kodi (a few seconds, not a
   reboot), so one restart loads everything: no more rebooting twice.
 - Settings > Power > Restart JellyELEC does the same by hand. Check for updates restarts the
-  same way after installing.
+  same way after installing. (Replaced by a full restart in 0.1.3.)
 
 ## 0.0.99
 - Live TV plays with FFmpeg Direct's timeshift, so a channel can be paused and rewound.
