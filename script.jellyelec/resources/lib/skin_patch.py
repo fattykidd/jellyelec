@@ -34,8 +34,9 @@ FONT_DEFINITIONS = os.path.join(PATCH_DIR, "jellyelec-fonts.xml")
 FONTS_DIR = os.path.join(PATCH_DIR, "fonts")
 FONT_FILE_ENDINGS = (".ttf", ".otf")
 
-# Marks Font.xml as already having JellyELEC's fonts.
-FONTS_MARKER = "<name>JE_Title</name>"
+# One font definition in jellyelec-fonts.xml, and the name inside it.
+FONT_DEFINITION = re.compile(r"<font>.*?</font>", re.S)
+FONT_NAME = re.compile(r"<name>(.*?)</name>")
 
 
 def patch_active_skin():
@@ -90,14 +91,24 @@ def _patch_fonts(skin_dir):
     font_xml = os.path.join(skin_dir, "xml", "Font.xml")
     with open(font_xml, encoding="utf-8") as file:
         text = file.read()
-    if FONTS_MARKER not in text:
-        with open(FONT_DEFINITIONS, encoding="utf-8") as file:
-            fonts = re.sub(r"<!--.*?-->", "", file.read(), flags=re.S).strip()
-        # The same change remaster.sh makes: JellyELEC's fonts in every fontset.
+    missing = _missing_fonts(text)
+    if missing:
+        # The same change remaster.sh makes: JellyELEC's fonts in every fontset. Each font is
+        # added if it isn't there yet, so a font added in a later version goes in too.
         with open(font_xml, "w", encoding="utf-8") as file:
-            file.write(text.replace("</fontset>", f"{fonts}\n</fontset>"))
+            file.write(text.replace("</fontset>", "\n".join(missing) + "\n</fontset>"))
         changed = True
     return changed
+
+
+def _missing_fonts(font_xml_text):
+    """JellyELEC's font definitions that Font.xml doesn't have yet."""
+    with open(FONT_DEFINITIONS, encoding="utf-8") as file:
+        definitions = FONT_DEFINITION.findall(re.sub(r"<!--.*?-->", "", file.read(), flags=re.S))
+    return [
+        definition for definition in definitions
+        if f"<name>{FONT_NAME.search(definition).group(1)}</name>" not in font_xml_text
+    ]
 
 
 def _same_contents(path_a, path_b):

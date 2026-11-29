@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.12
+- Settings restyled: sections on the left (Picture and sound, Library, Live TV, This box,
+  Network and sharing, Updates, Account and power), and the focused section's settings on a
+  panel on the right, with what the focused setting does at the bottom. The focused setting
+  has the purple ring the cards use, in place of the pink bar. Back goes from the settings to
+  the sections, then closes.
+- Setup restyled: progress dots and "step 3 of 5" above each step, a large title, and the
+  choices as pill buttons. The Quick Connect screen matches.
+- A new font size for those titles. Fonts are now added to the skin one by one, so a font added
+  in an update goes in too (it shows from the next restart).
+
 ## 0.1.11
 - Search: Live TV results now match what you type. Jellyfin's guide ignores a search term (it
   was returning whatever was on next), so search fetches the next 12 hours of the guide once

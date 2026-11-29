@@ -4,6 +4,7 @@
     Where these aren't installed (an add-on update on an older image), Kodi falls back to font13.
 -->
 <font><name>JE_Title</name><filename>Outfit-Bold.ttf</filename><size>88</size></font>
+<font><name>JE_Headline</name><filename>Outfit-Bold.ttf</filename><size>52</size></font>
 <font><name>JE_TitleSmall</name><filename>Outfit-Bold.ttf</filename><size>30</size></font>
 <font><name>JE_Brand</name><filename>Outfit-Bold.ttf</filename><size>32</size></font>
 <font><name>JE_Heading</name><filename>Inter-SemiBold.otf</filename><size>28</size></font>

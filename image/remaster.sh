@@ -178,11 +178,13 @@ for skin in "${SKINS[@]}"; do
 import re, sys
 font_xml, fragment = sys.argv[1], sys.argv[2]
 with open(fragment, encoding="utf-8") as file:
-    fonts = re.sub(r"<!--.*?-->", "", file.read(), flags=re.S).strip()
+    definitions = re.findall(r"<font>.*?</font>", re.sub(r"<!--.*?-->", "", file.read(), flags=re.S), re.S)
 with open(font_xml, encoding="utf-8") as file:
     text = file.read()
-if "<name>JE_Title</name>" not in text:
-    text = text.replace("</fontset>", f"{fonts}\n</fontset>")
+missing = [font for font in definitions
+           if "<name>" + re.search(r"<name>(.*?)</name>", font).group(1) + "</name>" not in text]
+if missing:
+    text = text.replace("</fontset>", "\n".join(missing) + "\n</fontset>")
     with open(font_xml, "w", encoding="utf-8") as file:
         file.write(text)
 PYTHON
