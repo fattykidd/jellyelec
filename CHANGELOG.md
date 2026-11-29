@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.18
+- Spotlight layout: the details line sits in a dark pill, the resolution and audio badges show
+  under it in every mode (their row keeps its place for titles without any), then four lines of
+  plot, then Play and More info, then dots showing which of the spotlight's titles is up.
+- Up and Down go top bar, buttons, rows and back, one step at a time; Up from the top row lands
+  on the buttons and brings back the spotlight's titles.
+- On the buttons, Left from Play shows the previous title and Right from More info the next.
+  The spotlight keeps cycling while the buttons have focus; each key press restarts its wait.
+- The spotlight always matches what has focus: its own titles on the top bar and the buttons,
+  the focused poster in the rows.
+
 ## 0.1.17
 - Spotlight buttons: Up goes to the top bar and Down to the rows again.
 

@@ -369,13 +369,14 @@
             <visible>Control.HasFocus(110)</visible>
         </control>
 
-        <!-- Spotlight: whatever is focused; while the library bar is focused, a few unwatched
-             titles in turn. Between those it fades out and back in (spot_changing). -->
+        <!-- Spotlight: whatever is focused; while the top bar or its buttons are focused, a few
+             unwatched titles in turn. Between those it fades out and back in (spot_changing). -->
         <control type="group">
             <left>96</left>
             <top>170</top>
-            <visible>String.IsEmpty(Window.Property(spot_changing))</visible>
-            <animation effect="fade" time="300">VisibleChange</animation>
+            <!-- A fade, not hiding: the buttons in here may have focus, and Kodi moves focus off
+                 anything hidden. -->
+            <animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window.Property(spot_changing))">Conditional</animation>
             <control type="image">
                 <left>0</left>
                 <top>0</top>
@@ -398,15 +399,20 @@
                 <label>$INFO[Window.Property(spot_title)]</label>
                 <visible>String.IsEmpty(Window.Property(spot_logo))</visible>
             </control>
-            <!-- Details, stacked: an episode's own line (when there is one), the details line
-                 with Ends at, resolution and audio (when known), then the plot. -->
+            <!-- Details, stacked: an episode's own line (when there is one); the details line in a
+                 dark pill; a row for the resolution and audio badges (kept even when there are
+                 none, so nothing below moves as the spotlight changes); the plot; then, while the
+                 top bar or the buttons have focus (spot_buttons), Play and More info and the
+                 position dots. With a poster focused, the buttons and dots fade out but keep
+                 their place, so Up from the rows can land on them and nothing else moves.
+                 Up, Down, Left and Right on the buttons are handled by home.py. -->
             <control type="grouplist">
                 <left>0</left>
-                <top>182</top>
+                <top>176</top>
                 <width>1100</width>
-                <height>380</height>
+                <height>520</height>
                 <orientation>vertical</orientation>
-                <itemgap>6</itemgap>
+                <itemgap>10</itemgap>
                 <control type="label">
                     <width>1100</width>
                     <height>36</height>
@@ -415,28 +421,46 @@
                     <label>$INFO[Window.Property(spot_episode)]</label>
                     <visible>!String.IsEmpty(Window.Property(spot_episode))</visible>
                 </control>
-                <control type="label">
-                    <width>1100</width>
-                    <height>36</height>
-                    <font>JE_Label</font>
-                    <textcolor>FFD5D6DE</textcolor>
-                    <label>$INFO[Window.Property(spot_meta)]</label>
-                </control>
-                <control type="label">
-                    <width>1100</width>
-                    <height>36</height>
-                    <font>JE_LabelBold</font>
-                    <textcolor>FFF2F2F5</textcolor>
-                    <label>$INFO[Window.Property(spot_media)]</label>
-                    <visible>!String.IsEmpty(Window.Property(spot_media)) + String.IsEmpty(Window.Property(spot_buttons))</visible>
-                </control>
-                <!-- The same details as badges (Settings > Media details); one of the two is empty -->
                 <control type="grouplist">
                     <width>1100</width>
-                    <height>36</height>
+                    <height>40</height>
                     <orientation>horizontal</orientation>
-                    <itemgap>10</itemgap>
-                    <visible>!String.IsEmpty(Window.Property(spot_badge_1)) + String.IsEmpty(Window.Property(spot_buttons))</visible>
+                    <control type="button">
+                        <width min="40" max="1100">auto</width>
+                        <height>40</height>
+                        <textoffsetx>20</textoffsetx>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>JE_Label</font>
+                        <textcolor>FFF2F2F5</textcolor>
+                        <disabledcolor>FFF2F2F5</disabledcolor>
+                        <texturenofocus border="18">jellyelec-chip.png</texturenofocus>
+                        <texturefocus border="18">jellyelec-chip.png</texturefocus>
+                        <enable>false</enable>
+                        <label>$INFO[Window.Property(spot_meta)]</label>
+                        <visible>!String.IsEmpty(Window.Property(spot_meta))</visible>
+                    </control>
+                </control>
+                <!-- Resolution and audio: as badges, or as text (Settings > Media details) -->
+                <control type="group">
+                    <width>1100</width>
+                    <height>36</height>
+                    <control type="label">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>1100</width>
+                        <height>36</height>
+                        <font>JE_LabelBold</font>
+                        <textcolor>FFF2F2F5</textcolor>
+                        <label>$INFO[Window.Property(spot_media)]</label>
+                    </control>
+                    <control type="grouplist">
+                        <left>0</left>
+                        <top>0</top>
+                        <width>1100</width>
+                        <height>36</height>
+                        <orientation>horizontal</orientation>
+                        <itemgap>10</itemgap>
                         <control type="button">
                             <width min="44" max="420">auto</width>
                             <height>36</height>
@@ -497,23 +521,22 @@
                             <label>$INFO[Window.Property(spot_badge_4)]</label>
                             <visible>!String.IsEmpty(Window.Property(spot_badge_4))</visible>
                         </control>
+                    </control>
                 </control>
-                <!-- Button mode (the top bar or the buttons have focus): Play and More info in place of the badges -->
-                <control type="image">
-                    <width>1100</width>
-                    <height>8</height>
-                    <texture>jellyelec-white.png</texture>
-                    <colordiffuse>00FFFFFF</colordiffuse>
-                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
+                <control type="textbox">
+                    <width>860</width>
+                    <height>144</height>
+                    <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
+                    <font>JE_Body</font>
+                    <textcolor>FFC3C5D0</textcolor>
+                    <label>$INFO[Window.Property(spot_plot)]</label>
                 </control>
                 <control type="grouplist" id="130">
                     <width>1100</width>
                     <height>56</height>
                     <orientation>horizontal</orientation>
                     <itemgap>16</itemgap>
-                    <onup>100</onup>
-                    <ondown>150</ondown>
-                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
+                    <animation effect="fade" start="100" end="0" time="200" condition="String.IsEmpty(Window.Property(spot_buttons))">Conditional</animation>
                     <control type="button" id="131">
                         <width min="180" max="500">auto</width>
                         <height>56</height>
@@ -527,6 +550,10 @@
                         <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                         <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
                         <label>$INFO[Window.Property(spot_play_label)]</label>
+                        <onup>131</onup>
+                        <ondown>131</ondown>
+                        <onleft>131</onleft>
+                        <onright>131</onright>
                         <visible>!String.IsEmpty(Window.Property(spot_play_label))</visible>
                     </control>
                     <control type="button" id="132">
@@ -542,23 +569,159 @@
                         <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                         <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
                         <label>More info</label>
+                        <onup>132</onup>
+                        <ondown>132</ondown>
+                        <onleft>132</onleft>
+                        <onright>132</onright>
                         <visible>!String.IsEmpty(Window.Property(spot_info))</visible>
                     </control>
                 </control>
-                <control type="image">
+                <control type="grouplist">
                     <width>1100</width>
-                    <height>8</height>
-                    <texture>jellyelec-white.png</texture>
-                    <colordiffuse>00FFFFFF</colordiffuse>
-                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
-                </control>
-                <control type="textbox">
-                    <width>860</width>
-                    <height>150</height>
-                    <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
-                    <font>JE_Body</font>
-                    <textcolor>FFC3C5D0</textcolor>
-                    <label>$INFO[Window.Property(spot_plot)]</label>
+                    <height>10</height>
+                    <orientation>horizontal</orientation>
+                    <itemgap>8</itemgap>
+                    <animation effect="fade" start="100" end="0" time="200" condition="String.IsEmpty(Window.Property(spot_buttons))">Conditional</animation>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_1),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_1),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_2),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_2),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_3),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_3),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_4),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_4),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_5),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_5),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_6),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_6),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_7),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_7),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_8),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_8),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_9),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_9),other)</visible>
+                    </control>
+                    <control type="image">
+                        <width>28</width>
+                        <height>10</height>
+                        <texture>jellyelec-dot-pill.png</texture>
+                        <colordiffuse>FF00A4DC</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_10),current)</visible>
+                    </control>
+                    <control type="image">
+                        <width>10</width>
+                        <height>10</height>
+                        <texture>jellyelec-mask-round.png</texture>
+                        <colordiffuse>4DFFFFFF</colordiffuse>
+                        <visible>String.IsEqual(Window.Property(spot_dot_10),other)</visible>
+                    </control>
                 </control>
             </control>
         </control>
@@ -584,7 +747,7 @@
             <height>350</height>
             <orientation>vertical</orientation>
             <itemgap>0</itemgap>
-            <onup>100</onup>
+            <onup>131</onup>
             <scrolltime tween="cubic" easing="out">220</scrolltime>
 
             <!-- Live TV: the channels watched most recently. Empty for the other libraries. -->
@@ -602,7 +765,7 @@
                     <label>Recent channels</label>
                 </control>
                 <control type="list" id="230">
-                    <onup>100</onup>
+                    <onup>131</onup>
                     <left>84</left>
                     <top>40</top>
                     <width>1836</width>
@@ -786,7 +949,7 @@
                     <label>Continue watching</label>
                 </control>
                 <control type="list" id="200">
-                    <onup>100</onup>
+                    <onup>131</onup>
                     <ondown>205</ondown>
                     <left>84</left>
                     <top>40</top>

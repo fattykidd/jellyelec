@@ -335,6 +335,10 @@ def main():
     save(card_mask(384, 216, 14), "jellyelec-mask-landscape.png")
     save(cogs_icon(96), "jellyelec-icon-settings.png")
     save(search_icon(96), "jellyelec-icon-search.png")
+    # The spotlight's position dots: the current one is a short pill, drawn at the size it's
+    # shown (28 x 10), so it needs no stretching.
+    save(smooth(28, 10, lambda draw, s: draw.rounded_rectangle(
+        (0, 0, 28 * s - 1, 10 * s - 1), radius=5 * s, fill=WHITE)), "jellyelec-dot-pill.png")
     # Cast headshots: round, with a round ring when focused.
     save(smooth(180, 180, lambda draw, s: draw.ellipse((0, 0, 180 * s - 1, 180 * s - 1), fill=WHITE)),
          "jellyelec-mask-round.png")
