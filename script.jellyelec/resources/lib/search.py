@@ -11,7 +11,7 @@ focused result's fanart, faintly. Opening a result remembers the search under Re
 import json
 import os
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import xbmc
 import xbmcgui
@@ -62,6 +62,9 @@ TITLES_LIMIT = 24
 PEOPLE_LIMIT = 16
 PROGRAMS_LIMIT = 16
 
+# How far ahead of now the Live TV results look.
+GUIDE_HOURS = 12
+
 # The strip's fanart: as wide as the results side of the screen.
 BACKDROP_WIDTH = 1280
 
@@ -101,6 +104,7 @@ class SearchWindow(xbmcgui.WindowXML):
         self._generation = 0
         self._row_data = {row: {} for row in ROWS}
         self._channels = None  # every Live TV channel, fetched on the first search
+        self._guide = None  # the next GUIDE_HOURS of programmes, fetched on the first search
         self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
         self._strip_id = None
 
@@ -213,18 +217,42 @@ class SearchWindow(xbmcgui.WindowXML):
         return results
 
     def _search_live_tv(self, term):
-        """Channels whose names match (Jellyfin's search doesn't cover channels), then
-        programmes on now or coming up."""
+        """Channels whose names match, then programmes on now or coming up whose titles match.
+
+        Jellyfin can't search channels or the guide by name, so the channels and the next
+        GUIDE_HOURS of programmes are fetched once, on the first search, and matched here.
+        """
         if self._channels is None:
-            try:
-                self._channels = self.client.get_channels()
-            except JellyfinError:
-                self._channels = []  # no Live TV on this server
+            self._load_live_tv()
         if not self._channels:
             return []
         wanted = term.casefold()
+        now = datetime.now(timezone.utc)
         channels = [channel for channel in self._channels if wanted in channel.get("Name", "").casefold()]
-        return channels + self.client.search_programs(term, PROGRAMS_LIMIT)
+        programs = [
+            program for program in self._guide
+            if wanted in program.get("Name", "").casefold() and _not_ended(program, now)
+        ]
+        return channels + programs[:PROGRAMS_LIMIT]
+
+    def _load_live_tv(self):
+        """Fetch the channels and the guide. Both are set together, as searches overlap."""
+        now = datetime.now(timezone.utc)
+        try:
+            channels = self.client.get_channels()
+        except JellyfinError:
+            channels = []  # no Live TV on this server
+        guide = []
+        if channels:
+            try:
+                guide = self.client.get_guide(
+                    now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    (now + timedelta(hours=GUIDE_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                )
+            except JellyfinError as error:
+                log(f"Search: couldn't load the guide: {error}", xbmc.LOGWARNING)
+        self._guide = guide
+        self._channels = channels
 
     def _fill_rows(self, generation, results):
         now = datetime.now(timezone.utc)
@@ -364,6 +392,11 @@ class SearchWindow(xbmcgui.WindowXML):
         recent = self.getControl(RECENT_LIST)
         recent.reset()
         recent.addItems([xbmcgui.ListItem(label=text, offscreen=True) for text in _recent_searches()])
+
+
+def _not_ended(program, now):
+    end = parse_date(program.get("EndDate"))
+    return end is None or end > now
 
 
 def _recent_searches():

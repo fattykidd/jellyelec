@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.11
+- Search: Live TV results now match what you type. Jellyfin's guide ignores a search term (it
+  was returning whatever was on next), so search fetches the next 12 hours of the guide once
+  and matches programme titles itself. Programme cards now show their picture or channel logo.
+
 ## 0.1.10
 - Search: Up and Down move between the result rows (Movies, Shows, Episodes and so on),
   skipping any row with no matches.

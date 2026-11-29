@@ -189,21 +189,23 @@ class JellyfinClient:
         })
         return self._request("GET", f"/Persons?{query}")["Items"]
 
-    def search_programs(self, term, limit=16):
-        """Live TV programmes on now or still to come whose titles match term, soonest first."""
-        query = urllib.parse.urlencode({
+    def get_guide(self, start, end):
+        """Every Live TV programme still on at start or starting before end (ISO times), soonest
+        first, with its picture and its channel's name and logo. Jellyfin's guide can't be
+        searched by title, so search matches these itself."""
+        body = {
             "UserId": self.user_id,
-            "searchTerm": term,
-            "HasAired": "false",
-            "SortBy": "StartDate",
-            "Limit": limit,
-            "Fields": "Overview,ChannelInfo",
-            "EnableImages": "true",
+            "MinEndDate": start,
+            "MaxStartDate": end,
+            "SortBy": ["StartDate"],
+            "Fields": ["Overview", "ChannelInfo"],
+            "EnableImages": True,
             "ImageTypeLimit": 1,
-            "EnableImageTypes": "Primary",
-            "EnableTotalRecordCount": "false",
-        })
-        return self._request("GET", f"/LiveTv/Programs?{query}")["Items"]
+            "EnableImageTypes": ["Primary"],
+            "EnableUserData": False,
+            "EnableTotalRecordCount": False,
+        }
+        return self._request("POST", "/LiveTv/Programs", body=body)["Items"]
 
     def get_collection_items(self, collection_id):
         """The movies (or shows) in a collection, in release order."""
