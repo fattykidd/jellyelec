@@ -1,5 +1,13 @@
-"""The home screen: library bar, spotlight and stacked poster rows."""
+"""The home screen: library bar, spotlight and stacked poster rows.
 
+While the library bar has focus, the spotlight shows a few random unwatched titles from the
+library in turn, changing every SPOTLIGHT_SECONDS. Once focus moves into the rows, it shows
+the focused poster instead.
+"""
+
+import threading
+import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import xbmc
@@ -46,6 +54,12 @@ CHANNEL_TYPE = "TvChannel"
 LIVE_TV_MESSAGE = "Press OK to open Live TV. Channels you watch will show up here."
 # The spotlight's picture of a programme: as wide as the fanart it stands in for.
 PROGRAM_BACKDROP_WIDTH = 1280
+# The cycling spotlight: how many titles it takes turns with, how long each stays, and how
+# long it takes to fade out before the next one fades in.
+SPOTLIGHT_TITLES = 10
+SPOTLIGHT_SECONDS = 9
+SPOTLIGHT_FADE_SECONDS = 0.3
+
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
@@ -75,9 +89,20 @@ class HomeWindow(xbmcgui.WindowXML):
             self.setProperty("weather_icon", weather.icon())
             self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
             self._spot_id = None
+            self._spotlight = []  # the titles the spotlight takes turns with, for this library
+            self._spot_index = 0
+            self._spot_shown_at = time.monotonic()
+            self._covered = 0  # how many of JellyELEC's screens are open over this one
+            self._open = True
             self._load_libraries()
+            threading.Thread(target=self._cycle_spotlight, name="JellyELEC spotlight", daemon=True).start()
+
+    def close(self):
+        self._open = False
+        super().close()
 
     def onAction(self, action):
+        self._spot_shown_at = time.monotonic()  # a key press restarts the spotlight's wait
         action_id = action.getId()
         if action_id in CLOSE_ACTIONS:
             self._go_back()
@@ -97,17 +122,28 @@ class HomeWindow(xbmcgui.WindowXML):
             self._update_spotlight(focus)
 
     def onClick(self, control_id):
-        if control_id == SETTINGS_BUTTON:
-            self._open_settings()
-        elif control_id == SEARCH_BUTTON:
-            show_search(self.client)
-            self._refresh_rows()
-            self.setFocusId(SEARCH_BUTTON)
-        elif self._bar.owns(control_id):
-            self._bar.follow_focus(control_id)
-            self._open_selected_library()
-        elif control_id in ROWS:
-            self._open_selected_item(control_id)
+        with self._covered_by_another_screen():
+            if control_id == SETTINGS_BUTTON:
+                self._open_settings()
+            elif control_id == SEARCH_BUTTON:
+                show_search(self.client)
+                self._refresh_rows()
+                self.setFocusId(SEARCH_BUTTON)
+            elif self._bar.owns(control_id):
+                self._bar.follow_focus(control_id)
+                self._open_selected_library()
+            elif control_id in ROWS:
+                self._open_selected_item(control_id)
+
+    @contextmanager
+    def _covered_by_another_screen(self):
+        """While a screen opened from here is showing, the spotlight stays as it is."""
+        self._covered += 1
+        try:
+            yield
+        finally:
+            self._covered -= 1
+            self._spot_shown_at = time.monotonic()
 
     # Libraries ------------------------------------------------------------------
 
@@ -155,6 +191,7 @@ class HomeWindow(xbmcgui.WindowXML):
         library_id = library["Id"]
         collection_type = library.get("CollectionType", "")
         if collection_type == LIVE_TV:
+            self._spotlight = []  # Live TV's spotlight is its most recent channel
             self.setProperty("empty_message", LIVE_TV_MESSAGE)
             self._fill_row(RECENT_CHANNELS_ROW, self._recent_channels, make_item=self._channel_card)
             for row in ROWS:
@@ -167,6 +204,8 @@ class HomeWindow(xbmcgui.WindowXML):
         is_tv = item_type == "Series"
 
         self._fill_row(RECENT_CHANNELS_ROW, lambda: [])
+        if not keep_random:
+            self._load_spotlight(library_id, item_type)
         self._fill_row(CONTINUE_WATCHING_ROW, lambda: self.client.get_resume_items(library_id))
         self._fill_row(NEXT_UP_ROW, lambda: self.client.get_next_up_items(library_id) if is_tv else [])
         self._fill_row(RECENTLY_ADDED_ROW, lambda: self.client.get_latest_items(library_id))
@@ -220,12 +259,48 @@ class HomeWindow(xbmcgui.WindowXML):
 
     # Spotlight --------------------------------------------------------------------
 
+    def _load_spotlight(self, library_id, item_type):
+        try:
+            self._spotlight = self.client.get_spotlight_items(library_id, item_type, SPOTLIGHT_TITLES)
+        except JellyfinError as error:
+            log(f"Couldn't load the spotlight: {error}", xbmc.LOGWARNING)
+            self._spotlight = []
+        self._spot_index = 0
+        self._spot_shown_at = time.monotonic()
+
+    def _cycle_spotlight(self):
+        """Background thread: while the library bar has focus and nothing covers this screen,
+        move the spotlight on to the next title every SPOTLIGHT_SECONDS."""
+        monitor = xbmc.Monitor()
+        while self._open and not monitor.waitForAbort(1):
+            if not self._spotlight_may_change():
+                continue
+            if time.monotonic() - self._spot_shown_at < SPOTLIGHT_SECONDS or len(self._spotlight) < 2:
+                continue
+            # Fade out, change, fade back in; unless focus moved meanwhile.
+            self.setProperty("spot_changing", "true")
+            try:
+                monitor.waitForAbort(SPOTLIGHT_FADE_SECONDS)
+                if self._spotlight_may_change() and self._spotlight:
+                    self._spot_index = (self._spot_index + 1) % len(self._spotlight)
+                    self._update_spotlight()
+            finally:
+                self.setProperty("spot_changing", "")
+                self._spot_shown_at = time.monotonic()
+
+    def _spotlight_may_change(self):
+        return self._open and not self._covered and self._bar.owns(self.getFocusId())
+
     def _update_spotlight(self, row_id=None, position=None):
-        """Show the focused poster's details. With no row given, use the first row with items.
+        """Show the focused poster's details. With no row given (the library bar has focus),
+        the spotlight's current title, or else the first poster of the first row with any.
 
         position names the poster outright, for just after selectItem(), which Kodi applies
         a moment later.
         """
+        if row_id is None and self._spotlight:
+            self._show_spotlight_data(self._spotlight[self._spot_index % len(self._spotlight)])
+            return
         rows = (row_id,) if row_id else ROWS
         data = None
         for row in rows:
@@ -235,7 +310,9 @@ class HomeWindow(xbmcgui.WindowXML):
                 data = self._row_data[row].get(selected.getProperty("id"))
                 break
 
-        data = data or {}
+        self._show_spotlight_data(data or {})
+
+    def _show_spotlight_data(self, data):
         if data.get("Type") == CHANNEL_TYPE:
             self._show_channel_spotlight(data)
             return

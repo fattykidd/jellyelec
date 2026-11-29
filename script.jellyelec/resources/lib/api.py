@@ -131,6 +131,12 @@ class JellyfinClient:
         """A random selection of movies or shows from one library."""
         return self._get_items(library_id, item_type, sort_by="Random", limit=limit)
 
+    def get_spotlight_items(self, library_id, item_type, limit=10):
+        """A random few unwatched movies or shows from one library, with fanart, for the home
+        screen's spotlight to cycle through."""
+        extra = {"Filters": "IsUnplayed", "ImageTypes": "Backdrop"}
+        return self._get_items(library_id, item_type, sort_by="Random", limit=limit, extra=extra)
+
     def get_library_items(self, library_id, item_type, group_collections=False):
         """Every movie or show in one library, A to Z.
 

@@ -368,10 +368,13 @@
             <visible>Control.HasFocus(110)</visible>
         </control>
 
-        <!-- Spotlight: whatever is focused, or the first item of the library when the bar is -->
+        <!-- Spotlight: whatever is focused; while the library bar is focused, a few unwatched
+             titles in turn. Between those it fades out and back in (spot_changing). -->
         <control type="group">
             <left>96</left>
             <top>170</top>
+            <visible>String.IsEmpty(Window.Property(spot_changing))</visible>
+            <animation effect="fade" time="300">VisibleChange</animation>
             <control type="image">
                 <left>0</left>
                 <top>0</top>

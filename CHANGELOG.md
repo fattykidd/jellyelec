@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.13
+- Cycling spotlight: while the library bar has focus, the home screen's spotlight takes turns
+  with ten random unwatched movies or shows from the library (ones with fanart), fading to the
+  next every nine seconds. A key press restarts the wait. Moving into the rows shows the focused
+  poster as before; Live TV's page still shows its most recent channel.
+
 ## 0.1.12
 - Settings restyled: sections on the left (Picture and sound, Library, Live TV, This box,
   Network and sharing, Updates, Account and power), and the focused section's settings on a

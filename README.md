@@ -13,9 +13,11 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 
 ### Home
 - A library bar across the top, with a pill for each Jellyfin library sized to its name. It
-  slides along as you move, and wraps around through the Settings button.
+  slides along as you move, and wraps around through the Search and Settings buttons.
 - A spotlight for whatever is focused: fanart, clear logo, year, rating, runtime, **Ends at**,
-  resolution and audio badges, and the plot.
+  resolution and audio badges, and the plot. While the library bar is focused, it takes turns
+  with a few random unwatched titles from the library.
+- Live TV's page has a Recent channels row.
 - Rows for each library: Continue Watching, Next Up (TV) and Recently Added as landscape cards,
   and a Random row of posters.
 - Weather (Open-Meteo) and a clock that follows the regional 12- or 24-hour setting.
