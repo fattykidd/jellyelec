@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.1
+- Home's Live TV page has a Recent channels row: the last 12 channels watched (for at least
+  10 seconds, so flicking past one doesn't count), newest first. Each card shows the
+  programme's picture (or the channel's logo), what's on, until when, and its progress, and
+  the spotlight shows the programme. OK starts the channel full-screen; Back goes to the guide,
+  and Back again returns to Home.
+
 ## 0.1.0
 - Restarting into a new version: JellyELEC notices when a newer version has been installed
   (from Check for updates, a zip file, or anything else) and offers to restart, once nothing

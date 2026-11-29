@@ -24,6 +24,7 @@ from resources.lib.formatting import (
     episode_heading,
     format_time,
     media_badges,
+    minutes_text,
     parse_date,
     time_range_text,
 )
@@ -80,8 +81,8 @@ def show_live(channel, logo, now):
     for number in range(1, LIVE_SEGMENTS + 1):
         values[f"segment_{number}"] = "true" if number <= filled else ""
     if length:
-        values["live_left"] = f"{_minutes_text(elapsed)} in"
-        values["live_right"] = f"{_minutes_text(length - elapsed)} left  ·  Ends at {clock_text(end)}"
+        values["live_left"] = f"{minutes_text(elapsed)} in"
+        values["live_right"] = f"{minutes_text(length - elapsed)} left  ·  Ends at {clock_text(end)}"
     else:
         values["live_left"] = values["live_right"] = ""
 
@@ -96,13 +97,6 @@ def show_behind_live(seconds):
     home = xbmcgui.Window(HOME_WINDOW_ID)
     if home.getProperty(PREFIX + "behind") != text:
         home.setProperty(PREFIX + "behind", text)
-
-
-def _minutes_text(seconds):
-    """1h 52m, or 38m."""
-    minutes = int(seconds // 60)
-    hours, minutes = divmod(minutes, 60)
-    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
 
 def clear():

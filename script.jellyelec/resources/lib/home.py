@@ -5,32 +5,45 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, storage
+from resources.lib import appliance, recent_channels, storage
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
-from resources.lib.formatting import ends_at_text, episode_line, spotlight_meta
+from resources.lib.formatting import ends_at_text, episode_line, programme_meta, spotlight_meta
 from resources.lib.kodi import ADDON_NAME, log
 from resources.lib.library import show_library
 from resources.lib.live_tv import show_live_tv
 from resources.lib.library_bar import LibraryBar
 from resources.lib import media_details, weather
-from resources.lib.listitems import PLAYABLE_TYPES, backdrop_url, logo_url, media_item
+from resources.lib.listitems import (
+    PLAYABLE_TYPES,
+    backdrop_url,
+    channel_card_item,
+    channel_logo_url,
+    logo_url,
+    media_item,
+    program_image_url,
+)
 from resources.lib.settings_screen import SIGN_OUT, show_settings
 
 # Control IDs, matching jellyelec-home.xml. The library bar's are in library_bar.py.
 SETTINGS_BUTTON = 110
+RECENT_CHANNELS_ROW = 230
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
 RECENTLY_ADDED_ROW = 210
 RANDOM_ROW = 220
-ROWS = (CONTINUE_WATCHING_ROW, NEXT_UP_ROW, RECENTLY_ADDED_ROW, RANDOM_ROW)
+ROWS = (RECENT_CHANNELS_ROW, CONTINUE_WATCHING_ROW, NEXT_UP_ROW, RECENTLY_ADDED_ROW, RANDOM_ROW)
 
 # The item type each library holds, as Jellyfin names it.
 LIBRARY_ITEM_TYPES = {"movies": "Movie", "tvshows": "Series"}
 LIVE_TV = "livetv"
+CHANNEL_TYPE = "TvChannel"
 
-# Messages shown in place of the rows for tiles that open their own screen.
-TILE_MESSAGES = {LIVE_TV: "Press OK to open Live TV."}
+# Live TV's home page has only the Recent channels row; until a channel has been watched,
+# this message stands in for it.
+LIVE_TV_MESSAGE = "Press OK to open Live TV. Channels you watch will show up here."
+# The spotlight's picture of a programme: as wide as the fanart it stands in for.
+PROGRAM_BACKDROP_WIDTH = 1280
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
@@ -135,24 +148,29 @@ class HomeWindow(xbmcgui.WindowXML):
         """Fill the rows for a library. keep_random leaves the Random row as it is."""
         library_id = library["Id"]
         collection_type = library.get("CollectionType", "")
-        if collection_type in TILE_MESSAGES:
-            # Live TV and Settings have their own screens; their home page says how to open them.
+        if collection_type == LIVE_TV:
+            self.setProperty("empty_message", LIVE_TV_MESSAGE)
+            self._fill_row(RECENT_CHANNELS_ROW, self._recent_channels, make_item=self._channel_card)
             for row in ROWS:
-                self._fill_row(row, lambda: [])
-            self.setProperty("empty_message", TILE_MESSAGES[collection_type])
+                if row != RECENT_CHANNELS_ROW:
+                    self._fill_row(row, lambda: [])
             return
 
         self.setProperty("empty_message", "Nothing to show in this library yet.")
         item_type = LIBRARY_ITEM_TYPES[collection_type]
         is_tv = item_type == "Series"
 
+        self._fill_row(RECENT_CHANNELS_ROW, lambda: [])
         self._fill_row(CONTINUE_WATCHING_ROW, lambda: self.client.get_resume_items(library_id))
         self._fill_row(NEXT_UP_ROW, lambda: self.client.get_next_up_items(library_id) if is_tv else [])
         self._fill_row(RECENTLY_ADDED_ROW, lambda: self.client.get_latest_items(library_id))
         if not keep_random:
             self._fill_row(RANDOM_ROW, lambda: self.client.get_random_items(library_id, item_type))
 
-    def _fill_row(self, row_id, fetch):
+    def _fill_row(self, row_id, fetch, make_item=None):
+        """Fill a row with what fetch() returns. make_item turns each into a ListItem
+        (media_item unless given)."""
+        make_item = make_item or (lambda item: media_item(self.client, item))
         try:
             items = fetch()
         except JellyfinError as error:
@@ -165,9 +183,21 @@ class HomeWindow(xbmcgui.WindowXML):
         # hides itself; the stack of rows then shifts, and Kodi doesn't always scroll it back to
         # the focused row, which leaves the row above showing in its place.
         old_count = row.size()
-        row.addItems([media_item(self.client, item) for item in items])
+        row.addItems([make_item(item) for item in items])
         for _ in range(old_count):
             row.removeItem(0)
+
+    def _recent_channels(self):
+        """The channels watched most recently, newest first, with what's on them now."""
+        ids = recent_channels.channel_ids()
+        if not ids:
+            return []
+        channels = {channel["Id"]: channel for channel in self.client.get_channels()}
+        # A channel no longer on the server just drops out of the row.
+        return [channels[channel_id] for channel_id in ids if channel_id in channels]
+
+    def _channel_card(self, channel):
+        return channel_card_item(self.client, channel, datetime.now(timezone.utc))
 
     def _open_selected_library(self):
         selected = self._selected_library()
@@ -176,6 +206,7 @@ class HomeWindow(xbmcgui.WindowXML):
         collection_type = selected.get("CollectionType", "")
         if collection_type == LIVE_TV:
             show_live_tv(self.client)
+            self._refresh_rows()
             return
         item_type = LIBRARY_ITEM_TYPES[collection_type]
         show_library(self.client, selected["Id"], selected.get("Name", ""), item_type)
@@ -199,6 +230,9 @@ class HomeWindow(xbmcgui.WindowXML):
                 break
 
         data = data or {}
+        if data.get("Type") == CHANNEL_TYPE:
+            self._show_channel_spotlight(data)
+            return
         is_episode = data.get("Type") == "Episode"
         title = data.get("SeriesName", "") if is_episode else data.get("Name", "")
         episode = (episode_line(data), data.get("Name", "")) if is_episode else ()
@@ -218,6 +252,21 @@ class HomeWindow(xbmcgui.WindowXML):
             self._media.cancel()
             media_details.show(self, "spot", None)
 
+    def _show_channel_spotlight(self, channel):
+        """A recent channel: its logo, the programme on now and how far it has got."""
+        program = channel.get("CurrentProgram") or {}
+        title = program.get("Name") or channel.get("Name", "")
+        episode = (title, program.get("EpisodeTitle", ""))
+        self.setProperty("spot_title", title.upper())
+        self.setProperty("spot_logo", channel_logo_url(self.client, channel) or "")
+        self.setProperty("spot_episode", "  ·  ".join(part for part in episode if part))
+        self.setProperty("spot_meta", programme_meta(channel, datetime.now(timezone.utc)))
+        self.setProperty("spot_plot", program.get("Overview", ""))
+        self.setProperty("spot_backdrop", program_image_url(self.client, program, PROGRAM_BACKDROP_WIDTH) or "")
+        self._spot_id = channel.get("Id")
+        self._media.cancel()
+        media_details.show(self, "spot", None)
+
     def _show_media_info(self, item_id, info):
         if item_id == self._spot_id:
             media_details.show(self, "spot", info)
@@ -230,6 +279,12 @@ class HomeWindow(xbmcgui.WindowXML):
             return
         item_id = selected.getProperty("id")
         position = self.getControl(row_id).getSelectedPosition()
+        if row_id == RECENT_CHANNELS_ROW:
+            # Straight to watching; back out of the guide returns here, to the same channel,
+            # now first in the row.
+            show_live_tv(self.client, channel_id=item_id)
+            self._refresh_rows(focus_row=row_id, item_id=item_id, position=position)
+            return
         show_details(self.client, item_id)
         self._refresh_rows(focus_row=row_id, item_id=item_id, position=position)
 

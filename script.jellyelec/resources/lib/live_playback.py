@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import osd_info, player_tracks
+from resources.lib import osd_info, player_tracks, recent_channels
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import parse_date
 from resources.lib.jsonrpc import JsonRpcError
@@ -72,6 +72,9 @@ PROGRAMME_UPDATE_SECONDS = 30
 PROGRAMME_REFRESH_SECONDS = 60
 # Return to live lands this far from the very end of the buffer, so playback doesn't run dry.
 LIVE_EDGE_SECONDS = 2
+# A channel counts as recently watched (Home's Recent channels row) once it has played this
+# long, so flicking past channels with Channel Up/Down doesn't fill the row.
+RECENT_AFTER_SECONDS = 10
 CHANNEL_LOGO_WIDTH = 600
 TS_CONTAINERS = {"ts", "mpegts", "m2ts"}
 
@@ -199,6 +202,7 @@ class LiveSession:
         if self._playlist.getposition() not in (self.position, -1):
             self._on_channel_changed()
         self._update_programme()
+        self._remember_once_watched()
         if self._stalled():
             return self._reconnect()
         return True
@@ -405,6 +409,15 @@ class LiveSession:
         refresh = ended and now - self._programme_checked_at >= PROGRAMME_REFRESH_SECONDS
         self._show_programme(refresh=refresh)
 
+    def _remember_once_watched(self):
+        """Once a second: add the channel to the recent channels once it has played a while."""
+        if self.watched_seconds is None or not 0 <= self.position < len(self.channels):
+            return
+        self.watched_seconds += 1
+        if self.watched_seconds >= RECENT_AFTER_SECONDS:
+            self.watched_seconds = None  # remembered; not again until the channel changes
+            recent_channels.remember(self.channels[self.position]["Id"])
+
     def _channel_logo(self):
         channel = self.channels[self.position]
         tag = (channel.get("ImageTags") or {}).get("Primary")
@@ -422,6 +435,7 @@ class LiveSession:
         self.still_seconds = 0
         self.smooth_seconds = 0
         self.out_of_view_ticks = 0
+        self.watched_seconds = 0
 
     def _name(self):
         if 0 <= self.position < len(self.channels):

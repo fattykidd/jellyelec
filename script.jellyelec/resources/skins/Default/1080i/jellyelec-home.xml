@@ -482,7 +482,7 @@
             <font>JE_Label</font>
             <textcolor>FF8D90A0</textcolor>
             <label>$INFO[Window.Property(empty_message)]</label>
-            <visible>Integer.IsEqual(Container(200).NumItems,0) + Integer.IsEqual(Container(205).NumItems,0) + Integer.IsEqual(Container(210).NumItems,0) + Integer.IsEqual(Container(220).NumItems,0)</visible>
+            <visible>Integer.IsEqual(Container(230).NumItems,0) + Integer.IsEqual(Container(200).NumItems,0) + Integer.IsEqual(Container(205).NumItems,0) + Integer.IsEqual(Container(210).NumItems,0) + Integer.IsEqual(Container(220).NumItems,0)</visible>
         </control>
 
         <!-- Stack of rows, one row tall: the focused row always sits here, and the row above slides
@@ -496,6 +496,191 @@
             <itemgap>0</itemgap>
             <onup>100</onup>
             <scrolltime tween="cubic" easing="out">220</scrolltime>
+
+            <!-- Live TV: the channels watched most recently. Empty for the other libraries. -->
+            <control type="group">
+                <width>1920</width>
+                <height>350</height>
+                <visible>Integer.IsGreater(Container(230).NumItems,0)</visible>
+                <control type="label">
+                    <left>96</left>
+                    <top>0</top>
+                    <width>900</width>
+                    <height>40</height>
+                    <font>JE_Heading</font>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <label>Recent channels</label>
+                </control>
+                <control type="list" id="230">
+                    <onup>100</onup>
+                    <left>84</left>
+                    <top>40</top>
+                    <width>1836</width>
+                    <height>306</height>
+                    <orientation>horizontal</orientation>
+                    <scrolltime tween="cubic" easing="out">220</scrolltime>
+                    <itemlayout width="408" height="306">
+                        <!-- The channel's logo on a dark tile, as in the guide -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture border="18">jellyelec-chip.png</texture>
+                        </control>
+                        <control type="image">
+                            <left>92</left>
+                            <top>54</top>
+                            <width>224</width>
+                            <height>140</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <!-- Or the programme's picture, with the logo small in the corner -->
+                        <control type="group">
+                            <visible>!String.IsEmpty(ListItem.Art(landscape))</visible>
+                            <control type="image">
+                                <left>12</left>
+                                <top>16</top>
+                                <width>384</width>
+                                <height>216</height>
+                                <aspectratio>scale</aspectratio>
+                                <colordiffuse>D9FFFFFF</colordiffuse>
+                                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(landscape)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>24</left>
+                                <top>144</top>
+                                <width>112</width>
+                                <height>64</height>
+                                <texture border="18">jellyelec-chip.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>32</left>
+                                <top>152</top>
+                                <width>96</width>
+                                <height>48</height>
+                                <aspectratio>keep</aspectratio>
+                                <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                            </control>
+                        </control>
+                        <!-- How far the programme has got -->
+                        <control type="progress">
+                            <left>24</left>
+                            <top>218</top>
+                            <width>360</width>
+                            <height>6</height>
+                            <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                            <midtexture colordiffuse="FFD5D6DE">jellyelec-white.png</midtexture>
+                            <info>ListItem.PercentPlayed</info>
+                            <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>240</top>
+                            <width>380</width>
+                            <height>30</height>
+                            <font>JE_LabelBold</font>
+                            <textcolor>FFD5D6DE</textcolor>
+                            <label>$INFO[ListItem.Property(card_title)]</label>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>270</top>
+                            <width>380</width>
+                            <height>28</height>
+                            <font>JE_Small</font>
+                            <textcolor>FF8D90A0</textcolor>
+                            <label>$INFO[ListItem.Property(card_subtitle)]</label>
+                        </control>
+                    </itemlayout>
+                    <focusedlayout width="408" height="306">
+                        <control type="image">
+                            <left>4</left>
+                            <top>8</top>
+                            <width>400</width>
+                            <height>232</height>
+                            <texture border="18">jellyelec-ring.png</texture>
+                            <colordiffuse>FFAA5CC3</colordiffuse>
+                            <visible>Control.HasFocus(230)</visible>
+                        </control>
+                        <!-- The channel's logo on a dark tile, as in the guide -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture border="18">jellyelec-chip.png</texture>
+                        </control>
+                        <control type="image">
+                            <left>92</left>
+                            <top>54</top>
+                            <width>224</width>
+                            <height>140</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <!-- Or the programme's picture, with the logo small in the corner -->
+                        <control type="group">
+                            <visible>!String.IsEmpty(ListItem.Art(landscape))</visible>
+                            <control type="image">
+                                <left>12</left>
+                                <top>16</top>
+                                <width>384</width>
+                                <height>216</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(landscape)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>24</left>
+                                <top>144</top>
+                                <width>112</width>
+                                <height>64</height>
+                                <texture border="18">jellyelec-chip.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>32</left>
+                                <top>152</top>
+                                <width>96</width>
+                                <height>48</height>
+                                <aspectratio>keep</aspectratio>
+                                <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+                            </control>
+                        </control>
+                        <!-- How far the programme has got -->
+                        <control type="progress">
+                            <left>24</left>
+                            <top>218</top>
+                            <width>360</width>
+                            <height>6</height>
+                            <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                            <midtexture colordiffuse="FFAA5CC3">jellyelec-white.png</midtexture>
+                            <info>ListItem.PercentPlayed</info>
+                            <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>240</top>
+                            <width>380</width>
+                            <height>30</height>
+                            <font>JE_LabelBold</font>
+                            <textcolor>FFF2F2F5</textcolor>
+                            <label>$INFO[ListItem.Property(card_title)]</label>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>270</top>
+                            <width>380</width>
+                            <height>28</height>
+                            <font>JE_Small</font>
+                            <textcolor>FF8D90A0</textcolor>
+                            <label>$INFO[ListItem.Property(card_subtitle)]</label>
+                        </control>
+                    </focusedlayout>
+                </control>
+            </control>
 
             <control type="group">
                 <width>1920</width>

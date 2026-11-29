@@ -49,6 +49,9 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - Channel list with what's on now and next, from Jellyfin's Live TV.
 - While a channel plays, the list becomes the guide, with the live picture in a corner.
 - Channel up and down, a guide key, and a watchdog that reconnects a stalled channel.
+- Pause and rewind (timeshift), Back 30 and Return to live, with the programme on the seek bar.
+- **Recent channels** on the home screen's Live TV page: the channels you've watched, with what's
+  on them now. OK starts the channel straight away.
 
 ### Setup and Settings
 - **Quick setup:** Dolby Vision, how the box is connected (TV, AV receiver, or receiver and video

@@ -148,9 +148,9 @@ def channel_item(client, channel, next_program, now):
     item.setProperty("id", channel["Id"])
     item.setProperty("number", channel.get("Number") or channel.get("ChannelNumber") or "")
 
-    logo_tag = channel.get("ImageTags", {}).get("Primary")
-    if logo_tag:
-        item.setArt({"thumb": client.image_url(channel["Id"], "Primary", logo_tag, max_width=CHANNEL_LOGO_WIDTH)})
+    logo = channel_logo_url(client, channel)
+    if logo:
+        item.setArt({"thumb": logo})
 
     current = channel.get("CurrentProgram") or {}
     start, end = parse_date(current.get("StartDate")), parse_date(current.get("EndDate"))
@@ -169,6 +169,53 @@ def channel_item(client, channel, next_program, now):
         next_start = parse_date(next_program.get("StartDate"))
         item.setProperty("next_time", clock_text(next_start) if next_start else "")
     return item
+
+
+def channel_card_item(client, channel, now):
+    """A Live TV channel as a landscape card, for Home's Recent channels row.
+
+    The card shows the programme's picture when the guide has one (with the channel's logo in
+    the corner), or else the logo on a tile; the progress bar is how far the programme has got.
+    """
+    item = xbmcgui.ListItem(label=channel.get("Name", ""), offscreen=True)
+    item.setProperty("id", channel["Id"])
+    item.setProperty("type", channel.get("Type", ""))
+
+    current = channel.get("CurrentProgram") or {}
+    art = {"thumb": channel_logo_url(client, channel), "landscape": program_image_url(client, current, CARD_WIDTH)}
+    item.setArt({kind: url for kind, url in art.items() if url})
+
+    start, end = parse_date(current.get("StartDate")), parse_date(current.get("EndDate"))
+    item.setProperty("card_title", current.get("Name") or channel.get("Name", ""))
+    item.setProperty("card_subtitle", channel_card_subtitle(channel, end))
+
+    elapsed, length = elapsed_and_length(start, end, now)
+    tag = item.getVideoInfoTag()
+    tag.setTitle(current.get("Name") or channel.get("Name", ""))
+    if length:
+        tag.setResumePoint(elapsed, length)
+    return item
+
+
+def channel_card_subtitle(channel, end):
+    """US: TBS · Until 11:30 AM."""
+    until = f"Until {clock_text(end)}" if end else ""
+    return "  ·  ".join(part for part in (channel.get("Name", ""), until) if part)
+
+
+def channel_logo_url(client, channel):
+    tag = (channel.get("ImageTags") or {}).get("Primary")
+    if not tag:
+        return None
+    return client.image_url(channel["Id"], "Primary", tag, max_width=CHANNEL_LOGO_WIDTH)
+
+
+def program_image_url(client, program, width):
+    """A guide programme's own picture, when it has one."""
+    tag = (program.get("ImageTags") or {}).get("Primary")
+    if not tag or not program.get("Id"):
+        return None
+    return client.image_url(program["Id"], "Primary", tag, max_width=width)
 
 
 def poster_url(client, data):

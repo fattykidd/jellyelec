@@ -244,6 +244,23 @@ def time_range_text(start, end):
     return f"{clock_text(start)} – {clock_text(end)}"
 
 
+def minutes_text(seconds):
+    """1h 52m, or 38m."""
+    minutes = int(seconds // 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
+
+
+def programme_meta(channel, now):
+    """The line under a channel's programme: US: TBS  ·  9:00 AM – 11:30 AM  ·  1h 27m left."""
+    program = channel.get("CurrentProgram") or {}
+    start, end = parse_date(program.get("StartDate")), parse_date(program.get("EndDate"))
+    elapsed, length = elapsed_and_length(start, end, now)
+    left = f"{minutes_text(length - elapsed)} left" if length else ""
+    parts = (channel.get("Name", ""), time_range_text(start, end), left)
+    return "  ·  ".join(part for part in parts if part)
+
+
 def elapsed_and_length(start, end, now):
     """Seconds into a programme, and its length in seconds. (0, 0) if the times are missing."""
     if not start or not end or end <= start:

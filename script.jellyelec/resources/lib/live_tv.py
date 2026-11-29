@@ -13,7 +13,7 @@ import xbmcgui
 from resources.lib import kodi_addons
 from resources.lib.api import JellyfinError
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, setting
-from resources.lib.listitems import channel_item
+from resources.lib.listitems import channel_item, program_image_url
 from resources.lib.live_playback import FFMPEG_DIRECT, LiveSession
 
 # Control IDs, matching jellyelec-livetv.xml.
@@ -37,11 +37,16 @@ PREVIEW_IN_CORNER = "Preview in the corner"
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
-def show_live_tv(client):
-    """Open the Live TV screen. Returns when the user goes back."""
+def show_live_tv(client, channel_id=None):
+    """Open the Live TV screen. Returns when the user goes back.
+
+    channel_id: a channel to start watching straight away (from Home's Recent channels).
+    Back from it lands in the channel list, on that channel.
+    """
     _check_ffmpeg_direct()
     window = LiveTvWindow("jellyelec-livetv.xml", ADDON_PATH, "Default", "1080i")
     window.client = client
+    window.start_channel_id = channel_id
     window.doModal()
     del window
 
@@ -77,9 +82,10 @@ def _check_ffmpeg_direct():
 
 
 class LiveTvWindow(xbmcgui.WindowXML):
-    """Set client before calling doModal()."""
+    """Set client (and optionally start_channel_id) before calling doModal()."""
 
     client = None
+    start_channel_id = None
 
     _loaded = False
     _channels = ()
@@ -126,6 +132,12 @@ class LiveTvWindow(xbmcgui.WindowXML):
                 self._session.switch_to(position, fullscreen=watch_fullscreen)
             return
 
+        self._start_watching(position)
+
+    # Watching ---------------------------------------------------------------------
+
+    def _start_watching(self, position):
+        """Play a channel full-screen."""
         session = LiveSession(self.client, self._channels, self._make_item)
         session.on_channel_changed = self._mark_playing
         session.on_finished = lambda last_position: self._on_session_finished(session, last_position)
@@ -179,9 +191,23 @@ class LiveTvWindow(xbmcgui.WindowXML):
 
         # Kodi applies selectItem a moment later, so pass the position on rather than reading it back.
         position = min(max(keep_position, 0), len(self._channels) - 1)
+        # Opened to watch a particular channel: land on it, and start it (just the once).
+        start_position = self._position_of(self.start_channel_id)
+        self.start_channel_id = None
+        if start_position is not None:
+            position = start_position
         channel_list.selectItem(position)
         self.setFocusId(CHANNEL_LIST)
         self._update_panel(position)
+        if start_position is not None:
+            self._start_watching(start_position)
+
+    def _position_of(self, channel_id):
+        """Where a channel is in the list, or None."""
+        if not channel_id:
+            return None
+        ids = [channel["Id"] for channel in self._channels]
+        return ids.index(channel_id) if channel_id in ids else None
 
     def _fetch_next_programs(self):
         """Each channel's next programme, keyed by channel ID."""
@@ -204,13 +230,6 @@ class LiveTvWindow(xbmcgui.WindowXML):
 
     # Details panel ----------------------------------------------------------------
 
-    def _program_image(self, program):
-        """The programme's own picture from the guide data, when it has one."""
-        tag = (program.get("ImageTags") or {}).get("Primary")
-        if not tag or not program.get("Id"):
-            return ""
-        return self.client.image_url(program["Id"], "Primary", tag, max_width=PROGRAM_IMAGE_WIDTH)
-
     def _update_panel(self, position=None):
         """Show a channel's current programme in detail on the right.
 
@@ -231,7 +250,7 @@ class LiveTvWindow(xbmcgui.WindowXML):
         self.setProperty("now_episode", current.get("EpisodeTitle", ""))
         self.setProperty("now_time", item.getProperty("now_time"))
         self.setProperty("now_plot", current.get("Overview", ""))
-        self.setProperty("now_image", self._program_image(current))
+        self.setProperty("now_image", program_image_url(self.client, current, PROGRAM_IMAGE_WIDTH) or "")
         next_title = item.getProperty("next_title")
         next_time = item.getProperty("next_time")
         self.setProperty("next_line", f"Next: {next_title}  ·  {next_time}" if next_title else "")
