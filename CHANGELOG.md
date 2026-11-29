@@ -2,6 +2,9 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.17
+- Spotlight buttons: Up goes to the top bar and Down to the rows again.
+
 ## 0.1.16
 - Spotlight: while the top bar or the spotlight's buttons have focus, Play and More info sit
   right under the details line, in place of the badges, so they're in the same place for every

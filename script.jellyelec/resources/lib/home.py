@@ -38,9 +38,11 @@ from resources.lib.settings_screen import SIGN_OUT, show_settings
 # Control IDs, matching jellyelec-home.xml. The library bar's are in library_bar.py.
 SETTINGS_BUTTON = 110
 SEARCH_BUTTON = 120
+SPOTLIGHT_BUTTONS = 130
 PLAY_BUTTON = 131
 INFO_BUTTON = 132
 RECENT_CHANNELS_ROW = 230
+ROW_STACK = 150
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
 RECENTLY_ADDED_ROW = 210
@@ -120,7 +122,9 @@ class HomeWindow(xbmcgui.WindowXML):
         self.setProperty("weather_icon", weather.icon())
 
         focus = self.getFocusId()
-        if self._bar.follow_focus(focus):
+        if focus in (PLAY_BUTTON, INFO_BUTTON) and action_id in (xbmcgui.ACTION_MOVE_UP, xbmcgui.ACTION_MOVE_DOWN):
+            self._leave_spotlight_buttons(up=action_id == xbmcgui.ACTION_MOVE_UP)
+        elif self._bar.follow_focus(focus):
             self._show_selected_library()
         elif focus in ROWS:
             self._update_spotlight(focus)
@@ -347,6 +351,17 @@ class HomeWindow(xbmcgui.WindowXML):
         else:
             self._media.cancel()
             media_details.show(self, "spot", None)
+
+    def _leave_spotlight_buttons(self, up):
+        """Up to the top bar, or down to the rows. (The buttons sit among the spotlight's
+        details, which keep Up and Down to themselves, so the skin can't move on from them.)"""
+        if up:
+            self._bar.focus()
+            return
+        self.setFocusId(ROW_STACK)
+        focus = self.getFocusId()
+        if focus in ROWS:
+            self._update_spotlight(focus)
 
     def _use_spotlight(self, button):
         """Play (or watch) what the spotlight shows, or open its info screen. Afterwards the
