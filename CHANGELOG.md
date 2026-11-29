@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.0.99
+- Live TV plays with FFmpeg Direct's timeshift, so a channel can be paused and rewound.
+- Live TV OSD: Back 30 seconds and Return to live take the place of the skip buttons.
+- Live TV seek bar shows the programme: the channel's logo, the programme's title, channel and
+  times, its own progress bar, time in, time left and Ends at, and "0:30 behind live" after
+  a rewind. It moves on to the next programme by itself.
+- Live TV list: channel numbers are gone, giving the titles more room.
+
 ## 0.0.98
 - Settings > Update add-ons: Kodi checks its repositories and installs any add-on updates,
   then JellyELEC lists what changed. Automatic updates stay off otherwise; a skin update is

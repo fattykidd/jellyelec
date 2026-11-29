@@ -4,23 +4,44 @@ The OSD and seek bar are skin windows (VideoOSD.xml and DialogSeekBar.xml, from
 resources/skin_patch/), so they read the title's logo, name and badges from properties on
 Kodi's home window, which JellyELEC sets when playback starts and clears when it ends.
 
-The OSD's Chapters, Audio and Subtitles buttons can't run JellyELEC's code themselves; they
-set the request property (key_requests.py) and close the OSD, and the running player picks
-the request up within a quarter of a second.
+The OSD's Chapters, Audio, Subtitles and Return to live buttons can't run JellyELEC's code
+themselves; they set the request property (key_requests.py) and close the OSD, and the
+running player picks the request up within a quarter of a second.
+
+For Live TV the seek bar shows the programme rather than the stream: its own progress bar
+(made of segments the skin shows one by one, since a skin progress bar can only follow Kodi's
+own numbers), the time left, Ends at, and how far behind live a rewind has left you.
 """
 
 from contextlib import contextmanager
 
 import xbmcgui
 
-from resources.lib.formatting import age_rating, episode_heading, media_badges
+from resources.lib.formatting import (
+    age_rating,
+    clock_text,
+    elapsed_and_length,
+    episode_heading,
+    format_time,
+    media_badges,
+    parse_date,
+    time_range_text,
+)
 from resources.lib.key_requests import HOME_WINDOW_ID
 from resources.lib.kodi import ADDON_ID
 from resources.lib.listitems import logo_url
 
 PREFIX = f"{ADDON_ID}.osd_"
 MAX_BADGES = 4
-NAMES = ["logo", "title", "subtitle", "panel"] + [f"badge_{number}" for number in range(1, MAX_BADGES + 1)]
+# Segments of the Live TV programme's progress bar, in DialogSeekBar.xml.
+LIVE_SEGMENTS = 40
+# Behind live by less than this counts as live (the buffer is always a little behind).
+BEHIND_LIVE_SECONDS = 10
+NAMES = (
+    ["logo", "title", "subtitle", "panel", "live", "live_left", "live_right", "behind"]
+    + [f"badge_{number}" for number in range(1, MAX_BADGES + 1)]
+    + [f"segment_{number}" for number in range(1, LIVE_SEGMENTS + 1)]
+)
 
 
 def show(client, data, source):
@@ -39,6 +60,49 @@ def show(client, data, source):
     home = xbmcgui.Window(HOME_WINDOW_ID)
     for name, value in values.items():
         home.setProperty(PREFIX + name, value)
+
+
+def show_live(channel, logo, now):
+    """Fill in the OSD for a Live TV channel: its logo, the programme on now, and that
+    programme's progress. Call again every so often to move the progress along."""
+    program = channel.get("CurrentProgram") or {}
+    start, end = parse_date(program.get("StartDate")), parse_date(program.get("EndDate"))
+    times = time_range_text(start, end)
+    values = {
+        "live": "true",
+        "logo": logo or "",
+        "title": program.get("Name") or channel.get("Name", ""),
+        "subtitle": "  ·  ".join(part for part in (channel.get("Name", ""), times) if part),
+    }
+
+    elapsed, length = elapsed_and_length(start, end, now)
+    filled = round(LIVE_SEGMENTS * elapsed / length) if length else 0
+    for number in range(1, LIVE_SEGMENTS + 1):
+        values[f"segment_{number}"] = "true" if number <= filled else ""
+    if length:
+        values["live_left"] = f"{_minutes_text(elapsed)} in"
+        values["live_right"] = f"{_minutes_text(length - elapsed)} left  ·  Ends at {clock_text(end)}"
+    else:
+        values["live_left"] = values["live_right"] = ""
+
+    home = xbmcgui.Window(HOME_WINDOW_ID)
+    for name, value in values.items():
+        home.setProperty(PREFIX + name, value)
+
+
+def show_behind_live(seconds):
+    """'0:30 behind live' after a rewind; nothing when watching live."""
+    text = f"{format_time(seconds)} behind live" if seconds >= BEHIND_LIVE_SECONDS else ""
+    home = xbmcgui.Window(HOME_WINDOW_ID)
+    if home.getProperty(PREFIX + "behind") != text:
+        home.setProperty(PREFIX + "behind", text)
+
+
+def _minutes_text(seconds):
+    """1h 52m, or 38m."""
+    minutes = int(seconds // 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
 
 def clear():

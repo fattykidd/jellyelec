@@ -4,6 +4,8 @@
     Kodi shows it over full-screen video while seeking or paused, just after a skip, and under
     the OSD. The title's logo, name and badges come from properties JellyELEC sets on the home
     window while it plays something (osd_info.py); for anything else, Kodi's own title shows.
+    For Live TV it shows the programme instead: its own progress, time left, Ends at, and how
+    far behind live a rewind has left you.
     Hidden while one of JellyELEC's panels (chapters, audio, subtitles) is open, and while
     Kodi's player process info (the OSD's Player info) is showing, which sits in the same place.
 -->
@@ -159,7 +161,378 @@
             </control>
         </control>
 
-        <!-- Progress -->
+        <!-- Progress: the video's, or for Live TV the programme's (segments JellyELEC fills in) -->
+        <control type="group">
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+            <control type="image">
+                <left>96</left>
+                <top>830</top>
+                <width>1728</width>
+                <height>8</height>
+                <texture>jellyelec-white.png</texture>
+                <colordiffuse>40FFFFFF</colordiffuse>
+            </control>
+        <control type="image">
+            <left>96</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_1))</visible>
+        </control>
+        <control type="image">
+            <left>139</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_2))</visible>
+        </control>
+        <control type="image">
+            <left>182</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_3))</visible>
+        </control>
+        <control type="image">
+            <left>226</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_4))</visible>
+        </control>
+        <control type="image">
+            <left>269</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_5))</visible>
+        </control>
+        <control type="image">
+            <left>312</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_6))</visible>
+        </control>
+        <control type="image">
+            <left>355</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_7))</visible>
+        </control>
+        <control type="image">
+            <left>398</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_8))</visible>
+        </control>
+        <control type="image">
+            <left>442</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_9))</visible>
+        </control>
+        <control type="image">
+            <left>485</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_10))</visible>
+        </control>
+        <control type="image">
+            <left>528</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_11))</visible>
+        </control>
+        <control type="image">
+            <left>571</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_12))</visible>
+        </control>
+        <control type="image">
+            <left>614</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_13))</visible>
+        </control>
+        <control type="image">
+            <left>658</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_14))</visible>
+        </control>
+        <control type="image">
+            <left>701</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_15))</visible>
+        </control>
+        <control type="image">
+            <left>744</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_16))</visible>
+        </control>
+        <control type="image">
+            <left>787</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_17))</visible>
+        </control>
+        <control type="image">
+            <left>830</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_18))</visible>
+        </control>
+        <control type="image">
+            <left>874</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_19))</visible>
+        </control>
+        <control type="image">
+            <left>917</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_20))</visible>
+        </control>
+        <control type="image">
+            <left>960</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_21))</visible>
+        </control>
+        <control type="image">
+            <left>1003</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_22))</visible>
+        </control>
+        <control type="image">
+            <left>1046</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_23))</visible>
+        </control>
+        <control type="image">
+            <left>1090</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_24))</visible>
+        </control>
+        <control type="image">
+            <left>1133</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_25))</visible>
+        </control>
+        <control type="image">
+            <left>1176</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_26))</visible>
+        </control>
+        <control type="image">
+            <left>1219</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_27))</visible>
+        </control>
+        <control type="image">
+            <left>1262</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_28))</visible>
+        </control>
+        <control type="image">
+            <left>1306</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_29))</visible>
+        </control>
+        <control type="image">
+            <left>1349</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_30))</visible>
+        </control>
+        <control type="image">
+            <left>1392</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_31))</visible>
+        </control>
+        <control type="image">
+            <left>1435</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_32))</visible>
+        </control>
+        <control type="image">
+            <left>1478</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_33))</visible>
+        </control>
+        <control type="image">
+            <left>1522</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_34))</visible>
+        </control>
+        <control type="image">
+            <left>1565</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_35))</visible>
+        </control>
+        <control type="image">
+            <left>1608</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_36))</visible>
+        </control>
+        <control type="image">
+            <left>1651</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_37))</visible>
+        </control>
+        <control type="image">
+            <left>1694</left>
+            <top>830</top>
+            <width>44</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_38))</visible>
+        </control>
+        <control type="image">
+            <left>1738</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_39))</visible>
+        </control>
+        <control type="image">
+            <left>1781</left>
+            <top>830</top>
+            <width>43</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_segment_40))</visible>
+        </control>
+        </control>
         <control type="progress">
             <left>96</left>
             <top>830</top>
@@ -168,6 +541,7 @@
             <texturebg colordiffuse="40FFFFFF">jellyelec-white.png</texturebg>
             <midtexture colordiffuse="FF00A4DC">jellyelec-white.png</midtexture>
             <info>Player.Progress</info>
+            <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
 
         <!-- The time (or, while seeking, where the seek will land); the chapter; Ends at and length -->
@@ -180,7 +554,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>$INFO[Player.Time]</label>
-            <visible>!Player.Seeking</visible>
+            <visible>!Player.Seeking + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
         <control type="label">
             <left>96</left>
@@ -191,7 +565,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FF00A4DC</textcolor>
             <label>$INFO[Player.SeekTime]</label>
-            <visible>Player.Seeking</visible>
+            <visible>Player.Seeking + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
         <control type="label">
             <left>560</left>
@@ -203,7 +577,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFD5D6DE</textcolor>
             <label>Chapter $INFO[Player.Chapter] of $INFO[Player.ChapterCount]</label>
-            <visible>Integer.IsGreater(Player.ChapterCount,1)</visible>
+            <visible>Integer.IsGreater(Player.ChapterCount,1) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
         <control type="label">
             <left>1224</left>
@@ -215,6 +589,44 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFD5D6DE</textcolor>
             <label>$INFO[Player.FinishTime,Ends at ,  ·  ]$INFO[Player.Duration]</label>
+            <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+        </control>
+
+        <!-- Live TV: how far into the programme; how far behind live (after a rewind); time left and Ends at -->
+        <control type="label">
+            <left>96</left>
+            <top>852</top>
+            <width>500</width>
+            <height>40</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_live_left)]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+        </control>
+        <control type="label">
+            <left>560</left>
+            <top>852</top>
+            <width>800</width>
+            <height>40</height>
+            <align>center</align>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FF00A4DC</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_behind)]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+        </control>
+        <control type="label">
+            <left>1024</left>
+            <top>852</top>
+            <width>800</width>
+            <height>40</height>
+            <align>right</align>
+            <font>JE_Label</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_live_right)]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
 
     </controls>

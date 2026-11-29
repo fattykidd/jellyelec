@@ -212,8 +212,14 @@ def osd_icons():
         draw.ellipse((10.7 * u, 6.6 * u, 13.3 * u, 9.2 * u), fill=WHITE)
         draw.rounded_rectangle((10.9 * u, 10.6 * u, 13.1 * u, 17.4 * u), radius=1 * u, fill=WHITE)
 
+    def live(draw, u):
+        # Skip to the end: a play arrow up against a bar.
+        draw.polygon([(5 * u, 5.5 * u), (15.5 * u, 12 * u), (5 * u, 18.5 * u)], fill=WHITE)
+        draw.rounded_rectangle((16.5 * u, 5.5 * u, 19.5 * u, 18.5 * u), radius=1.2 * u, fill=WHITE)
+
     icons = {
         "play": play, "pause": pause, "stop": stop, "back": skip(10, False), "forward": skip(30, True),
+        "back30": skip(30, False), "live": live,
         "chapters": chapters, "audio": audio, "subtitles": subtitles, "info": info,
     }
     for name, draw_icon in icons.items():

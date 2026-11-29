@@ -341,6 +341,11 @@ class JellyfinClient:
         })
         return self._request("GET", f"/LiveTv/Channels?{query}")["Items"]
 
+    def get_channel(self, channel_id):
+        """One Live TV channel, with what's on it now."""
+        query = urllib.parse.urlencode({"UserId": self.user_id})
+        return self._request("GET", f"/LiveTv/Channels/{channel_id}?{query}")
+
     def get_upcoming_programs(self, channel_ids, start, end):
         """Guide entries starting between start and end (ISO times), earliest first."""
         body = {

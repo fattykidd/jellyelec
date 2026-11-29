@@ -74,27 +74,16 @@
                 <orientation>vertical</orientation>
                 <scrolltime tween="cubic" easing="out">150</scrolltime>
                 <itemlayout width="984" height="124">
-                    <control type="label">
-                        <left>0</left>
-                        <top>4</top>
-                        <width>80</width>
-                        <height>112</height>
-                        <align>center</align>
-                        <aligny>center</aligny>
-                        <font>JE_Small</font>
-                        <textcolor>FF8D90A0</textcolor>
-                        <label>$INFO[ListItem.Property(number)]</label>
-                    </control>
                     <!-- The channel's logo, on a dark tile so any logo reads -->
                     <control type="image">
-                        <left>88</left>
+                        <left>4</left>
                         <top>15</top>
                         <width>160</width>
                         <height>90</height>
                         <texture border="18">jellyelec-chip.png</texture>
                     </control>
                     <control type="image">
-                        <left>100</left>
+                        <left>16</left>
                         <top>25</top>
                         <width>136</width>
                         <height>70</height>
@@ -102,9 +91,9 @@
                         <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
                     </control>
                     <control type="label">
-                        <left>276</left>
+                        <left>192</left>
                         <top>16</top>
-                        <width>690</width>
+                        <width>774</width>
                         <height>40</height>
                         <font>JE_Label</font>
                         <textcolor>FFD5D6DE</textcolor>
@@ -123,16 +112,16 @@
                         <visible>String.IsEqual(ListItem.Property(playing),true)</visible>
                     </control>
                     <control type="label">
-                        <left>276</left>
+                        <left>192</left>
                         <top>56</top>
-                        <width>694</width>
+                        <width>778</width>
                         <height>32</height>
                         <font>JE_Small</font>
                         <textcolor>FF8D90A0</textcolor>
                         <label>$INFO[ListItem.Label]$INFO[ListItem.Property(next_title),  ·  Next: ,]</label>
                     </control>
                     <control type="progress">
-                        <left>276</left>
+                        <left>192</left>
                         <top>96</top>
                         <width>320</width>
                         <height>6</height>
@@ -160,27 +149,16 @@
                         <colordiffuse>FFAA5CC3</colordiffuse>
                         <visible>Control.HasFocus(700)</visible>
                     </control>
-                    <control type="label">
-                        <left>0</left>
-                        <top>4</top>
-                        <width>80</width>
-                        <height>112</height>
-                        <align>center</align>
-                        <aligny>center</aligny>
-                        <font>JE_Small</font>
-                        <textcolor>FFD5D6DE</textcolor>
-                        <label>$INFO[ListItem.Property(number)]</label>
-                    </control>
                     <!-- The channel's logo, on a dark tile so any logo reads -->
                     <control type="image">
-                        <left>88</left>
+                        <left>4</left>
                         <top>15</top>
                         <width>160</width>
                         <height>90</height>
                         <texture border="18">jellyelec-chip.png</texture>
                     </control>
                     <control type="image">
-                        <left>100</left>
+                        <left>16</left>
                         <top>25</top>
                         <width>136</width>
                         <height>70</height>
@@ -188,9 +166,9 @@
                         <texture background="true">$INFO[ListItem.Art(thumb)]</texture>
                     </control>
                     <control type="label">
-                        <left>276</left>
+                        <left>192</left>
                         <top>16</top>
-                        <width>560</width>
+                        <width>640</width>
                         <height>40</height>
                         <font>JE_LabelBold</font>
                         <textcolor>FFFFFFFF</textcolor>
@@ -209,16 +187,16 @@
                         <visible>String.IsEqual(ListItem.Property(playing),true)</visible>
                     </control>
                     <control type="label">
-                        <left>276</left>
+                        <left>192</left>
                         <top>56</top>
-                        <width>694</width>
+                        <width>778</width>
                         <height>32</height>
                         <font>JE_Small</font>
                         <textcolor>FFB7B9C6</textcolor>
                         <label>$INFO[ListItem.Label]$INFO[ListItem.Property(next_title),  ·  Next: ,]</label>
                     </control>
                     <control type="progress">
-                        <left>276</left>
+                        <left>192</left>
                         <top>96</top>
                         <width>320</width>
                         <height>6</height>

@@ -8,16 +8,20 @@ changing channel only ever has one stream open at a time.
 
 import json
 import threading
+import time
 import traceback
 import urllib.parse
+from datetime import datetime, timezone
 
 import xbmc
 import xbmcgui
 
 from resources.lib import osd_info, player_tracks
 from resources.lib.api import JellyfinError
+from resources.lib.formatting import parse_date
 from resources.lib.jsonrpc import JsonRpcError
 from resources.lib.key_requests import (
+    GO_LIVE_REQUEST,
     AUDIO_REQUEST,
     SUBTITLES_REQUEST,
     CHANNEL_DOWN_REQUEST,
@@ -58,6 +62,17 @@ CHANNEL_CHANGE_TIMEOUT_SECONDS = 20
 
 # Kodi's stream reader for live TV, as IPTV Simple can use. Used when it's installed.
 FFMPEG_DIRECT = "inputstream.ffmpegdirect"
+# FFmpeg Direct's timeshift keeps a rolling buffer of the channel on the box, so a channel can
+# be paused and rewound (the OSD's Back 30), then caught up (Return to live).
+TIMESHIFT_MODE = "timeshift"
+
+# How often the OSD's programme progress moves along, and how often a programme that has
+# ended is checked for what's on now.
+PROGRAMME_UPDATE_SECONDS = 30
+PROGRAMME_REFRESH_SECONDS = 60
+# Return to live lands this far from the very end of the buffer, so playback doesn't run dry.
+LIVE_EDGE_SECONDS = 2
+CHANNEL_LOGO_WIDTH = 600
 TS_CONTAINERS = {"ts", "mpegts", "m2ts"}
 
 # Where the resolver leaves the ID of a channel Jellyfin tuned for us, so the watchdog
@@ -153,6 +168,7 @@ class LiveSession:
             xbmc.executebuiltin("PlayerControl(RepeatAll)")
             install_live_tv_keymap()
             self._reset_channel_state()
+            self._show_programme(refresh=False)
             tick = 0
             while not self._monitor.waitForAbort(TICK_SECONDS):
                 self._handle_key_request()
@@ -170,16 +186,19 @@ class LiveSession:
             remove_live_tv_keymap()
             _release_tuned_stream(self.client)
             clear_requests()
+            osd_info.clear()
             if self.on_finished:
                 self.on_finished(self.position)
 
     def _check_once_a_second(self):
-        """Channel changes and the stall watchdog. False once playback has ended."""
+        """Channel changes, the OSD's programme info and the stall watchdog. False once
+        playback has ended."""
         player = self._thread_player
         if not player.isPlayingVideo():
             return self._followed_channel_change()
         if self._playlist.getposition() not in (self.position, -1):
             self._on_channel_changed()
+        self._update_programme()
         if self._stalled():
             return self._reconnect()
         return True
@@ -204,6 +223,8 @@ class LiveSession:
             self._change_channel_by(1)
         elif request == CHANNEL_DOWN_REQUEST:
             self._change_channel_by(-1)
+        elif request == GO_LIVE_REQUEST:
+            self._go_live()
         elif request in (AUDIO_REQUEST, SUBTITLES_REQUEST):
             # From the OSD's buttons. Channels' tracks have no Jellyfin names; Kodi's are used.
             choose = player_tracks.choose_audio if request == AUDIO_REQUEST else player_tracks.choose_subtitles
@@ -212,6 +233,16 @@ class LiveSession:
                     choose()
             except JsonRpcError as error:
                 log(f"Live TV: couldn't list the tracks: {error}", xbmc.LOGWARNING)
+
+    def _go_live(self):
+        """Return to live: to the end of the timeshift buffer."""
+        player = self._thread_player
+        try:
+            player.seekTime(max(0.0, player.getTotalTime() - LIVE_EDGE_SECONDS))
+        except RuntimeError:
+            return
+        log("Live TV: back to live.")
+        osd_info.show_behind_live(0)
 
     def _change_channel_by(self, step):
         """Channel Up/Down, wrapping around at either end of the list."""
@@ -286,6 +317,7 @@ class LiveSession:
         self.position = self._playlist.getposition()
         _release_tuned_stream(self.client)
         self._reset_channel_state()
+        self._show_programme(refresh=True)
         log(f"Live TV: changed channel to {self._name()}.")
         if self.on_channel_changed:
             self.on_channel_changed(self.position)
@@ -337,9 +369,53 @@ class LiveSession:
         self.out_of_view_ticks = 0
         return True
 
+    # The OSD's programme info ----------------------------------------------------------
+
+    def _show_programme(self, refresh):
+        """Put the channel's current programme on the OSD. refresh: ask Jellyfin what's on now
+        (the list's own information may be from when Live TV opened)."""
+        if not 0 <= self.position < len(self.channels):
+            return
+        channel = self.channels[self.position]
+        if refresh:
+            try:
+                channel = self.client.get_channel(channel["Id"])
+                self.channels[self.position] = {**self.channels[self.position], **channel}
+            except JellyfinError as error:
+                log(f"Live TV: couldn't refresh what's on {self._name()}: {error}", xbmc.LOGWARNING)
+        self._programme_shown_at = self._programme_checked_at = time.monotonic()
+        osd_info.show_live(self.channels[self.position], self._channel_logo(), datetime.now(timezone.utc))
+
+    def _update_programme(self):
+        """Once a second: how far behind live; every so often, the programme's progress, and
+        what's on now once the programme has ended."""
+        player = self._thread_player
+        try:
+            osd_info.show_behind_live(player.getTotalTime() - player.getTime())
+        except RuntimeError:
+            pass
+        now = time.monotonic()
+        if now - self._programme_shown_at < PROGRAMME_UPDATE_SECONDS:
+            return
+        if not 0 <= self.position < len(self.channels):
+            return
+        program = self.channels[self.position].get("CurrentProgram") or {}
+        end = parse_date(program.get("EndDate"))
+        ended = end is not None and datetime.now(timezone.utc) >= end
+        refresh = ended and now - self._programme_checked_at >= PROGRAMME_REFRESH_SECONDS
+        self._show_programme(refresh=refresh)
+
+    def _channel_logo(self):
+        channel = self.channels[self.position]
+        tag = (channel.get("ImageTags") or {}).get("Primary")
+        if not tag:
+            return ""
+        return self.client.image_url(channel["Id"], "Primary", tag, max_width=CHANNEL_LOGO_WIDTH)
+
     # Helpers ------------------------------------------------------------------------
 
     def _reset_channel_state(self):
+        self._programme_shown_at = self._programme_checked_at = 0.0
         self.guide_opening_ticks = 0
         self.reconnects = 0
         self.last_time = None
@@ -442,7 +518,8 @@ def prepare_live_item(item, container):
     if xbmc.getCondVisibility(f"System.AddonIsEnabled({FFMPEG_DIRECT})"):
         item.setProperty("inputstream", FFMPEG_DIRECT)
         item.setProperty(f"{FFMPEG_DIRECT}.is_realtime_stream", "true")
-        log(f"Live TV: playing with {FFMPEG_DIRECT}.")
+        item.setProperty(f"{FFMPEG_DIRECT}.stream_mode", TIMESHIFT_MODE)
+        log(f"Live TV: playing with {FFMPEG_DIRECT}, with timeshift.")
     else:
         log("Live TV: playing with Kodi's built-in stream reader.")
 

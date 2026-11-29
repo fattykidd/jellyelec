@@ -4,7 +4,8 @@
     Opened with OK during full-screen video; the seek bar (DialogSeekBar.xml) shows above it.
     Buttons, left to right: Chapters (when the file has them), back 10 seconds, Play/Pause,
     forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
-    Chapters, Audio and Subtitles ask JellyELEC to open its own panels (key_requests.py).
+    For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
+    Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
     Player info shows Kodi's player process info over the OSD; OK hides it again.
 -->
 <window>
@@ -89,6 +90,24 @@
                 <textureradioofffocus>jellyelec-osd-back.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-back.png</textureradiooffnofocus>
                 <onclick>Seek(-10)</onclick>
+                <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+            </control>
+            <control type="radiobutton" id="109">
+                <width>80</width>
+                <height>80</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-button-focus.png</texturefocus>
+                <texturenofocus>jellyelec-osd-button.png</texturenofocus>
+                <radioposx>20</radioposx>
+                <radioposy>20</radioposy>
+                <radiowidth>40</radiowidth>
+                <radioheight>40</radioheight>
+                <textureradioonfocus>jellyelec-osd-back30.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-back30.png</textureradioonnofocus>
+                <textureradioofffocus>jellyelec-osd-back30.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-back30.png</textureradiooffnofocus>
+                <onclick>Seek(-30)</onclick>
+                <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
             </control>
             <control type="radiobutton" id="103">
                 <width>80</width>
@@ -122,6 +141,24 @@
                 <textureradioofffocus>jellyelec-osd-forward.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-forward.png</textureradiooffnofocus>
                 <onclick>Seek(30)</onclick>
+                <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+            </control>
+            <control type="radiobutton" id="110">
+                <width>80</width>
+                <height>80</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-button-focus.png</texturefocus>
+                <texturenofocus>jellyelec-osd-button.png</texturenofocus>
+                <radioposx>20</radioposx>
+                <radioposy>20</radioposy>
+                <radiowidth>40</radiowidth>
+                <radioheight>40</radioheight>
+                <textureradioonfocus>jellyelec-osd-live.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-live.png</textureradioonnofocus>
+                <textureradioofffocus>jellyelec-osd-live.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-live.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.request,golive,home)</onclick>
+                <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
             </control>
             <control type="radiobutton" id="105">
                 <width>80</width>
@@ -226,8 +263,32 @@
             <font>JE_Label</font>
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
+            <label>Back 30 seconds</label>
+            <visible>Control.HasFocus(109) + !Window.IsVisible(playerprocessinfo)</visible>
+        </control>
+        <control type="label">
+            <left>560</left>
+            <top>1018</top>
+            <width>800</width>
+            <height>40</height>
+            <align>center</align>
+            <font>JE_Label</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
             <label>Forward 30 seconds</label>
             <visible>Control.HasFocus(104) + !Window.IsVisible(playerprocessinfo)</visible>
+        </control>
+        <control type="label">
+            <left>560</left>
+            <top>1018</top>
+            <width>800</width>
+            <height>40</height>
+            <align>center</align>
+            <font>JE_Label</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>Return to live</label>
+            <visible>Control.HasFocus(110) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>
