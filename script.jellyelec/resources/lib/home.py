@@ -22,6 +22,7 @@ from resources.lib.library import show_library
 from resources.lib.live_tv import show_live_tv
 from resources.lib.search import show_search
 from resources.lib.library_bar import LibraryBar
+from resources.lib.playback import play
 from resources.lib import media_details, weather
 from resources.lib.listitems import (
     PLAYABLE_TYPES,
@@ -37,6 +38,8 @@ from resources.lib.settings_screen import SIGN_OUT, show_settings
 # Control IDs, matching jellyelec-home.xml. The library bar's are in library_bar.py.
 SETTINGS_BUTTON = 110
 SEARCH_BUTTON = 120
+PLAY_BUTTON = 131
+INFO_BUTTON = 132
 RECENT_CHANNELS_ROW = 230
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
@@ -89,6 +92,7 @@ class HomeWindow(xbmcgui.WindowXML):
             self.setProperty("weather_icon", weather.icon())
             self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
             self._spot_id = None
+            self._spot_data = None  # the Jellyfin data the spotlight shows, for its buttons
             self._spotlight = []  # the titles the spotlight takes turns with, for this library
             self._spot_index = 0
             self._spot_shown_at = time.monotonic()
@@ -134,6 +138,8 @@ class HomeWindow(xbmcgui.WindowXML):
                 self._open_selected_library()
             elif control_id in ROWS:
                 self._open_selected_item(control_id)
+            elif control_id in (PLAY_BUTTON, INFO_BUTTON):
+                self._use_spotlight(control_id)
 
     @contextmanager
     def _covered_by_another_screen(self):
@@ -313,6 +319,9 @@ class HomeWindow(xbmcgui.WindowXML):
         self._show_spotlight_data(data or {})
 
     def _show_spotlight_data(self, data):
+        self._spot_data = data
+        self.setProperty("spot_play_label", _play_label(data))
+        self.setProperty("spot_info", "true" if data and data.get("Type") != CHANNEL_TYPE else "")
         if data.get("Type") == CHANNEL_TYPE:
             self._show_channel_spotlight(data)
             return
@@ -334,6 +343,33 @@ class HomeWindow(xbmcgui.WindowXML):
         else:
             self._media.cancel()
             media_details.show(self, "spot", None)
+
+    def _use_spotlight(self, button):
+        """Play (or watch) what the spotlight shows, or open its info screen. Afterwards the
+        rows are refreshed and focus comes back to the button."""
+        data = self._spot_data or {}
+        if not data.get("Id"):
+            return
+        if button == INFO_BUTTON:
+            show_details(self.client, data["Id"])
+        elif data.get("Type") == CHANNEL_TYPE:
+            show_live_tv(self.client, channel_id=data["Id"])
+        elif data.get("Type") == "Series":
+            try:
+                episode = self.client.get_next_up(data["Id"]) or self.client.get_first_episode(data["Id"])
+            except JellyfinError as error:
+                log(f"Couldn't find an episode to play: {error}", xbmc.LOGWARNING)
+                self._notify("Couldn't find an episode to play.")
+                return
+            if episode:
+                play(self.client, episode)
+        else:
+            play(self.client, data)
+        shown = data
+        self._refresh_rows()
+        # Keep what was just used in the spotlight, rather than moving on from it.
+        self._show_spotlight_data(shown)
+        self.setFocusId(button)
 
     def _show_channel_spotlight(self, channel):
         """A recent channel: its logo, the programme on now and how far it has got."""
@@ -397,14 +433,16 @@ class HomeWindow(xbmcgui.WindowXML):
     # Back --------------------------------------------------------------------------
 
     def _go_back(self):
-        """Step back one stage: to the start of a row, up to the library bar, then to the first library.
+        """Step back one stage: to the start of a row, up to the library bar, to the first
+        library, then to Settings.
 
         Only after that does Back leave JellyELEC, and never in appliance mode, where there's
         nothing behind it (Settings has Exit to Kodi for that).
         """
         focus = self.getFocusId()
-        if focus in (SEARCH_BUTTON, SETTINGS_BUTTON):
+        if focus in (SEARCH_BUTTON, PLAY_BUTTON, INFO_BUTTON):
             self._bar.focus()
+            self._update_spotlight()
             return
         if focus in ROWS:
             row = self.getControl(focus)
@@ -419,6 +457,10 @@ class HomeWindow(xbmcgui.WindowXML):
             self._bar.select(0)
             self._bar.focus()
             self._show_selected_library()
+            return
+        if self._bar.owns(focus):
+            # From the first library, Back goes on to Settings.
+            self.setFocusId(SETTINGS_BUTTON)
             return
 
         if not appliance.is_enabled():
@@ -461,3 +503,15 @@ class HomeWindow(xbmcgui.WindowXML):
     @staticmethod
     def _notify(message):
         xbmcgui.Dialog().notification(ADDON_NAME, message, xbmcgui.NOTIFICATION_WARNING)
+
+
+def _play_label(data):
+    """The spotlight's play button: Resume for something part-watched, Watch for a channel,
+    Play otherwise; empty when the spotlight is empty."""
+    if not data or not data.get("Id"):
+        return ""
+    if data.get("Type") == CHANNEL_TYPE:
+        return "Watch"
+    if (data.get("UserData") or {}).get("PlaybackPositionTicks"):
+        return "Resume"
+    return "Play"

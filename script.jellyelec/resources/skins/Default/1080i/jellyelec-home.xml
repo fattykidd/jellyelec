@@ -5,6 +5,7 @@
       100  library bar (a grouplist of buttons 1001-1012, one per library)
       110  Settings button
       120  Search button
+      130  the spotlight's buttons: 131 Play (or Resume, or Watch), 132 More info
       150  scrolling stack of rows
       200  Continue Watching row (landscape cards)
       205  Next Up row (TV libraries only; landscape cards)
@@ -81,7 +82,7 @@
             <itemgap>4</itemgap>
             <onleft>110</onleft>
             <onright>120</onright>
-            <ondown>150</ondown>
+            <ondown>130</ondown>
             <scrolltime tween="cubic" easing="out">260</scrolltime>
             <control type="button" id="1001">
                 <width min="140" max="620">auto</width>
@@ -95,7 +96,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1001)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1002">
                 <width min="140" max="620">auto</width>
@@ -109,7 +110,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1002)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1003">
                 <width min="140" max="620">auto</width>
@@ -123,7 +124,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1003)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1004">
                 <width min="140" max="620">auto</width>
@@ -137,7 +138,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1004)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1005">
                 <width min="140" max="620">auto</width>
@@ -151,7 +152,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1005)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1006">
                 <width min="140" max="620">auto</width>
@@ -165,7 +166,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1006)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1007">
                 <width min="140" max="620">auto</width>
@@ -179,7 +180,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1007)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1008">
                 <width min="140" max="620">auto</width>
@@ -193,7 +194,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1008)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1009">
                 <width min="140" max="620">auto</width>
@@ -207,7 +208,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1009)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1010">
                 <width min="140" max="620">auto</width>
@@ -221,7 +222,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1010)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1011">
                 <width min="140" max="620">auto</width>
@@ -235,7 +236,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1011)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
             <control type="button" id="1012">
                 <width min="140" max="620">auto</width>
@@ -249,7 +250,7 @@
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="30,0,30,0">jellyelec-library-focus.png</texturefocus>
                 <texturenofocus border="22,0,22,0" colordiffuse="$INFO[Window.Property(library_underline_1012)]">jellyelec-library-underline.png</texturenofocus>
-                <ondown>150</ondown>
+                <ondown>130</ondown>
             </control>
         </control>
 
@@ -316,7 +317,7 @@
             <texturenofocus colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
             <onleft>100</onleft>
             <onright>110</onright>
-            <ondown>150</ondown>
+            <ondown>130</ondown>
         </control>
         <control type="image">
             <left>1700</left>
@@ -347,7 +348,7 @@
             <texturenofocus colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
             <onleft>120</onleft>
             <onright>1001</onright>
-            <ondown>150</ondown>
+            <ondown>130</ondown>
         </control>
         <control type="image">
             <left>1776</left>
@@ -499,12 +500,56 @@
                 </control>
                 <control type="textbox">
                     <width>860</width>
-                    <height>176</height>
+                    <height>150</height>
                     <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
                     <font>JE_Body</font>
                     <textcolor>FFC3C5D0</textcolor>
                     <label>$INFO[Window.Property(spot_plot)]</label>
                 </control>
+            </control>
+        </control>
+
+        <!-- The spotlight's buttons: Down from the top bar comes here, Down again goes to the rows -->
+        <control type="grouplist" id="130">
+            <left>96</left>
+            <top>662</top>
+            <width>1100</width>
+            <height>56</height>
+            <orientation>horizontal</orientation>
+            <itemgap>16</itemgap>
+            <onup>100</onup>
+            <ondown>150</ondown>
+            <visible>String.IsEmpty(Window.Property(spot_changing))</visible>
+            <animation effect="fade" time="300">VisibleChange</animation>
+            <control type="button" id="131">
+                <width min="180" max="500">auto</width>
+                <height>56</height>
+                <textoffsetx>36</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <shadowcolor>B3000000</shadowcolor>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
+                <label>$INFO[Window.Property(spot_play_label)]</label>
+                <visible>!String.IsEmpty(Window.Property(spot_play_label))</visible>
+            </control>
+            <control type="button" id="132">
+                <width min="180" max="500">auto</width>
+                <height>56</height>
+                <textoffsetx>36</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <shadowcolor>B3000000</shadowcolor>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
+                <label>More info</label>
+                <visible>!String.IsEmpty(Window.Property(spot_info))</visible>
             </control>
         </control>
 

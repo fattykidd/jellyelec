@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.14
+- The spotlight has buttons: Play (Resume for something part-watched, Watch for a Live TV
+  channel) and More info. Down from the top bar lands on them, and Down again goes to the
+  rows. A show plays its next episode. The spotlight holds still while its buttons have focus.
+- Back from the first library in the top bar now goes on to Settings.
+
 ## 0.1.13
 - Cycling spotlight: while the library bar has focus, the home screen's spotlight takes turns
   with ten random unwatched movies or shows from the library (ones with fanart), fading to the
