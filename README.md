@@ -20,6 +20,11 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
   and a Random row of posters.
 - Weather (Open-Meteo) and a clock that follows the regional 12- or 24-hour setting.
 
+### Search
+- One search across the whole server, from the search button beside Settings: an a-z keyboard,
+  and results in rows (Movies, Shows, Episodes, People, Live TV) that fill in as you type,
+  with a slim strip describing the focused result. Recent searches are kept.
+
 ### Library grid
 - Every movie or show in a library, A to Z, with the same details as the home spotlight.
 - Movie collections can be shown once in place of their movies, with artwork borrowed from a

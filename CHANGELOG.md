@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.9
+- Search, from the new search button beside Settings on the home screen's top bar. One search
+  across the whole server: an a-z keyboard on the left, and results on the right in rows
+  (Movies, Shows, Episodes, People, Live TV) that fill in a moment after typing stops.
+- Moving into the results shows a slim strip above them, with the title, details and badges,
+  and the result's fanart, faintly.
+- A movie, show or episode opens its info screen; a person, all their titles; a channel, or a
+  programme on now, plays; a programme still to come opens the guide on its channel.
+- Back goes from the results to the keyboard, then deletes a letter at a time, then closes.
+  Searches that led somewhere are kept under Recent.
+
 ## 0.1.8
 - Notifications: the purple accent is a straight line again (it had come out as a small
   diamond). The text viewer's scroll bar is drawn the same way, so it can't do the same.

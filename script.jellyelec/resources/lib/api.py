@@ -160,6 +160,51 @@ class JellyfinClient:
         query = urllib.parse.urlencode(params)
         return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
 
+    # Search ----------------------------------------------------------------
+
+    def search_items(self, term, item_types, limit=24):
+        """Titles of the given types (Jellyfin's names, comma-separated) whose names match term,
+        across every library."""
+        params = {
+            "searchTerm": term,
+            "IncludeItemTypes": item_types,
+            "Recursive": "true",
+            "Limit": limit,
+            "Fields": "Overview",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary,Backdrop,Logo,Thumb",
+            "EnableTotalRecordCount": "false",
+        }
+        query = urllib.parse.urlencode(params)
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
+    def search_people(self, term, limit=16):
+        """Actors, directors and other people whose names match term."""
+        query = urllib.parse.urlencode({
+            "searchTerm": term,
+            "userId": self.user_id,
+            "limit": limit,
+            "enableImageTypes": "Primary",
+            "imageTypeLimit": 1,
+        })
+        return self._request("GET", f"/Persons?{query}")["Items"]
+
+    def search_programs(self, term, limit=16):
+        """Live TV programmes on now or still to come whose titles match term, soonest first."""
+        query = urllib.parse.urlencode({
+            "UserId": self.user_id,
+            "searchTerm": term,
+            "HasAired": "false",
+            "SortBy": "StartDate",
+            "Limit": limit,
+            "Fields": "Overview,ChannelInfo",
+            "EnableImages": "true",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary",
+            "EnableTotalRecordCount": "false",
+        })
+        return self._request("GET", f"/LiveTv/Programs?{query}")["Items"]
+
     def get_collection_items(self, collection_id):
         """The movies (or shows) in a collection, in release order."""
         return self._get_items(

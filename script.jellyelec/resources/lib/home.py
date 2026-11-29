@@ -12,6 +12,7 @@ from resources.lib.formatting import ends_at_text, episode_line, programme_meta,
 from resources.lib.kodi import ADDON_NAME, log
 from resources.lib.library import show_library
 from resources.lib.live_tv import show_live_tv
+from resources.lib.search import show_search
 from resources.lib.library_bar import LibraryBar
 from resources.lib import media_details, weather
 from resources.lib.listitems import (
@@ -27,6 +28,7 @@ from resources.lib.settings_screen import SIGN_OUT, show_settings
 
 # Control IDs, matching jellyelec-home.xml. The library bar's are in library_bar.py.
 SETTINGS_BUTTON = 110
+SEARCH_BUTTON = 120
 RECENT_CHANNELS_ROW = 230
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
@@ -97,6 +99,10 @@ class HomeWindow(xbmcgui.WindowXML):
     def onClick(self, control_id):
         if control_id == SETTINGS_BUTTON:
             self._open_settings()
+        elif control_id == SEARCH_BUTTON:
+            show_search(self.client)
+            self._refresh_rows()
+            self.setFocusId(SEARCH_BUTTON)
         elif self._bar.owns(control_id):
             self._bar.follow_focus(control_id)
             self._open_selected_library()
@@ -119,8 +125,8 @@ class HomeWindow(xbmcgui.WindowXML):
             libraries = []
 
         self._bar.fill(libraries)
-        # Left from Settings goes round to the last library (Right goes to the first).
-        self._bar.wrap_around(SETTINGS_BUTTON)
+        # Left from Search goes round to the last library (Right from Settings goes to the first).
+        self._bar.wrap_around(SEARCH_BUTTON)
         self._show_selected_library()
         # With no libraries, Settings is the way to sort the box out.
         if libraries:
@@ -320,7 +326,7 @@ class HomeWindow(xbmcgui.WindowXML):
         nothing behind it (Settings has Exit to Kodi for that).
         """
         focus = self.getFocusId()
-        if focus == SETTINGS_BUTTON:
+        if focus in (SEARCH_BUTTON, SETTINGS_BUTTON):
             self._bar.focus()
             return
         if focus in ROWS:

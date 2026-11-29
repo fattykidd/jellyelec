@@ -4,6 +4,7 @@
     Control IDs here must match the constants in resources/lib/home.py:
       100  library bar (a grouplist of buttons 1001-1012, one per library)
       110  Settings button
+      120  Search button
       150  scrolling stack of rows
       200  Continue Watching row (landscape cards)
       205  Next Up row (TV libraries only; landscape cards)
@@ -53,7 +54,7 @@
             <colordiffuse>D9FFFFFF</colordiffuse>
         </control>
 
-        <!-- Top bar: wordmark, libraries, weather, clock and Settings -->
+        <!-- Top bar: wordmark, libraries, weather, clock, Search and Settings -->
         <control type="label">
             <left>96</left>
             <top>40</top>
@@ -70,7 +71,7 @@
              and hides the spare ones. Focused: a blue pill. The library the rows are from,
              when the bar isn't focused: a blue underline (colour set per button by
              library_bar.py) and white text. Slides along to keep the focused one in view. Left and right
-             wrap around through the Settings button. -->
+             wrap around through the Search and Settings buttons. -->
         <control type="grouplist" id="100">
             <left>300</left>
             <top>40</top>
@@ -79,7 +80,7 @@
             <orientation>horizontal</orientation>
             <itemgap>4</itemgap>
             <onleft>110</onleft>
-            <onright>110</onright>
+            <onright>120</onright>
             <ondown>150</ondown>
             <scrolltime tween="cubic" easing="out">260</scrolltime>
             <control type="button" id="1001">
@@ -255,7 +256,7 @@
         <!-- Weather: JellyELEC's icon for the conditions (weather.py) and the temperature,
              right-aligned up to the clock. Without an icon, the conditions are written out. -->
         <control type="grouplist">
-            <left>1310</left>
+            <left>1236</left>
             <top>40</top>
             <width>220</width>
             <height>64</height>
@@ -293,7 +294,7 @@
             </control>
         </control>
         <control type="label">
-            <left>1540</left>
+            <left>1466</left>
             <top>40</top>
             <width>190</width>
             <height>64</height>
@@ -305,6 +306,37 @@
             <label>$INFO[System.Time]</label>
         </control>
 
+        <control type="button" id="120">
+            <left>1688</left>
+            <top>42</top>
+            <width>60</width>
+            <height>60</height>
+            <label></label>
+            <texturefocus colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+            <texturenofocus colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
+            <onleft>100</onleft>
+            <onright>110</onright>
+            <ondown>150</ondown>
+        </control>
+        <control type="image">
+            <left>1700</left>
+            <top>54</top>
+            <width>36</width>
+            <height>36</height>
+            <texture>jellyelec-icon-search.png</texture>
+            <colordiffuse>FFD5D6DE</colordiffuse>
+            <visible>!Control.HasFocus(120)</visible>
+        </control>
+        <control type="image">
+            <left>1700</left>
+            <top>54</top>
+            <width>36</width>
+            <height>36</height>
+            <texture>jellyelec-icon-search.png</texture>
+            <colordiffuse>FFFFFFFF</colordiffuse>
+            <visible>Control.HasFocus(120)</visible>
+        </control>
+
         <control type="button" id="110">
             <left>1764</left>
             <top>42</top>
@@ -313,7 +345,7 @@
             <label></label>
             <texturefocus colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
             <texturenofocus colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-            <onleft>100</onleft>
+            <onleft>120</onleft>
             <onright>1001</onright>
             <ondown>150</ondown>
         </control>

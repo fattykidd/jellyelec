@@ -197,6 +197,46 @@ def channel_card_item(client, channel, now):
     return item
 
 
+def program_card_item(client, program, now):
+    """A Live TV programme as a landscape card, for search: its picture (or its channel's logo),
+    its title, and its channel with when it's on. The progress bar shows for one on now."""
+    item = xbmcgui.ListItem(label=program.get("Name", ""), offscreen=True)
+    item.setProperty("id", program.get("Id", ""))
+    item.setProperty("type", program.get("Type", ""))
+    item.setProperty("channel_id", program.get("ChannelId", ""))
+
+    logo = None
+    if program.get("ChannelId") and program.get("ChannelPrimaryImageTag"):
+        logo = client.image_url(
+            program["ChannelId"], "Primary", program["ChannelPrimaryImageTag"], max_width=CHANNEL_LOGO_WIDTH
+        )
+    art = {"thumb": logo, "landscape": program_image_url(client, program, CARD_WIDTH)}
+    item.setArt({kind: url for kind, url in art.items() if url})
+
+    start, end = parse_date(program.get("StartDate")), parse_date(program.get("EndDate"))
+    on_now = bool(start and end and start <= now < end)
+    item.setProperty("on_now", "true" if on_now else "")
+    when = "On now" if on_now else airing_text(start, now)
+    item.setProperty("card_title", program.get("Name", ""))
+    item.setProperty("card_subtitle", "  ·  ".join(part for part in (program.get("ChannelName", ""), when) if part))
+
+    elapsed, length = elapsed_and_length(start, end, now) if on_now else (0, 0)
+    tag = item.getVideoInfoTag()
+    tag.setTitle(program.get("Name", ""))
+    if length:
+        tag.setResumePoint(elapsed, length)
+    return item
+
+
+def airing_text(start, now):
+    """When a programme starts: 8:00 PM today, or Mon 8:00 PM on another day."""
+    if not start:
+        return ""
+    if start.astimezone().date() == now.astimezone().date():
+        return clock_text(start)
+    return f"{start.astimezone():%a} {clock_text(start)}"
+
+
 def channel_card_subtitle(channel, end):
     """US: TBS · Until 11:30 AM."""
     until = f"Until {clock_text(end)}" if end else ""

@@ -107,6 +107,19 @@ def cogs_icon(size):
     return smooth(size, size, draw_cogs)
 
 
+def search_icon(size):
+    """Search: a magnifying glass, drawn with the same line weight as the cogs."""
+    def draw_glass(draw, s):
+        unit = size * s / 24
+        line = round(1.8 * unit)
+        cx, cy, r = 10.5 * unit, 10.5 * unit, 6 * unit
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=WHITE, width=line)
+        draw.line((15 * unit, 15 * unit, 20.5 * unit, 20.5 * unit), fill=WHITE, width=line)
+        end = line / 2
+        draw.ellipse((20.5 * unit - end, 20.5 * unit - end, 20.5 * unit + end, 20.5 * unit + end), fill=WHITE)
+    return smooth(size, size, draw_glass)
+
+
 # Toggles on the detail page --------------------------------------------------------------
 
 CHECK_POINTS = ((6.5, 12.5), (10.2, 16.2), (17.5, 8.2))
@@ -321,6 +334,7 @@ def main():
     save(card_mask(180, 270, 12), "jellyelec-mask-poster.png")
     save(card_mask(384, 216, 14), "jellyelec-mask-landscape.png")
     save(cogs_icon(96), "jellyelec-icon-settings.png")
+    save(search_icon(96), "jellyelec-icon-search.png")
     # Cast headshots: round, with a round ring when focused.
     save(smooth(180, 180, lambda draw, s: draw.ellipse((0, 0, 180 * s - 1, 180 * s - 1), fill=WHITE)),
          "jellyelec-mask-round.png")

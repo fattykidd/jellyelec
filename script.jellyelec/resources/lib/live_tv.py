@@ -37,16 +37,19 @@ PREVIEW_IN_CORNER = "Preview in the corner"
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
-def show_live_tv(client, channel_id=None):
+def show_live_tv(client, channel_id=None, focus_channel_id=None):
     """Open the Live TV screen. Returns when the user goes back.
 
-    channel_id: a channel to start watching straight away (from Home's Recent channels).
-    Back from it lands in the channel list, on that channel.
+    channel_id: a channel to start watching straight away (from Home's Recent channels, or
+    search). Back from it lands in the channel list, on that channel.
+    focus_channel_id: a channel to land on in the list without playing it (search's
+    programmes that haven't started yet).
     """
     _check_ffmpeg_direct()
     window = LiveTvWindow("jellyelec-livetv.xml", ADDON_PATH, "Default", "1080i")
     window.client = client
     window.start_channel_id = channel_id
+    window.focus_channel_id = focus_channel_id
     window.doModal()
     del window
 
@@ -82,10 +85,11 @@ def _check_ffmpeg_direct():
 
 
 class LiveTvWindow(xbmcgui.WindowXML):
-    """Set client (and optionally start_channel_id) before calling doModal()."""
+    """Set client (and optionally start_channel_id or focus_channel_id) before calling doModal()."""
 
     client = None
     start_channel_id = None
+    focus_channel_id = None
 
     _loaded = False
     _channels = ()
@@ -193,9 +197,12 @@ class LiveTvWindow(xbmcgui.WindowXML):
         position = min(max(keep_position, 0), len(self._channels) - 1)
         # Opened to watch a particular channel: land on it, and start it (just the once).
         start_position = self._position_of(self.start_channel_id)
-        self.start_channel_id = None
+        focus_position = self._position_of(self.focus_channel_id)
+        self.start_channel_id = self.focus_channel_id = None
         if start_position is not None:
             position = start_position
+        elif focus_position is not None:
+            position = focus_position
         channel_list.selectItem(position)
         self.setFocusId(CHANNEL_LIST)
         self._update_panel(position)
