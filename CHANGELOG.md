@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.8
+- Notifications: the purple accent is a straight line again (it had come out as a small
+  diamond). The text viewer's scroll bar is drawn the same way, so it can't do the same.
+
 ## 0.1.7
 - Picker panel: the focused option's blue pill has smooth round ends. Its rounded edge was
   being stretched from the wrong part of the texture, which left the ends jagged.

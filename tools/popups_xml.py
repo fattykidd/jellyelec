@@ -179,9 +179,9 @@ text = f'''<?xml version="1.0" encoding="UTF-8"?>
             <top>{TT + 116}</top>
             <width>8</width>
             <height>{TH - 220}</height>
-            <texturesliderbackground border="4" colordiffuse="1FFFFFFF">jellyelec-pill.png</texturesliderbackground>
-            <texturesliderbar border="4" colordiffuse="80D5D6DE">jellyelec-pill.png</texturesliderbar>
-            <texturesliderbarfocus border="4" colordiffuse="{BLUE}">jellyelec-pill.png</texturesliderbarfocus>
+            <texturesliderbackground colordiffuse="1FFFFFFF">jellyelec-white.png</texturesliderbackground>
+            <texturesliderbar colordiffuse="80D5D6DE">jellyelec-white.png</texturesliderbar>
+            <texturesliderbarfocus colordiffuse="{BLUE}">jellyelec-white.png</texturesliderbarfocus>
             <orientation>vertical</orientation>
             <showonepage>false</showonepage>
         </control>
@@ -235,7 +235,7 @@ notification = f'''<?xml version="1.0" encoding="UTF-8"?>
             <top>{NT + 28}</top>
             <width>6</width>
             <height>{NH - 56}</height>
-            <texture border="3">jellyelec-pill.png</texture>
+            <texture>jellyelec-white.png</texture>
             <colordiffuse>FFAA5CC3</colordiffuse>
         </control>
         <control type="image" id="400">

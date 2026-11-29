@@ -56,9 +56,9 @@
             <top>226</top>
             <width>8</width>
             <height>640</height>
-            <texturesliderbackground border="4" colordiffuse="1FFFFFFF">jellyelec-pill.png</texturesliderbackground>
-            <texturesliderbar border="4" colordiffuse="80D5D6DE">jellyelec-pill.png</texturesliderbar>
-            <texturesliderbarfocus border="4" colordiffuse="FF00A4DC">jellyelec-pill.png</texturesliderbarfocus>
+            <texturesliderbackground colordiffuse="1FFFFFFF">jellyelec-white.png</texturesliderbackground>
+            <texturesliderbar colordiffuse="80D5D6DE">jellyelec-white.png</texturesliderbar>
+            <texturesliderbarfocus colordiffuse="FF00A4DC">jellyelec-white.png</texturesliderbarfocus>
             <orientation>vertical</orientation>
             <showonepage>false</showonepage>
         </control>
