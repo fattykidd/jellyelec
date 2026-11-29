@@ -2,6 +2,16 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.16
+- Spotlight: while the top bar or the spotlight's buttons have focus, Play and More info sit
+  right under the details line, in place of the badges, so they're in the same place for every
+  title and library. The plot is back to four lines under them. Once a poster in the rows has
+  focus, the buttons give way to its badges.
+
+## 0.1.15
+- Spotlight: the plot is three lines (it still scrolls when longer), and the Play and More info
+  buttons sit up under it, leaving clear space between them and the rows below.
+
 ## 0.1.14
 - The spotlight has buttons: Play (Resume for something part-watched, Watch for a Live TV
   channel) and More info. Down from the top bar lands on them, and Down again goes to the

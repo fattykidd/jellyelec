@@ -303,7 +303,11 @@ class HomeWindow(xbmcgui.WindowXML):
 
         position names the poster outright, for just after selectItem(), which Kodi applies
         a moment later.
+
+        With no row given, the spotlight is in button mode: Play and More info show in place
+        of the badges, which come back once a poster has focus.
         """
+        self.setProperty("spot_buttons", "true" if row_id is None else "")
         if row_id is None and self._spotlight:
             self._show_spotlight_data(self._spotlight[self._spot_index % len(self._spotlight)])
             return

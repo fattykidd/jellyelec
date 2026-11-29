@@ -404,7 +404,7 @@
                 <left>0</left>
                 <top>182</top>
                 <width>1100</width>
-                <height>320</height>
+                <height>380</height>
                 <orientation>vertical</orientation>
                 <itemgap>6</itemgap>
                 <control type="label">
@@ -428,7 +428,7 @@
                     <font>JE_LabelBold</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <label>$INFO[Window.Property(spot_media)]</label>
-                    <visible>!String.IsEmpty(Window.Property(spot_media))</visible>
+                    <visible>!String.IsEmpty(Window.Property(spot_media)) + String.IsEmpty(Window.Property(spot_buttons))</visible>
                 </control>
                 <!-- The same details as badges (Settings > Media details); one of the two is empty -->
                 <control type="grouplist">
@@ -436,7 +436,7 @@
                     <height>36</height>
                     <orientation>horizontal</orientation>
                     <itemgap>10</itemgap>
-                    <visible>!String.IsEmpty(Window.Property(spot_badge_1))</visible>
+                    <visible>!String.IsEmpty(Window.Property(spot_badge_1)) + String.IsEmpty(Window.Property(spot_buttons))</visible>
                         <control type="button">
                             <width min="44" max="420">auto</width>
                             <height>36</height>
@@ -498,6 +498,60 @@
                             <visible>!String.IsEmpty(Window.Property(spot_badge_4))</visible>
                         </control>
                 </control>
+                <!-- Button mode (the top bar or the buttons have focus): Play and More info in place of the badges -->
+                <control type="image">
+                    <width>1100</width>
+                    <height>8</height>
+                    <texture>jellyelec-white.png</texture>
+                    <colordiffuse>00FFFFFF</colordiffuse>
+                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
+                </control>
+                <control type="grouplist" id="130">
+                    <width>1100</width>
+                    <height>56</height>
+                    <orientation>horizontal</orientation>
+                    <itemgap>16</itemgap>
+                    <onup>100</onup>
+                    <ondown>150</ondown>
+                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
+                    <control type="button" id="131">
+                        <width min="180" max="500">auto</width>
+                        <height>56</height>
+                        <textoffsetx>36</textoffsetx>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>JE_LabelBold</font>
+                        <shadowcolor>B3000000</shadowcolor>
+                        <textcolor>FFD5D6DE</textcolor>
+                        <focusedcolor>FFFFFFFF</focusedcolor>
+                        <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                        <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
+                        <label>$INFO[Window.Property(spot_play_label)]</label>
+                        <visible>!String.IsEmpty(Window.Property(spot_play_label))</visible>
+                    </control>
+                    <control type="button" id="132">
+                        <width min="180" max="500">auto</width>
+                        <height>56</height>
+                        <textoffsetx>36</textoffsetx>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>JE_LabelBold</font>
+                        <shadowcolor>B3000000</shadowcolor>
+                        <textcolor>FFD5D6DE</textcolor>
+                        <focusedcolor>FFFFFFFF</focusedcolor>
+                        <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                        <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
+                        <label>More info</label>
+                        <visible>!String.IsEmpty(Window.Property(spot_info))</visible>
+                    </control>
+                </control>
+                <control type="image">
+                    <width>1100</width>
+                    <height>8</height>
+                    <texture>jellyelec-white.png</texture>
+                    <colordiffuse>00FFFFFF</colordiffuse>
+                    <visible>!String.IsEmpty(Window.Property(spot_buttons))</visible>
+                </control>
                 <control type="textbox">
                     <width>860</width>
                     <height>150</height>
@@ -506,50 +560,6 @@
                     <textcolor>FFC3C5D0</textcolor>
                     <label>$INFO[Window.Property(spot_plot)]</label>
                 </control>
-            </control>
-        </control>
-
-        <!-- The spotlight's buttons: Down from the top bar comes here, Down again goes to the rows -->
-        <control type="grouplist" id="130">
-            <left>96</left>
-            <top>662</top>
-            <width>1100</width>
-            <height>56</height>
-            <orientation>horizontal</orientation>
-            <itemgap>16</itemgap>
-            <onup>100</onup>
-            <ondown>150</ondown>
-            <visible>String.IsEmpty(Window.Property(spot_changing))</visible>
-            <animation effect="fade" time="300">VisibleChange</animation>
-            <control type="button" id="131">
-                <width min="180" max="500">auto</width>
-                <height>56</height>
-                <textoffsetx>36</textoffsetx>
-                <align>center</align>
-                <aligny>center</aligny>
-                <font>JE_LabelBold</font>
-                <shadowcolor>B3000000</shadowcolor>
-                <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
-                <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
-                <label>$INFO[Window.Property(spot_play_label)]</label>
-                <visible>!String.IsEmpty(Window.Property(spot_play_label))</visible>
-            </control>
-            <control type="button" id="132">
-                <width min="180" max="500">auto</width>
-                <height>56</height>
-                <textoffsetx>36</textoffsetx>
-                <align>center</align>
-                <aligny>center</aligny>
-                <font>JE_LabelBold</font>
-                <shadowcolor>B3000000</shadowcolor>
-                <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
-                <texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="28" colordiffuse="2EFFFFFF">jellyelec-pill.png</texturenofocus>
-                <label>More info</label>
-                <visible>!String.IsEmpty(Window.Property(spot_info))</visible>
             </control>
         </control>
 
