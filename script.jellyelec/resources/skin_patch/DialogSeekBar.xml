@@ -54,7 +54,7 @@
             <height>136</height>
             <aspectratio align="left" aligny="bottom">keep</aspectratio>
             <texture background="true">$INFO[Window(Home).Property(script.jellyelec.osd_logo)]</texture>
-            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo))</visible>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
         <control type="label">
             <left>96</left>
@@ -79,6 +79,29 @@
             <textcolor>FFF2F2F5</textcolor>
             <label>$INFO[VideoPlayer.Title]</label>
             <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_title))</visible>
+        </control>
+
+        <!-- Live TV: the channel's logo, smaller, with the programme's title under it -->
+        <control type="image">
+            <left>96</left>
+            <top>612</top>
+            <width>360</width>
+            <height>82</height>
+            <aspectratio align="left" aligny="bottom">keep</aspectratio>
+            <texture background="true">$INFO[Window(Home).Property(script.jellyelec.osd_logo)]</texture>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + !String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+        </control>
+        <control type="label">
+            <left>96</left>
+            <top>698</top>
+            <width>1400</width>
+            <height>56</height>
+            <aligny>center</aligny>
+            <font>JE_TitleSmall</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_title)]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + !String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
 
         <!-- S1 E2 · Name, or year · rating; then the badges -->

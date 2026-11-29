@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.5
+- Live TV seek bar: the programme's title is back. The channel's logo had taken the title's
+  place (as a film's clear logo does); it's now smaller, with the programme's title under it.
+
 ## 0.1.4
 - Themed popups. Questions and messages (the restart prompt, sign out, update and setup
   messages and the rest) are a dark card over the dimmed screen with pill buttons, the first
