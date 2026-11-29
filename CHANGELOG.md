@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.21
+- Recently Added in a TV library lists a season when new episodes arrive in one (The Sandman's
+  Season 2, say). Opening it now goes straight to that season's episodes. It had opened an
+  info page meant for a single video, whose Play button then failed with "Couldn't get
+  playback details from the server". From the spotlight, a season's Play starts the show's next
+  episode, and More info opens its episodes.
+
 ## 0.1.20
 - Chapter list (Back during a movie or episode) restyled to match: the picture fades to dark
   behind it as under the seek bar, rounded cards with the purple ring, the chapter's number on

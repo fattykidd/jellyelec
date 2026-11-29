@@ -54,6 +54,7 @@ ROWS = (RECENT_CHANNELS_ROW, CONTINUE_WATCHING_ROW, NEXT_UP_ROW, RECENTLY_ADDED_
 LIBRARY_ITEM_TYPES = {"movies": "Movie", "tvshows": "Series"}
 LIVE_TV = "livetv"
 CHANNEL_TYPE = "TvChannel"
+SEASON_TYPE = "Season"
 
 # Live TV's home page has only the Recent channels row; until a channel has been watched,
 # this message stands in for it.
@@ -431,13 +432,19 @@ class HomeWindow(xbmcgui.WindowXML):
         data = self._spot_data or {}
         if not data.get("Id"):
             return
+        is_season = data.get("Type") == SEASON_TYPE
         if button == INFO_BUTTON:
-            show_details(self.client, data["Id"])
+            if is_season:
+                self._open_season(data)
+            else:
+                show_details(self.client, data["Id"])
         elif data.get("Type") == CHANNEL_TYPE:
             show_live_tv(self.client, channel_id=data["Id"])
-        elif data.get("Type") == "Series":
+        elif data.get("Type") == "Series" or is_season:
+            # A show, or a season of one: the show's next episode to watch.
+            series_id = data.get("SeriesId") if is_season else data["Id"]
             try:
-                episode = self.client.get_next_up(data["Id"]) or self.client.get_first_episode(data["Id"])
+                episode = self.client.get_next_up(series_id) or self.client.get_first_episode(series_id)
             except JellyfinError as error:
                 log(f"Couldn't find an episode to play: {error}", xbmc.LOGWARNING)
                 self._notify("Couldn't find an episode to play.")
@@ -485,8 +492,26 @@ class HomeWindow(xbmcgui.WindowXML):
             show_live_tv(self.client, channel_id=item_id)
             self._refresh_rows(focus_row=row_id, item_id=item_id, position=position)
             return
-        show_details(self.client, item_id)
+        data = self._row_data[row_id].get(item_id) or {}
+        if data.get("Type") == SEASON_TYPE:
+            self._open_season(data)
+        else:
+            show_details(self.client, item_id)
         self._refresh_rows(focus_row=row_id, item_id=item_id, position=position)
+
+    def _open_season(self, season):
+        """A season (Recently Added lists one when new episodes arrive in it): straight to its
+        episodes. It has no detail page of its own, and nothing to play by itself."""
+        # Imported here: the episodes screen opens detail pages, which import this module's peers.
+        from resources.lib.episodes import show_episodes
+
+        try:
+            series = self.client.get_item(season["SeriesId"])
+        except (JellyfinError, KeyError) as error:
+            log(f"Couldn't open the show of season {season.get('Id')}: {error}", xbmc.LOGWARNING)
+            self._notify("Couldn't open this season.")
+            return
+        show_episodes(self.client, series, season["Id"])
 
     def _refresh_rows(self, focus_row=None, item_id=None, position=0):
         """Reload the rows so progress and watched items are up to date, keeping the place.
