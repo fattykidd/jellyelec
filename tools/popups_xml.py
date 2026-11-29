@@ -137,9 +137,9 @@ progress = f'''<?xml version="1.0" encoding="UTF-8"?>
             <left>{PL + 56}</left>
             <top>{PT + 240}</top>
             <width>{PW - 112}</width>
-            <height>10</height>
-            <texturebg border="5" colordiffuse="1FFFFFFF">jellyelec-pill.png</texturebg>
-            <midtexture border="5" colordiffuse="{BLUE}">jellyelec-pill.png</midtexture>
+            <height>8</height>
+            <texturebg colordiffuse="26FFFFFF">jellyelec-white.png</texturebg>
+            <midtexture colordiffuse="{BLUE}">jellyelec-white.png</midtexture>
         </control>
         <control type="grouplist">
             <left>{PL + 56}</left>

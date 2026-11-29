@@ -10,6 +10,17 @@
     <defaultcontrol always="true">1400</defaultcontrol>
     <controls>
 
+        <!-- Dims the screen beside the panel, as the other popups do. Not while a video plays,
+             which stays in view beside the panel. -->
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1180</width>
+            <height>1080</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>A6000000</colordiffuse>
+            <visible>!Player.HasVideo</visible>
+        </control>
         <control type="image">
             <left>1180</left>
             <top>0</top>
@@ -17,6 +28,16 @@
             <height>1080</height>
             <texture>jellyelec-white.png</texture>
             <colordiffuse>F00B0C11</colordiffuse>
+            <visible>Player.HasVideo</visible>
+        </control>
+        <control type="image">
+            <left>1180</left>
+            <top>0</top>
+            <width>740</width>
+            <height>1080</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF0B0C11</colordiffuse>
+            <visible>!Player.HasVideo</visible>
         </control>
 
         <control type="label">

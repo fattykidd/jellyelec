@@ -55,9 +55,9 @@
             <left>496</left>
             <top>570</top>
             <width>928</width>
-            <height>10</height>
-            <texturebg border="5" colordiffuse="1FFFFFFF">jellyelec-pill.png</texturebg>
-            <midtexture border="5" colordiffuse="FF00A4DC">jellyelec-pill.png</midtexture>
+            <height>8</height>
+            <texturebg colordiffuse="26FFFFFF">jellyelec-white.png</texturebg>
+            <midtexture colordiffuse="FF00A4DC">jellyelec-white.png</midtexture>
         </control>
         <control type="grouplist">
             <left>496</left>

@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.6
+- The picker panel (Power, Version and the other lists) dims the screen beside it and is solid,
+  as the other popups are, so the screen behind no longer shows through. During playback it
+  stays see-through with no dimming, so the video stays in view.
+- Progress popup: the bar is a straight, even line (it had come out tapered at the ends).
+
 ## 0.1.5
 - Live TV seek bar: the programme's title is back. The channel's logo had taken the title's
   place (as a film's clear logo does); it's now smaller, with the programme's title under it.
