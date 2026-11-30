@@ -241,6 +241,45 @@ class JellyfinClient:
         items = self._get_shows_items(f"/Shows/{series_id}/Episodes", Limit=1)
         return items[0] if items else None
 
+    def get_next_episode(self, episode):
+        """The episode after this one in its show, crossing into the next season; None after
+        the last."""
+        series_id = episode.get("SeriesId")
+        if not series_id:
+            return None
+        items = self._get_shows_items(f"/Shows/{series_id}/Episodes", StartItemId=episode["Id"], Limit=2)
+        if len(items) == 2 and items[0].get("Id") == episode["Id"]:
+            return items[1]
+        return None
+
+    def get_intro_and_credits(self, item_id):
+        """Where an episode's intro and credits are, from Intro Skipper: (intro, credits), each
+        (start, end) in seconds, or None where it isn't known.
+
+        Newer Jellyfin keeps Intro Skipper's markers as media segments; older setups have them
+        only from the plugin's own address. Either is tried, and nothing found is no error.
+        """
+        intro = credits = None
+        try:
+            query = urllib.parse.urlencode([("includeSegmentTypes", "Intro"), ("includeSegmentTypes", "Outro")])
+            for segment in self._request("GET", f"/MediaSegments/{item_id}?{query}").get("Items") or []:
+                span = (segment.get("StartTicks", 0) / TICKS_PER_SECOND, segment.get("EndTicks", 0) / TICKS_PER_SECOND)
+                if span[1] <= span[0]:
+                    continue
+                if segment.get("Type") == "Intro" and intro is None:
+                    intro = span
+                elif segment.get("Type") == "Outro" and credits is None:
+                    credits = span
+        except JellyfinError:
+            pass  # a server without media segments
+        if intro or credits:
+            return intro, credits
+        try:
+            markers = self._request("GET", f"/Episode/{item_id}/IntroSkipperSegments") or {}
+        except JellyfinError:
+            return None, None  # no Intro Skipper, or nothing for this episode
+        return _plugin_span(markers.get("Introduction")), _plugin_span(markers.get("Credits"))
+
     def get_item(self, item_id):
         """Full details of one item, including its files and their audio and video tracks."""
         return self._request("GET", f"/Users/{self.user_id}/Items/{item_id}")
@@ -464,3 +503,14 @@ class JellyfinClient:
             return json.loads(payload)
         except ValueError as error:
             raise JellyfinError(f"{self.server_url} did not answer like a Jellyfin server.") from error
+
+
+def _plugin_span(marker):
+    """Intro Skipper's own marker, as (start, end) in seconds, or None if it isn't usable."""
+    if not marker or marker.get("Valid") is False:
+        return None
+    start = marker.get("Start", marker.get("IntroStart"))
+    end = marker.get("End", marker.get("IntroEnd"))
+    if start is None or end is None or end <= start:
+        return None
+    return float(start), float(end)

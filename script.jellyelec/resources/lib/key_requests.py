@@ -5,7 +5,8 @@ JellyELEC's key map (keymap.py) turns the keys it cares about into a property on
 home window instead, and whichever JellyELEC player is running picks it up from there:
 live_playback.py for Live TV, playback.py for everything else.
 
-The player OSD's Chapters, Audio, Subtitles and Return to live buttons send requests the same way.
+The player OSD's Chapters, Audio, Subtitles, Skip intro and Return to live buttons send requests
+the same way.
 """
 
 import xbmcgui
@@ -23,6 +24,7 @@ CHAPTERS_REQUEST = "chapters"
 AUDIO_REQUEST = "audio"
 SUBTITLES_REQUEST = "subtitles"
 GO_LIVE_REQUEST = "golive"
+SKIP_INTRO_REQUEST = "skipintro"
 
 
 def take_request():

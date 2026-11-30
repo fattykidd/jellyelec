@@ -3,6 +3,8 @@
     <category label="Libraries">
         <setting id="group_collections" type="bool" default="true"
                  label="Show movie collections once, in place of their movies"/>
+        <setting id="next_episode_countdown" type="select" values="10|15|20|25|30|Off" default="15"
+                 label="Up Next: seconds before the next episode plays by itself"/>
         <setting id="media_details_style" type="select" values="Badges|Text" default="Badges"
                  label="Media details (resolution, HDR and audio): badges or text"/>
     </category>

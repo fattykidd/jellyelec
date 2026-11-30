@@ -7,6 +7,7 @@
     For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
     Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
     Player info shows Kodi's player process info over the OSD; OK hides it again.
+    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
 -->
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
@@ -49,6 +50,25 @@
             <texture>jellyelec-white.png</texture>
             <colordiffuse>F00B0C11</colordiffuse>
         </control>
+        <!-- Skip intro, while an episode's intro plays (Up from the buttons) -->
+        <control type="button" id="120">
+            <left>1584</left>
+            <top>120</top>
+            <width>240</width>
+            <height>64</height>
+            <align>center</align>
+            <aligny>center</aligny>
+            <font>JE_LabelBold</font>
+            <textcolor>FFD5D6DE</textcolor>
+            <focusedcolor>FFFFFFFF</focusedcolor>
+            <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+            <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+            <label>Skip intro</label>
+            <ondown>100</ondown>
+            <onclick>SetProperty(script.jellyelec.request,skipintro,home)</onclick>
+            <onclick>Dialog.Close(videoosd)</onclick>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_skip_intro))</visible>
+        </control>
         <control type="grouplist" id="100">
             <left>96</left>
             <top>918</top>
@@ -57,6 +77,7 @@
             <orientation>horizontal</orientation>
             <align>center</align>
             <itemgap>24</itemgap>
+            <onup>120</onup>
             <control type="radiobutton" id="101">
                 <width>80</width>
                 <height>80</height>

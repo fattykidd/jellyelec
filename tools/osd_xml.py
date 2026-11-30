@@ -1,0 +1,410 @@
+"""Generates the player windows JellyELEC copies into the skin (skin_patch/): the seek bar
+(DialogSeekBar.xml), the OSD (VideoOSD.xml), the full-screen video window
+(VideoFullScreen.xml) and an empty top bar (Custom_1109_TopBarOverlay.xml).
+
+Run from anywhere:  python3 tools/osd_xml.py
+"""
+
+import pathlib
+
+SKIN_PATCH = pathlib.Path(__file__).resolve().parent.parent / "script.jellyelec" / "resources" / "skin_patch"
+
+P = "Window(Home).Property(script.jellyelec.osd_{})"
+REQ = "SetProperty(script.jellyelec.request,{},home)"
+
+def label(left, top, width, text, font, colour, visible=None, align=None, aligny=None, height=40):
+    extra = ""
+    if align:
+        extra += f"\n            <align>{align}</align>"
+    if aligny:
+        extra += f"\n            <aligny>{aligny}</aligny>"
+    vis = f"\n            <visible>{visible}</visible>" if visible else ""
+    return f'''        <control type="label">
+            <left>{left}</left>
+            <top>{top}</top>
+            <width>{width}</width>
+            <height>{height}</height>{extra}
+            <font>{font}</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>{colour}</textcolor>
+            <label>{text}</label>{vis}
+        </control>'''
+
+def badge(n):
+    return f'''            <control type="button">
+                <width min="44" max="420">auto</width>
+                <height>36</height>
+                <textoffsetx>12</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_Kicker</font>
+                <textcolor>FFF2F2F5</textcolor>
+                <disabledcolor>FFF2F2F5</disabledcolor>
+                <texturenofocus border="10">jellyelec-badge-filled.png</texturenofocus>
+                <texturefocus border="10">jellyelec-badge-filled.png</texturefocus>
+                <enable>false</enable>
+                <label>$INFO[{P.format(f"badge_{n}")}]</label>
+                <visible>!String.IsEmpty({P.format(f"badge_{n}")})</visible>
+            </control>'''
+
+LIVE = f"!String.IsEmpty({P.format('live')})"
+NOT_LIVE = f"String.IsEmpty({P.format('live')})"
+SEGMENTS = 40
+
+def live_segment(n):
+    left = 96 + round(1728 * (n - 1) / SEGMENTS)
+    width = 96 + round(1728 * n / SEGMENTS) - left
+    return f'''        <control type="image">
+            <left>{left}</left>
+            <top>830</top>
+            <width>{width}</width>
+            <height>8</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF00A4DC</colordiffuse>
+            <visible>!String.IsEmpty({P.format(f"segment_{n}")})</visible>
+        </control>'''
+
+live_bar = "\n".join(live_segment(n) for n in range(1, SEGMENTS + 1))
+
+has_title = f"!String.IsEmpty({P.format('title')})"
+no_title = f"String.IsEmpty({P.format('title')})"
+has_logo = f"!String.IsEmpty({P.format('logo')})"
+no_logo = f"String.IsEmpty({P.format('logo')})"
+
+seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's seek bar, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
+    Kodi shows it over full-screen video while seeking or paused, just after a skip, and under
+    the OSD. The title's logo, name and badges come from properties JellyELEC sets on the home
+    window while it plays something (osd_info.py); for anything else, Kodi's own title shows.
+    For Live TV it shows the programme instead: its own progress, time left, Ends at, and how
+    far behind live a rewind has left you.
+    Hidden while one of JellyELEC's panels (chapters, audio, subtitles) is open, and while
+    Kodi's player process info (the OSD's Player info) is showing, which sits in the same place.
+-->
+<window>
+    <visible>Window.IsActive(fullscreenvideo) + [Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty({P.format("panel")}) + !Window.IsVisible(playerprocessinfo)</visible>
+    <animation effect="fade" time="200">WindowOpen</animation>
+    <animation effect="fade" time="200">WindowClose</animation>
+    <controls>
+
+        <!-- Darkens the bottom of the picture: a fade down to the logo, then nearly solid behind
+             the progress and the times, so they read over bright scenes. It stops above the
+             OSD's buttons; the OSD darkens behind them itself (this window can draw over it). -->
+        <control type="image">
+            <left>0</left>
+            <top>400</top>
+            <width>1920</width>
+            <height>400</height>
+            <texture>jellyelec-fade-bottom.png</texture>
+        </control>
+        <control type="image">
+            <left>0</left>
+            <top>799</top>
+            <width>1920</width>
+            <height>111</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>F00B0C11</colordiffuse>
+        </control>
+
+{label(96, 572, 600, "PAUSED", "JE_Kicker", "FF00A4DC", "Player.Paused", height=36)}
+
+        <!-- Clear logo, or the title -->
+        <control type="image">
+            <left>96</left>
+            <top>612</top>
+            <width>560</width>
+            <height>136</height>
+            <aspectratio align="left" aligny="bottom">keep</aspectratio>
+            <texture background="true">$INFO[{P.format("logo")}]</texture>
+            <visible>{has_logo} + {NOT_LIVE}</visible>
+        </control>
+{label(96, 612, 1400, f"$INFO[{P.format('title')}]", "JE_TitleSmall", "FFF2F2F5", f"{no_logo} + {has_title}", aligny="bottom", height=136)}
+{label(96, 612, 1400, "$INFO[VideoPlayer.Title]", "JE_TitleSmall", "FFF2F2F5", f"{no_logo} + {no_title}", aligny="bottom", height=136)}
+
+        <!-- Live TV: the channel's logo, smaller, with the programme's title under it -->
+        <control type="image">
+            <left>96</left>
+            <top>612</top>
+            <width>360</width>
+            <height>82</height>
+            <aspectratio align="left" aligny="bottom">keep</aspectratio>
+            <texture background="true">$INFO[{P.format("logo")}]</texture>
+            <visible>{has_logo} + {LIVE}</visible>
+        </control>
+{label(96, 698, 1400, f"$INFO[{P.format('title')}]", "JE_TitleSmall", "FFF2F2F5", f"{has_logo} + {LIVE}", aligny="center", height=56)}
+
+        <!-- S1 E2 · Name, or year · rating; then the badges -->
+        <control type="grouplist">
+            <left>96</left>
+            <top>764</top>
+            <width>1728</width>
+            <height>40</height>
+            <orientation>horizontal</orientation>
+            <itemgap>16</itemgap>
+            <control type="label">
+                <width>auto</width>
+                <height>40</height>
+                <aligny>center</aligny>
+                <font>JE_Label</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFD5D6DE</textcolor>
+                <label>$INFO[{P.format("subtitle")}]</label>
+                <visible>!String.IsEmpty({P.format("subtitle")})</visible>
+            </control>
+{chr(10).join(badge(n) for n in range(1, 5))}
+        </control>
+
+        <!-- Progress: the video's, or for Live TV the programme's (segments JellyELEC fills in) -->
+        <control type="group">
+            <visible>{LIVE}</visible>
+            <control type="image">
+                <left>96</left>
+                <top>830</top>
+                <width>1728</width>
+                <height>8</height>
+                <texture>jellyelec-white.png</texture>
+                <colordiffuse>40FFFFFF</colordiffuse>
+            </control>
+{live_bar}
+        </control>
+        <control type="progress">
+            <left>96</left>
+            <top>830</top>
+            <width>1728</width>
+            <height>8</height>
+            <texturebg colordiffuse="40FFFFFF">jellyelec-white.png</texturebg>
+            <midtexture colordiffuse="FF00A4DC">jellyelec-white.png</midtexture>
+            <info>Player.Progress</info>
+            <visible>{NOT_LIVE}</visible>
+        </control>
+
+        <!-- The time (or, while seeking, where the seek will land); the chapter; Ends at and length -->
+{label(96, 852, 500, "$INFO[Player.Time]", "JE_LabelBold", "FFF2F2F5", f"!Player.Seeking + {NOT_LIVE}")}
+{label(96, 852, 500, "$INFO[Player.SeekTime]", "JE_LabelBold", "FF00A4DC", f"Player.Seeking + {NOT_LIVE}")}
+{label(560, 852, 800, "Chapter $INFO[Player.Chapter] of $INFO[Player.ChapterCount]", "JE_Label", "FFD5D6DE", f"Integer.IsGreater(Player.ChapterCount,1) + {NOT_LIVE}", align="center")}
+{label(1224, 852, 600, "$INFO[Player.FinishTime,Ends at ,  ·  ]$INFO[Player.Duration]", "JE_Label", "FFD5D6DE", NOT_LIVE, align="right")}
+
+        <!-- Live TV: how far into the programme; how far behind live (after a rewind); time left and Ends at -->
+{label(96, 852, 500, f"$INFO[{P.format('live_left')}]", "JE_LabelBold", "FFF2F2F5", LIVE)}
+{label(560, 852, 800, f"$INFO[{P.format('behind')}]", "JE_LabelBold", "FF00A4DC", LIVE, align="center")}
+{label(1024, 852, 800, f"$INFO[{P.format('live_right')}]", "JE_Label", "FFD5D6DE", LIVE, align="right")}
+
+    </controls>
+</window>
+'''
+
+BUTTONS = [
+    # id, name, icon, actions, visible
+    (101, "Chapters", "chapters", [REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (102, "Back 10 seconds", "back", ["Seek(-10)"], "String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
+    (109, "Back 30 seconds", "back30", ["Seek(-30)"], "!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
+    (103, None, None, ["PlayerControl(Play)"], None),
+    (104, "Forward 30 seconds", "forward", ["Seek(30)"], "String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
+    (110, "Return to live", "live", [REQ.format("golive")], "!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
+    (105, "Audio", "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
+    (106, "Subtitles", "subtitles", [REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
+    (107, "Player info", "info", None, None),
+    (108, "Stop", "stop", ["PlayerControl(Stop)"], None),
+]
+
+# Player info toggles Kodi's player process info (the video and Dolby Vision pipeline's stats).
+# The OSD stays open underneath, with focus still on Player info, so OK hides the stats again
+# (as does JellyELEC's key map); closing the OSD closes them too.
+PROCESS_INFO = [
+    ("Window.IsVisible(playerprocessinfo)", "Dialog.Close(playerprocessinfo)"),
+    ("!Window.IsVisible(playerprocessinfo)", "ActivateWindow(playerprocessinfo)"),
+]
+
+def button(cid, icon, actions, visible, on_icon=None, selected=None):
+    on_icon = on_icon or icon
+    if actions is None:
+        onclicks = "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
+                           for condition, action in PROCESS_INFO)
+    else:
+        onclicks = "".join(f"\n                <onclick>{action}</onclick>" for action in actions)
+    sel = f"\n                <selected>{selected}</selected>" if selected else ""
+    vis = f"\n                <visible>{visible}</visible>" if visible else ""
+    return f'''            <control type="radiobutton" id="{cid}">
+                <width>80</width>
+                <height>80</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-button-focus.png</texturefocus>
+                <texturenofocus>jellyelec-osd-button.png</texturenofocus>
+                <radioposx>20</radioposx>
+                <radioposy>20</radioposy>
+                <radiowidth>40</radiowidth>
+                <radioheight>40</radioheight>
+                <textureradioonfocus>jellyelec-osd-{on_icon}.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-{on_icon}.png</textureradioonnofocus>
+                <textureradioofffocus>jellyelec-osd-{icon}.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-{icon}.png</textureradiooffnofocus>{sel}{onclicks}{vis}
+            </control>'''
+
+buttons = []
+for cid, name, icon, actions, visible in BUTTONS:
+    if cid == 103:
+        # Play/Pause: shows Play while paused, Pause while playing.
+        buttons.append(button(cid, "pause", actions, visible, on_icon="play", selected="Player.Paused"))
+    else:
+        buttons.append(button(cid, icon, actions, visible))
+
+names = [(101, "Chapters"), (102, "Back 10 seconds"), (109, "Back 30 seconds"), (104, "Forward 30 seconds"),
+         (110, "Return to live"), (105, "Audio"),
+         (106, "Subtitles"), (107, "Player info"), (108, "Stop")]
+name_labels = "\n".join(label(560, 1018, 800, text, "JE_Label", "FFF2F2F5",
+                              f"Control.HasFocus({cid}) + !Window.IsVisible(playerprocessinfo)", align="center", height=40)
+                        for cid, text in names)
+name_labels += "\n" + label(560, 1018, 800, "Play", "JE_Label", "FFF2F2F5", "Control.HasFocus(103) + Player.Paused", align="center", height=40)
+name_labels += "\n" + label(560, 1018, 800, "Pause", "JE_Label", "FFF2F2F5", "Control.HasFocus(103) + !Player.Paused", align="center", height=40)
+
+osd = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's OSD, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
+    Opened with OK during full-screen video; the seek bar (DialogSeekBar.xml) shows above it.
+    Buttons, left to right: Chapters (when the file has them), back 10 seconds, Play/Pause,
+    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
+    For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
+    Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
+    Player info shows Kodi's player process info over the OSD; OK hides it again.
+    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
+-->
+<window>
+    <defaultcontrol always="true">103</defaultcontrol>
+    <!-- Above the seek bar, which is open at the same time -->
+    <zorder>2</zorder>
+    <animation effect="fade" time="200">WindowOpen</animation>
+    <animation effect="fade" time="200">WindowClose</animation>
+    <!-- Player info's stats go when the OSD does -->
+    <onunload>Dialog.Close(playerprocessinfo)</onunload>
+    <controls>
+
+        <!-- Clock, top right, with a little shade behind it -->
+        <control type="image">
+            <left>1120</left>
+            <top>0</top>
+            <width>800</width>
+            <height>200</height>
+            <texture flipy="true">jellyelec-fade-bottom.png</texture>
+            <colordiffuse>B3FFFFFF</colordiffuse>
+        </control>
+{label(1530, 40, 294, "$INFO[System.Time]", "JE_Clock", "FFF2F2F5", align="right", aligny="center", height=64)}
+
+        <!-- Continues the seek bar's dark backing down behind the buttons -->
+        <control type="image">
+            <left>0</left>
+            <top>910</top>
+            <width>1920</width>
+            <height>170</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>F00B0C11</colordiffuse>
+        </control>
+        <!-- Skip intro, while an episode's intro plays (Up from the buttons) -->
+        <control type="button" id="120">
+            <left>1584</left>
+            <top>120</top>
+            <width>240</width>
+            <height>64</height>
+            <align>center</align>
+            <aligny>center</aligny>
+            <font>JE_LabelBold</font>
+            <textcolor>FFD5D6DE</textcolor>
+            <focusedcolor>FFFFFFFF</focusedcolor>
+            <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+            <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+            <label>Skip intro</label>
+            <ondown>100</ondown>
+            <onclick>{REQ.format("skipintro")}</onclick>
+            <onclick>Dialog.Close(videoosd)</onclick>
+            <visible>!String.IsEmpty({P.format("skip_intro")})</visible>
+        </control>
+        <control type="grouplist" id="100">
+            <left>96</left>
+            <top>918</top>
+            <width>1728</width>
+            <height>80</height>
+            <orientation>horizontal</orientation>
+            <align>center</align>
+            <itemgap>24</itemgap>
+            <onup>120</onup>
+{chr(10).join(buttons)}
+        </control>
+
+        <!-- The focused button's name -->
+{name_labels}
+
+        <!-- While the stats show: how to hide them -->
+{label(560, 1018, 800, "OK hides player info", "JE_Label", "FFF2F2F5", "Window.IsVisible(playerprocessinfo)", align="center", height=40)}
+
+    </controls>
+</window>
+'''
+fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's full-screen video window, in place of the skin's (JellyELEC copies it in; see
+    skin_patch.py). The skin's own showed a bar of its own at the top whenever the seek bar or
+    OSD was up; JellyELEC's seek bar (DialogSeekBar.xml) and OSD (VideoOSD.xml) say it all, so
+    this only shows when the video is buffering, and the zoom and aspect messages Kodi writes
+    into labels 10 to 12 when the view mode changes.
+-->
+<window>
+    <controls>
+        <control type="group">
+            <left>96</left>
+            <top>40</top>
+            <control type="label" id="10">
+                <top>0</top>
+                <width>1200</width>
+                <height>40</height>
+                <font>JE_LabelBold</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFF2F2F5</textcolor>
+            </control>
+            <control type="label" id="11">
+                <top>40</top>
+                <width>1200</width>
+                <height>36</height>
+                <font>JE_Small</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFD5D6DE</textcolor>
+            </control>
+            <control type="label" id="12">
+                <top>76</top>
+                <width>1200</width>
+                <height>36</height>
+                <font>JE_Small</font>
+                <shadowcolor>E6000000</shadowcolor>
+                <textcolor>FFD5D6DE</textcolor>
+            </control>
+        </control>
+        <control type="group">
+            <visible>Player.Caching</visible>
+            <control type="image">
+                <left>1460</left>
+                <top>40</top>
+                <width>400</width>
+                <height>64</height>
+                <texture border="32">jellyelec-pill.png</texture>
+                <colordiffuse>E60B0C11</colordiffuse>
+            </control>
+{label(1460, 40, 400, "Buffering…  $INFO[Player.CacheLevel]%", "JE_Label", "FFF2F2F5", align="center", aligny="center", height=64)}
+        </control>
+    </controls>
+</window>
+'''
+topbar = '''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    In place of Estuary's top bar overlay (JellyELEC copies it in; see skin_patch.py), which
+    showed the clear logo, chapter, clock and Ends at along the top whenever the seek bar was
+    up. JellyELEC's seek bar shows all of that itself, so this window is never shown.
+-->
+<window type="dialog" id="1109">
+    <visible>false</visible>
+    <controls>
+    </controls>
+</window>
+'''
+for name, body in (("Custom_1109_TopBarOverlay.xml", topbar), ("VideoFullScreen.xml", fullscreen),
+                   ("DialogSeekBar.xml", seekbar), ("VideoOSD.xml", osd)):
+    (SKIN_PATCH / name).write_text(body)
+    print(f"Wrote {name}")

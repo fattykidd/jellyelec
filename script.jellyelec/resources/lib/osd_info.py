@@ -99,6 +99,15 @@ def show_behind_live(seconds):
         home.setProperty(PREFIX + "behind", text)
 
 
+def set_skip_intro(shown):
+    """The OSD's Skip intro button: shown while an episode's intro plays."""
+    window = xbmcgui.Window(HOME_WINDOW_ID)
+    if shown:
+        window.setProperty(PREFIX + "skip_intro", "true")
+    else:
+        window.clearProperty(PREFIX + "skip_intro")
+
+
 def clear():
     home = xbmcgui.Window(HOME_WINDOW_ID)
     for name in NAMES:

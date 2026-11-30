@@ -1,7 +1,8 @@
 """Play movies, episodes, trailers and extras through Kodi's player, and keep Jellyfin up to date.
 
 Kodi plays the original file streamed from the server (no transcoding), so
-CoreELEC's Dolby Vision, FEL and audio passthrough handling all apply.
+CoreELEC's Dolby Vision, FEL and audio passthrough handling all apply. Episodes get Up Next and
+Skip intro (up_next.py), and the next episode follows on when Up Next says so.
 """
 
 import uuid
@@ -9,6 +10,7 @@ import uuid
 import xbmc
 
 from resources.lib import osd_info, player_tracks, popups, versions
+from resources.lib.up_next import EpisodeExtras
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.chapters import STOP, choose_chapter
 from resources.lib.formatting import format_time
@@ -16,6 +18,7 @@ from resources.lib.jsonrpc import JsonRpcError
 from resources.lib.key_requests import (
     AUDIO_REQUEST,
     CHAPTERS_REQUEST,
+    SKIP_INTRO_REQUEST,
     SUBTITLES_REQUEST,
     clear_requests,
     take_request,
@@ -26,32 +29,43 @@ from resources.lib.listitems import media_item
 START_TIMEOUT_SECONDS = 30
 PROGRESS_INTERVAL_SECONDS = 10
 
+# Within this many seconds of the end, playback stopping counts as the file ending.
+END_SECONDS = 3
+
 # Playback is checked four times a second, so Back opens the chapter list promptly.
 CHECK_SECONDS = 0.25
 CHECKS_PER_SECOND = 4
 
 
 def play(client, data, start_seconds=None):
-    """Play a movie, episode, trailer or extra. Returns once playback has finished.
+    """Play a movie, episode, trailer or extra. Returns once playback has finished, including
+    any next episodes Up Next went on to.
 
     start_seconds: where to start. Leave it out to ask the user whether to resume.
     """
+    while data is not None:
+        data = _play_one(client, data, start_seconds)
+        start_seconds = 0  # a next episode starts from the beginning
+
+
+def _play_one(client, data, start_seconds):
+    """Play one item. Returns the next episode to play, if Up Next started it, or None."""
     if start_seconds is None:
         start_seconds = _ask_start_position(data)
         if start_seconds is None:
-            return
+            return None
 
     try:
         info = client.get_playback_info(data["Id"])
     except JellyfinError as error:
         log(f"Couldn't get playback info for {data['Id']}: {error}", xbmc.LOGWARNING)
         notify("Couldn't get playback details from the server.")
-        return
+        return None
 
     sources = info.get("MediaSources") or []
     if not sources:
         notify("The server has no playable file for this item.")
-        return
+        return None
     source = _pick_source(sources, data["Id"])
 
     session = PlaybackSession(
@@ -71,6 +85,10 @@ def play(client, data, start_seconds=None):
 
     log(f"Playing {data.get('Name')} ({data['Id']}) from {format_time(start_seconds)}.")
     session.run(item, url, start_seconds)
+    if session.extras is not None and session.extras.play_next:
+        log(f"Up next: {session.extras.next_episode.get('Name')}.")
+        return session.extras.next_episode
+    return None
 
 
 def _pick_source(sources, item_id):
@@ -94,6 +112,7 @@ class PlaybackSession:
         self.play_session_id = play_session_id
         self._player = xbmc.Player()
         self._monitor = xbmc.Monitor()
+        self.extras = None  # Up Next and Skip intro, once playing
 
     def run(self, item, url, start_seconds):
         clear_requests()
@@ -106,20 +125,28 @@ class PlaybackSession:
 
             position = start_seconds
             self._report("start", position)
-            position = self._watch(position)
+            self.extras = EpisodeExtras(self.client, self.data, self._player)
+            position, total = self._watch(position)
+            if total and position >= total - END_SECONDS:
+                self.extras.ended()
             self._report("stopped", position)
             log(f"Playback stopped at {format_time(position)}.")
         finally:
+            if self.extras is not None:
+                self.extras.close()
             osd_info.clear()
             clear_requests()
 
     def _watch(self, position):
-        """Report progress until playback ends. Returns the last known position in seconds."""
+        """Report progress until playback ends. Returns the last known position and the
+        length, in seconds."""
         was_paused = False
         checks_since_report = 0
+        total = 0.0
         while self._player.isPlayingVideo():
             try:
                 position = self._player.getTime()
+                total = self._player.getTotalTime()
             except RuntimeError:
                 break
 
@@ -129,6 +156,7 @@ class PlaybackSession:
             self._handle_request(position)
 
             is_paused = xbmc.getCondVisibility("Player.Paused")
+            self.extras.update(position, total, is_paused)
             if checks_since_report >= PROGRESS_INTERVAL_SECONDS * CHECKS_PER_SECOND or is_paused != was_paused:
                 self._report("progress", position, is_paused)
                 checks_since_report = 0
@@ -137,7 +165,7 @@ class PlaybackSession:
             if self._monitor.waitForAbort(CHECK_SECONDS):
                 break
             checks_since_report += 1
-        return position
+        return position, total
 
     # The OSD's buttons, Back and the chapter list ---------------------------------------
 
@@ -153,6 +181,8 @@ class PlaybackSession:
             elif request == SUBTITLES_REQUEST:
                 with osd_info.panel_open():
                     player_tracks.choose_subtitles(self.source)
+            elif request == SKIP_INTRO_REQUEST:
+                self.extras.skip_intro()
         except JsonRpcError as error:
             log(f"Couldn't list the tracks: {error}", xbmc.LOGWARNING)
 

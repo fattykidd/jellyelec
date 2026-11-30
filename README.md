@@ -51,6 +51,9 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
   Player info (Kodi's player process info) and Stop.
 - Audio and subtitle pickers that use Jellyfin's track names. Back during playback opens the
   chapter list.
+- **Up Next** near the end of an episode, with a countdown to the next one (10 to 30 seconds,
+  or Off, in Settings), and **Skip intro**. Both use Intro Skipper's markers when the server
+  has them.
 
 ### Live TV
 - Channel list with what's on now and next, from Jellyfin's Live TV.

@@ -17,9 +17,11 @@ from resources.lib import (
     device_options,
     media_details,
     output_setup,
+    picker,
     popups,
     remote_control,
     restart,
+    up_next,
     updater,
 )
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, ADDON_VERSION, log
@@ -58,6 +60,7 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 # Row keys.
 CONNECTION = "connection"
 COLLECTIONS = "collections"
+NEXT_EPISODE = "next_episode"
 MEDIA_DETAILS = "media_details"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
@@ -86,7 +89,7 @@ INSTALL_ZIP = "install_zip"
 # regional settings.
 SECTIONS = (
     ("Picture and sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
-    ("Library", (COLLECTIONS,)),
+    ("Library", (COLLECTIONS, NEXT_EPISODE)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL)),
     ("Network and sharing", (WIFI, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
@@ -147,6 +150,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             CONNECTION: self._change_connection,
             DOLBY_VISION: self._check_dolby_vision,
             COLLECTIONS: self._toggle_collections,
+            NEXT_EPISODE: self._change_next_episode,
             MEDIA_DETAILS: self._toggle_media_details,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
@@ -223,6 +227,10 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "changes them for what's playing."),
             _row(GUIDE_CORNER, "Live TV guide: live picture", xbmcaddon.Addon().getSetting(GUIDE_CORNER_SETTING),
                  "Which top corner the live picture sits in while the guide is open."),
+            _row(NEXT_EPISODE, "Play next episode", up_next.countdown_summary(),
+                 "Near the end of an episode, Up Next shows the next one with a countdown; when it "
+                 "runs out, the next episode plays. Play now starts it straight away, and Hide lets "
+                 "the episode finish and stop. Off: Up Next waits for Play now."),
             _row(GUIDE_OK, "Live TV guide: OK on another channel", xbmcaddon.Addon().getSetting(GUIDE_OK_SETTING),
                  "Watch it full-screen straight away, or preview it in the corner first (press OK "
                  "again for full-screen)."),
@@ -318,6 +326,12 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
 
     def _change_guide_corner(self):
         _toggle_setting(GUIDE_CORNER_SETTING, GUIDE_CORNERS)
+
+    def _change_next_episode(self):
+        current = up_next.COUNTDOWN_CHOICES.index(up_next.countdown_setting())
+        choice = picker.choose("Play next episode", up_next.countdown_labels(), current)
+        if choice is not None:
+            xbmcaddon.Addon().setSetting(up_next.COUNTDOWN_SETTING, up_next.COUNTDOWN_CHOICES[choice])
 
     def _change_guide_ok(self):
         _toggle_setting(GUIDE_OK_SETTING, GUIDE_OK_ACTIONS)

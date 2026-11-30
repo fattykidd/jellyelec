@@ -2,6 +2,20 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.23
+- Up Next: near the end of an episode, a card in the bottom-right corner shows the next one
+  (its picture, season and episode, name, show and runtime) with a countdown. When it runs
+  out, the next episode plays from the start; Play now starts it straight away; Hide, or Back,
+  lets the episode play to its end and stop. It appears where Intro Skipper says the credits
+  start, or else 30 seconds before the end, and crosses into the next season. The countdown
+  pauses while the episode is paused.
+- Settings > Library > Play next episode: after 10, 15 (the default), 20, 25 or 30 seconds, or
+  Off, where Up Next waits for Play now.
+- Skip intro: over Intro Skipper's intro, a Skip intro button for 10 seconds. OK jumps past the
+  intro; Back hides it; any other key hides it and opens the OSD, which has its own Skip intro
+  button (top right, Up from the buttons) for as long as the intro runs. Intro Skipper's markers
+  are read from Jellyfin's media segments, or else from the plugin itself.
+
 ## 0.1.22
 - Sound through a receiver: the audio device is p3i's "HDMI Multi Ch PCM" again, as p3i sets
   it. JellyELEC had moved it to the plain HDMI device, which only carries two channels of PCM,
