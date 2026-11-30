@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.22
+- Sound through a receiver: the audio device is p3i's "HDMI Multi Ch PCM" again, as p3i sets
+  it. JellyELEC had moved it to the plain HDMI device, which only carries two channels of PCM,
+  so multichannel AAC (and anything else Kodi decodes itself) came out as stereo. Bitstreamed
+  formats (Dolby Digital, Atmos, TrueHD, DTS) still go out of the HDMI passthrough device. Boxes
+  set up before this are moved over once, at the next start.
+
 ## 0.1.21
 - Recently Added in a TV library lists a season when new episodes arrive in one (The Sandman's
   Season 2, say). Opening it now goes straight to that season's episodes. It had opened an

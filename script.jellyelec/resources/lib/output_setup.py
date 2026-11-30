@@ -48,10 +48,16 @@ def dovi_instructions():
 DOLBY_VISION_PENDING_SETTING = "dolby_vision_pending"
 
 # Passthrough has to go out of the HDMI port: the S/PDIF device that's often chosen by default
-# can't carry E-AC-3, TrueHD or DTS-HD, so Kodi hides those switches. This is the Amlogic HDMI
-# device's ID, used for both devices if Kodi doesn't list them.
+# can't carry E-AC-3, TrueHD or DTS-HD, so Kodi hides those switches. Its ID, used if Kodi
+# doesn't list the devices:
 HDMI_PASSTHROUGH_DEVICE = "ALSA:hdmi:CARD=AMLAUGESOUND,DEV=0|AML-AUGESOUND"
-HDMI_AUDIO_DEVICE = HDMI_PASSTHROUGH_DEVICE
+# Sound Kodi decodes itself (AAC, Opus, the menus) goes to p3i's "HDMI Multi Ch PCM" device.
+# The plain HDMI device only carries two channels of PCM, so a 5.1 AAC track came out as stereo.
+HDMI_MULTICHANNEL_DEVICE = "ALSA:surround71:CARD=AMLAUGESOUND,DEV=0|AML-AUGESOUND"
+MULTICHANNEL_NAME = "Multi Ch PCM"
+
+# Marks that a box set up before 0.1.22 has had its audio device moved to Multi Ch PCM.
+PCM_DEVICE_MARKER = os.path.join(PROFILE_PATH, "multichannel_pcm_device")
 
 PASSTHROUGH_FORMATS = (
     "audiooutput.ac3passthrough",
@@ -209,10 +215,9 @@ def _set_passthrough(enabled):
     if not enabled:
         return worked
 
-    # Both devices on HDMI: sound that isn't bitstreamed, such as menus and PCM tracks, then
-    # takes the same path as bitstreamed audio, instead of p3i's default "HDMI Multi Ch PCM".
-    worked = _try(kodi_settings.set_value, "audiooutput.audiodevice",
-                  _hdmi_device("audiooutput.audiodevice", HDMI_AUDIO_DEVICE)) and worked
+    # Decoded sound to HDMI Multi Ch PCM, so it keeps all its channels; bitstreamed sound to
+    # the plain HDMI device, the one that carries E-AC-3, TrueHD and DTS-HD.
+    worked = _try(kodi_settings.set_value, "audiooutput.audiodevice", _multichannel_device()) and worked
     worked = _try(kodi_settings.set_value, "audiooutput.passthroughdevice",
                   _hdmi_device("audiooutput.passthroughdevice", HDMI_PASSTHROUGH_DEVICE)) and worked
     worked = _try(kodi_settings.set_value, "audiooutput.channels", SPEAKERS_7_1) and worked
@@ -220,6 +225,40 @@ def _set_passthrough(enabled):
     for setting_id in PASSTHROUGH_FORMATS:
         worked = _try(kodi_settings.set_value, setting_id, True) and worked
     return worked
+
+
+def use_multichannel_pcm():
+    """Once per box: a box set up before 0.1.22 had its audio device on the plain HDMI device,
+    which cut multichannel AAC to stereo. With passthrough on, move it to HDMI Multi Ch PCM."""
+    if os.path.exists(PCM_DEVICE_MARKER):
+        return
+    try:
+        passthrough = kodi_settings.get_value("audiooutput.passthrough")
+        device = str(kodi_settings.get_value("audiooutput.audiodevice"))
+    except kodi_settings.KodiSettingError as error:
+        log(f"Couldn't read the audio settings: {error}", xbmc.LOGWARNING)
+        return
+    if passthrough and ":hdmi:" in device:
+        if not _try(kodi_settings.set_value, "audiooutput.audiodevice", _multichannel_device()):
+            return
+        log("Audio device moved to HDMI Multi Ch PCM, for multichannel AAC.")
+    os.makedirs(PROFILE_PATH, exist_ok=True)
+    with open(PCM_DEVICE_MARKER, "w", encoding="utf-8") as file:
+        file.write("1\n")
+
+
+def _multichannel_device():
+    """p3i's "HDMI Multi Ch PCM" device, from the audio device setting's list of devices."""
+    try:
+        devices = kodi_settings.choices("audiooutput.audiodevice")
+    except kodi_settings.KodiSettingError as error:
+        log(f"Couldn't list the audio devices: {error}", xbmc.LOGWARNING)
+        devices = []
+    for value, label in devices:
+        if MULTICHANNEL_NAME in str(label) or ":surround71:" in str(value):
+            log(f"audiooutput.audiodevice: {label}")
+            return value
+    return HDMI_MULTICHANNEL_DEVICE
 
 
 def _hdmi_device(setting_id, fallback):

@@ -40,6 +40,7 @@ def run(splash):
         output_setup.apply_pending_dolby_vision()
         device_options.keep_box_name()
         device_options.set_default_subtitles()
+        output_setup.use_multichannel_pcm()
         closing_steps_due = False
     elif setup.run_before_sign_in():
         closing_steps_due = True
