@@ -269,13 +269,6 @@ def set_bluetooth(enabled):
     system_services.set_enabled(system_services.BLUETOOTH, enabled)
 
 
-def open_bluetooth_pairing():
-    """CoreELEC's settings screen, where Bluetooth devices are paired (under Bluetooth)."""
-    if not system_services.is_enabled(system_services.BLUETOOTH):
-        set_bluetooth(True)
-    _open_coreelec_settings()
-
-
 # Weather ------------------------------------------------------------------------------
 
 def current_weather_addon():

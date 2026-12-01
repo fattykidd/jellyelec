@@ -2,6 +2,19 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.32
+**Bluetooth is untested:** it was built without a Bluetooth device to try it with. If you use
+it, please report how it goes (Settings › This Box › Copy logs to USB, and a bug report on
+GitHub).
+
+- JellyELEC's own Bluetooth screen (Settings › Network and Sharing › Bluetooth), built like the
+  Network screen. Paired devices: Bluetooth on or off, and the paired devices; OK connects or
+  disconnects one, or forgets it. Pair a new device: the devices in range, looked for again
+  while the list shows; OK pairs one, shows any code a keyboard needs typed, then trusts it (so
+  it reconnects on its own) and connects to it.
+- Setup's Wi-Fi and Bluetooth steps open JellyELEC's Network and Bluetooth screens, in place of
+  CoreELEC's settings.
+
 ## 0.1.31
 - Wi-Fi networks whose router also offers WPS (most home routers) are joined in JellyELEC, not
   sent to CoreELEC's settings: WPS was taken for a kind of security JellyELEC can't join. WPA3

@@ -12,6 +12,7 @@ import xbmcgui
 from resources.lib import (
     addon_tools,
     appliance,
+    bluetooth_screen,
     box_name,
     build_info,
     device_options,
@@ -165,7 +166,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             NETWORK: network_screen.open_network,
             SSH: device_options.change_ssh,
             FILE_SHARING: device_options.change_file_sharing,
-            BLUETOOTH: self._change_bluetooth,
+            BLUETOOTH: bluetooth_screen.open_bluetooth,
             WEATHER: self._change_weather,
             APPLIANCE_MODE: self._toggle_appliance_mode,
             RUN_SETUP_ROW: self._run_setup,
@@ -261,7 +262,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Lets computers on your network open the box's storage, for logs, screenshots "
                  "and settings."),
             _row(BLUETOOTH, "Bluetooth", device_options.bluetooth_summary(),
-                 "Pair a keyboard, remote, game controller or headphones (regular sound only)."),
+                 "Pair a keyboard, remote, game controller or headphones (regular sound only), "
+                 "and connect, disconnect or forget paired devices."),
             _row(WEATHER, "Weather", device_options.weather_summary(),
                  "The weather for your location, from the Open-Meteo add-on."),
             _row(APPLIANCE_MODE, "Open JellyELEC when the box starts",
@@ -348,15 +350,6 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
     def _toggle_remote_control(self):
         if not remote_control.set_enabled(not remote_control.is_enabled()):
             _notify("Couldn't change remote control. Details are in the log.")
-
-    def _change_bluetooth(self):
-        enabled = device_options.bluetooth_summary() == "On"
-        toggle = "Turn Bluetooth off" if enabled else "Turn Bluetooth on"
-        choice = popups.select("Bluetooth", ["Pair a device", toggle])
-        if choice == 0:
-            device_options.open_bluetooth_pairing()
-        elif choice == 1:
-            device_options.set_bluetooth(not enabled)
 
     def _change_weather(self):
         if device_options.weather_summary() != "On":
