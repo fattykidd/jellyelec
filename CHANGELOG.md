@@ -2,6 +2,16 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.26
+- Install from a zip file is JellyELEC's own: places on the left (Downloads, each USB drive,
+  the whole box), and the open folder's folders and zip files on the right, each zip with what
+  it holds, read from the zip ("JellyELEC 0.1.26", "replaces 0.1.25"). OK opens a folder or
+  offers to install the zip; Back goes up a folder, then to the places, then closes.
+- JellyELEC installs the zip itself: any add-ons it needs come from Kodi's repositories, then
+  the new version is swapped in for the old in one step (the old one is put back if anything
+  goes wrong), and Kodi picks it up and turns it on. "Unknown sources" no longer needs
+  allowing. A new JellyELEC is followed by the restart prompt.
+
 ## 0.1.25
 - Keyboard: Back cancels a field that starts filled in (the box name, say) instead of deleting
   its letters one by one. Once something's been typed, Back deletes a letter at a time, and

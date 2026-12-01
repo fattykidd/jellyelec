@@ -1,4 +1,4 @@
-"""Settings' add-on tools: installing an add-on from a zip file, and updating add-ons.
+"""Settings' Update add-ons tool. (Install from a zip file is file_browser.py and zip_install.py.)
 
 JellyELEC images keep Kodi's automatic add-on updates off, so the box doesn't change itself
 mid-use. Update add-ons turns them on just for the moment it asks Kodi to check its
@@ -14,8 +14,6 @@ import xbmcgui
 from resources.lib import jsonrpc, kodi_settings, popups, skin_patch
 from resources.lib.kodi import ADDON_NAME, log
 
-UNKNOWN_SOURCES_SETTING = "addons.unknownsources"
-
 # Kodi's add-on updates: 0 installs them automatically, 1 only notifies, 2 never checks.
 UPDATES_SETTING = "general.addonupdates"
 INSTALL_AUTOMATICALLY = 0
@@ -27,42 +25,6 @@ MIN_WAIT_SECONDS = 20
 QUIET_PERIOD_SECONDS = 15
 MAX_WAIT_SECONDS = 180
 POLL_SECONDS = 2
-
-
-# Install from a zip file --------------------------------------------------------------
-
-def install_from_zip():
-    """Kodi's "Install from zip file": choose a zip (from the box, a USB drive or a network
-    share) and install it. Kodi only allows this with "Unknown sources" on."""
-    if not _unknown_sources_allowed():
-        return
-    xbmc.executebuiltin("InstallFromZip")
-
-
-def _unknown_sources_allowed():
-    """True if Kodi accepts add-ons from zip files, after asking to allow it if needed."""
-    try:
-        if kodi_settings.get_value(UNKNOWN_SOURCES_SETTING):
-            return True
-    except kodi_settings.KodiSettingError as error:
-        log(f"Couldn't read {UNKNOWN_SOURCES_SETTING}: {error}", xbmc.LOGWARNING)
-        return False
-    allow = popups.yesno(
-        ADDON_NAME,
-        "Kodi only installs add-ons from zip files with \"Unknown sources\" allowed.[CR]"
-        "Only install zips you trust: they get the same access to the box as any add-on.",
-        nolabel="Cancel",
-        yeslabel="Allow",
-    )
-    if not allow:
-        return False
-    try:
-        kodi_settings.set_value(UNKNOWN_SOURCES_SETTING, True)
-    except kodi_settings.KodiSettingError as error:
-        log(f"Couldn't allow unknown sources: {error}", xbmc.LOGWARNING)
-        return False
-    log("Unknown sources allowed, to install from a zip file.")
-    return True
 
 
 # Update add-ons ---------------------------------------------------------------------

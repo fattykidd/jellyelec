@@ -15,6 +15,7 @@ from resources.lib import (
     box_name,
     build_info,
     device_options,
+    file_browser,
     media_details,
     output_setup,
     picker,
@@ -170,7 +171,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             EXIT_TO_KODI_ROW: self._exit_to_kodi,
             UPDATES: self._check_for_updates,
             UPDATE_ADDONS: addon_tools.update_addons,
-            INSTALL_ZIP: addon_tools.install_from_zip,
+            INSTALL_ZIP: file_browser.install_from_zip,
         }
         selected = self.getControl(SETTINGS_LIST).getSelectedItem()
         key = selected.getProperty("key")
@@ -276,9 +277,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "weather or FFmpeg Direct. Add-ons don't update on their own, so nothing changes "
                  "unless you ask."),
             _row(INSTALL_ZIP, "Install from a zip file", "",
-                 "Install an add-on from a zip file on the box, a USB drive or a network share, "
-                 "such as a JellyELEC test build. Copy zips into the Downloads share in Files "
-                 "(Samba) to find them under Home folder."),
+                 "Install an add-on from a zip file in Downloads, on a USB drive or anywhere on the "
+                 "box, such as a JellyELEC test build. Copy zips into the box's Downloads share "
+                 "from another computer (File sharing must be on)."),
             _row(POWER, "Power", "",
                  "Restart the box (which also loads a newly installed JellyELEC), or power off."),
             _row(EXIT_TO_KODI_ROW, "Exit to Kodi", "",
