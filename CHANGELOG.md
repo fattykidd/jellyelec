@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.34
+- The weather's location is chosen in JellyELEC: type a town on the JellyELEC keyboard, pick it
+  from Open-Meteo's place search ("Regina · Saskatchewan, Canada"), and JellyELEC writes it into
+  the Open-Meteo add-on's settings (name, position and time zone) and fetches its weather. The
+  add-on's own settings screen no longer opens. A different weather add-on, chosen in Kodi,
+  still uses its own settings.
+- Settings › Network and Sharing › Weather shows the place ("Calgary") instead of "On".
+
 ## 0.1.33
 - Kodi's busy spinner (while playback starts, an add-on installs and so on) is JellyELEC's own:
   a small dark card in the middle of the screen, with a blue arc turning round a faint ring.

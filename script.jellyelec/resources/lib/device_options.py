@@ -12,7 +12,16 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import box_name, keyboard, kodi_addons, kodi_settings, picker, popups, system_services
+from resources.lib import (
+    box_name,
+    keyboard,
+    kodi_addons,
+    kodi_settings,
+    picker,
+    popups,
+    system_services,
+    weather_location,
+)
 from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log
 
 # Wi-Fi and Bluetooth pairing are done in CoreELEC's own settings screens.
@@ -283,10 +292,21 @@ def weather_summary():
     return "On" if current_weather_addon() else "Off"
 
 
-def set_up_weather():
-    """Install the weather add-on if needed, choose a location in its settings, then use it.
+def weather_place():
+    """For the Settings row: the weather's place ("Calgary"), "On" if it can't be read, or
+    "Off"."""
+    if not current_weather_addon():
+        return "Off"
+    if current_weather_addon() == WEATHER_ADDON:
+        return weather_location.current().split(",")[0] or "On"
+    return "On"
 
-    A weather add-on already in use (one chosen in Kodi, say) is kept; otherwise Open-Meteo.
+
+def set_up_weather():
+    """Install the weather add-on if needed, choose a location, then use it.
+
+    With Open-Meteo, the location is searched for and chosen in JellyELEC. A weather add-on
+    already in use (one chosen in Kodi, say) is kept, and its own settings choose the location.
     """
     addon_id = current_weather_addon() or WEATHER_ADDON
     if not kodi_addons.is_installed(addon_id):
@@ -296,17 +316,26 @@ def set_up_weather():
                 "Weather", "The weather add-on couldn't be installed. Check the network and try again."
             )
             return False
-    popups.ok("Weather", "Next, choose your location in the weather add-on's settings, then go back.")
-    xbmc.executebuiltin(f"Addon.OpenSettings({addon_id})", True)
-    _wait_for_weather_dialogs(appear_seconds=2)
+
+    if addon_id == WEATHER_ADDON:
+        place = weather_location.choose()
+        if place is None:
+            return False
+        weather_location.save(place)
+    else:
+        popups.ok("Weather", "Next, choose your location in the weather add-on's settings, then go back.")
+        xbmc.executebuiltin(f"Addon.OpenSettings({addon_id})", True)
+        _wait_for_weather_dialogs(appear_seconds=2)
+
     try:
         kodi_settings.set_value("weather.addon", addon_id)
     except kodi_settings.KodiSettingError as error:
         log(f"Couldn't turn on the weather: {error}")
         return False
-    # Kodi runs the add-on straight away, and it may ask for a location the first time.
-    # Setup waits for that, so it doesn't pop up after setup has moved on.
-    _wait_for_weather_dialogs(appear_seconds=5)
+    if addon_id != WEATHER_ADDON:
+        # Kodi runs the add-on straight away, and it may ask for a location the first time.
+        # Setup waits for that, so it doesn't pop up after setup has moved on.
+        _wait_for_weather_dialogs(appear_seconds=5)
     return True
 
 

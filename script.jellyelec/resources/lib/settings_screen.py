@@ -264,8 +264,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(BLUETOOTH, "Bluetooth", device_options.bluetooth_summary(),
                  "Pair a keyboard, remote, game controller or headphones (regular sound only), "
                  "and connect, disconnect or forget paired devices."),
-            _row(WEATHER, "Weather", device_options.weather_summary(),
-                 "The weather for your location, from the Open-Meteo add-on."),
+            _row(WEATHER, "Weather", device_options.weather_place(),
+                 "The weather for your location, from the Open-Meteo add-on. Choose the place by "
+                 "searching for your town."),
             _row(APPLIANCE_MODE, "Open JellyELEC when the box starts",
                  "On" if appliance.is_enabled() else "Off",
                  "Starts JellyELEC with the box and reopens it if it ever closes, so the box always "
