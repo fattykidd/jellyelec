@@ -12,7 +12,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import box_name, kodi_addons, kodi_settings, picker, popups, system_services
+from resources.lib import box_name, keyboard, kodi_addons, kodi_settings, picker, popups, system_services
 from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log
 
 # Wi-Fi and Bluetooth pairing are done in CoreELEC's own settings screens.
@@ -40,7 +40,7 @@ VALID_BOX_NAME = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 def ask_box_name(current):
     """Ask for a new name. Returns it, or None if cancelled or left unchanged."""
     while True:
-        name = xbmcgui.Dialog().input("Box name", defaultt=current).strip()
+        name = (keyboard.type_text("Box name", current) or "").strip()
         if not name or name == current:
             return None
         if VALID_BOX_NAME.match(name):
@@ -365,18 +365,16 @@ def _pick(setting_id, heading):
 
 def _ask_new_password():
     """Ask for a new password twice. Returns it, or None if cancelled."""
-    dialog = xbmcgui.Dialog()
     while True:
-        first = dialog.input(
-            f"New root password (at least {MIN_PASSWORD_LENGTH} characters)",
-            option=xbmcgui.ALPHANUM_HIDE_INPUT,
+        first = keyboard.type_text(
+            f"New root password (at least {MIN_PASSWORD_LENGTH} characters)", hidden=True
         )
         if not first:
             return None
         if len(first) < MIN_PASSWORD_LENGTH:
             popups.ok("SSH", f"Use at least {MIN_PASSWORD_LENGTH} characters.")
             continue
-        if dialog.input("Type the password again", option=xbmcgui.ALPHANUM_HIDE_INPUT) == first:
+        if keyboard.type_text("Type the password again", hidden=True) == first:
             return first
         popups.ok("SSH", "The two passwords didn't match. Try again.")
 

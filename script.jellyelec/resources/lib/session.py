@@ -1,9 +1,8 @@
 """Getting a signed-in client: reuse the saved session, or walk through sign-in."""
 
 import xbmc
-import xbmcgui
 
-from resources.lib import popups, storage
+from resources.lib import keyboard, popups, storage
 from resources.lib.api import (
     AuthenticationFailed,
     JellyfinClient,
@@ -73,9 +72,8 @@ def _restore_session(connection):
 
 def _sign_in(connection):
     """Choose a server, then sign in (Quick Connect, or a password). Returns a client, or None if cancelled."""
-    dialog = xbmcgui.Dialog()
     while True:
-        server_url = _choose_server(dialog, connection.server_url)
+        server_url = _choose_server(connection.server_url)
         if server_url is None:
             return None
 
@@ -90,7 +88,7 @@ def _sign_in(connection):
 
         user = sign_in_with_quick_connect(client, info.get("ServerName", ""))
         if user == USE_PASSWORD:
-            user = _ask_credentials(dialog, client, connection.user_name)
+            user = _ask_credentials(client, connection.user_name)
         if user is None:
             continue
 
@@ -104,7 +102,7 @@ def _sign_in(connection):
         return client
 
 
-def _choose_server(dialog, current_url):
+def _choose_server(current_url):
     """Show discovered servers plus a manual option. Returns a URL, or None if cancelled."""
     xbmc.executebuiltin("ActivateWindow(busydialognocancel)")
     try:
@@ -123,18 +121,20 @@ def _choose_server(dialog, current_url):
         if choice < len(servers):
             return servers[choice]["address"]
 
-        typed = dialog.input("Server address (for example 192.168.1.10:8096)", defaultt=current_url)
+        typed = keyboard.type_text("Server address (for example 192.168.1.10:8096)", current_url)
         if typed:
             return normalize_server_url(typed)
 
 
-def _ask_credentials(dialog, client, last_user_name):
+def _ask_credentials(client, last_user_name):
     """Ask for a username and password until sign-in works. Returns the user, or None."""
     while True:
-        username = dialog.input("Username", defaultt=last_user_name)
+        username = keyboard.type_text("Username", last_user_name)
         if not username:
             return None
-        password = dialog.input("Password", option=xbmcgui.ALPHANUM_HIDE_INPUT)
+        password = keyboard.type_text(f"Password for {username}", hidden=True)
+        if password is None:
+            continue  # cancelled: back to the username (an empty password is allowed)
 
         try:
             return client.authenticate(username, password)

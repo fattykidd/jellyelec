@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.24
+- JellyELEC's own keyboard, in place of Kodi's, for the box name, the server address, the
+  username and password, and the SSH password: a card with the text so far and three pages of
+  keys (lower case with . : / - for addresses, capitals, and symbols), plus Space, Delete,
+  Clear and Done. Passwords show as dots until Show is pressed. Back deletes a letter, and with
+  nothing typed cancels.
+
 ## 0.1.23
 - Up Next: near the end of an episode, a card in the bottom-right corner shows the next one
   (its picture, season and episode, name, show and runtime) with a countdown. When it runs
