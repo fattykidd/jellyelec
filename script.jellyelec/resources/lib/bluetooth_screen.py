@@ -190,7 +190,8 @@ class BluetoothWindow(xbmcgui.WindowXMLDialog):
             nearby = []
         self._shown_nearby = _fingerprint(nearby)
         if not nearby:
-            return [], "Looking for devices… Put yours in pairing mode."
+            return [], ("Looking for devices… Put yours in pairing mode. Devices without a name "
+                        "aren't shown.")
         return [_device_row(device) for device in nearby], ""
 
     def _keep_scanning(self):

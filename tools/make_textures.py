@@ -314,6 +314,28 @@ def weather_icons():
         save(smooth(96, 96, paint), f"jellyelec-weather-{name}.png")
 
 
+def spinner():
+    """The busy spinner (DialogBusy.xml): a faint full ring, and a quarter arc with round ends
+    that turns over it. Both white, coloured on screen."""
+    size, thickness = 96, 8
+
+    # PIL draws a ring's width inwards from its box, so the line's middle is half a width in.
+    def ring(draw, s):
+        draw.ellipse((0, 0, size * s - 1, size * s - 1), outline=WHITE, width=thickness * s)
+
+    def arc(draw, s):
+        draw.arc((0, 0, size * s - 1, size * s - 1), start=-90, end=0, fill=WHITE, width=thickness * s)
+        # Round ends, where the arc starts (top) and stops (right).
+        centre, radius, cap = size * s / 2, (size - thickness) * s / 2, thickness * s / 2
+        for angle in (-90, 0):
+            x = centre + radius * math.cos(math.radians(angle))
+            y = centre + radius * math.sin(math.radians(angle))
+            draw.ellipse((x - cap, y - cap, x + cap, y + cap), fill=WHITE)
+
+    save(smooth(size, size, ring), "jellyelec-spinner-ring.png")
+    save(smooth(size, size, arc), "jellyelec-spinner-arc.png")
+
+
 def main():
     print(f"Writing to {MEDIA}")
     # Over the backdrop: solid on the left, clear by just past the middle; clear at the top,
@@ -362,6 +384,7 @@ def main():
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
     weather_icons()
     osd_icons()
+    spinner()
 
 
 if __name__ == "__main__":

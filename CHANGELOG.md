@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.33
+- Kodi's busy spinner (while playback starts, an add-on installs and so on) is JellyELEC's own:
+  a small dark card in the middle of the screen, with a blue arc turning round a faint ring.
+  It shows from the restart after updating.
+- Bluetooth's Pair a new device says that devices without a name aren't shown, while it's
+  looking. (Bluetooth is still untested with a real device.)
+- The message on an empty panel (Network, Bluetooth, the file browser) wraps onto more lines
+  instead of being cut off.
+
 ## 0.1.32
 **Bluetooth is untested:** it was built without a Bluetooth device to try it with. If you use
 it, please report how it goes (Settings › This Box › Copy logs to USB, and a bug report on

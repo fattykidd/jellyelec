@@ -2,7 +2,8 @@
 
 JellyELEC images patch the skins built into the system: the startup screen shows JellyELEC's
 splash instead of Kodi's home screen, the full-screen video window, OSD and seek bar are
-JellyELEC's (with the textures they use), and JellyELEC's fonts are added. But a skin can also be
+JellyELEC's (with the textures they use), as are the notification and busy spinner, and
+JellyELEC's fonts are added. But a skin can also be
 installed or updated into Kodi's own add-on folder (/storage/.kodi/addons), and Kodi then uses
 that copy instead, without the patches, so Kodi's home screen flashes up at boot again.
 
@@ -25,10 +26,11 @@ PATCH_DIR = os.path.join(ADDON_PATH, "resources", "skin_patch")
 MEDIA_DIR = os.path.join(ADDON_PATH, "resources", "skins", "Default", "media")
 # The skin's own screens that JellyELEC replaces, from PATCH_DIR.
 SKIN_WINDOWS = ("Startup.xml", "VideoFullScreen.xml", "VideoOSD.xml", "DialogSeekBar.xml",
-                "Custom_1109_TopBarOverlay.xml", "DialogNotification.xml")
+                "Custom_1109_TopBarOverlay.xml", "DialogNotification.xml", "DialogBusy.xml",
+                "DialogBusyNoCancel.xml")
 # Textures those screens use, from MEDIA_DIR: the OSD's icons, and these.
 SKIN_TEXTURES = ("jellyelec-pill.png", "jellyelec-white.png", "jellyelec-fade-bottom.png",
-                 "jellyelec-badge-filled.png")
+                 "jellyelec-badge-filled.png", "jellyelec-spinner-ring.png", "jellyelec-spinner-arc.png")
 OSD_ICON_PREFIX = "jellyelec-osd-"
 FONT_DEFINITIONS = os.path.join(PATCH_DIR, "jellyelec-fonts.xml")
 FONTS_DIR = os.path.join(PATCH_DIR, "fonts")

@@ -326,7 +326,9 @@ def panel_window(comment):
             <left>{ROWS_LEFT + 36}</left>
             <top>{ROWS_TOP + 72}</top>
             <width>{ROWS_WIDTH - 72}</width>
-            <height>40</height>
+            <height>120</height>
+            <aligny>top</aligny>
+            <wrapmultiline>true</wrapmultiline>
             <font>JE_Label</font>
             <textcolor>FF8D90A0</textcolor>
             <label>$INFO[Window.Property(empty)]</label>

@@ -121,7 +121,9 @@
             <left>740</left>
             <top>256</top>
             <width>1024</width>
-            <height>40</height>
+            <height>120</height>
+            <aligny>top</aligny>
+            <wrapmultiline>true</wrapmultiline>
             <font>JE_Label</font>
             <textcolor>FF8D90A0</textcolor>
             <label>$INFO[Window.Property(empty)]</label>
