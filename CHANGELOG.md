@@ -2,6 +2,25 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.31
+- Wi-Fi networks whose router also offers WPS (most home routers) are joined in JellyELEC, not
+  sent to CoreELEC's settings: WPS was taken for a kind of security JellyELEC can't join. WPA3
+  networks are joined too. Only WEP and enterprise networks still need CoreELEC's settings, and
+  their description now says OK opens them.
+
+## 0.1.30
+- JellyELEC's own Wi-Fi screen, under Settings › Network and Sharing › Network › Wi-Fi: turn
+  Wi-Fi on or off, and see the networks in range (connected first, then saved ones, then by
+  signal), looked for again every few seconds while the list shows. OK joins a network (the
+  JellyELEC keyboard for its password), connects to a saved one, or on the connected one offers
+  Disconnect and Forget; the menu button forgets a saved one. Join a hidden network asks for its
+  name and password. A wrong password says so and lets you type it again.
+- Wi-Fi address: the connected Wi-Fi network's IP address, automatic or manual, with the same
+  checks and the same safety net as wired.
+- Networks are joined by handing connman a small settings file with the network's name and
+  password (jellyelec_<network>.config in /storage/.cache/connman), since connmanctl only takes
+  passwords at an interactive prompt.
+
 ## 0.1.29
 - Settings › Network and Sharing › Network (was Wi-Fi) opens JellyELEC's own Network screen,
   and shows how the box is connected and its address ("Wired · 192.168.1.50").

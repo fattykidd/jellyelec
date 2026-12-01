@@ -1,15 +1,19 @@
-"""JellyELEC's Network screen: the connections on the left, the focused one's status and address
-settings on the right.
+"""JellyELEC's Network screen: the connections on the left, the focused one's settings on the
+right.
 
-Wired: whether the cable is connected and at what speed, and its IP address, either automatic
-(the router chooses) or manual (a fixed address). A manual address is checked as it's typed,
-and once it's applied the box makes sure it can still reach the gateway. If it can't, the
-previous settings go back, so a typo can't leave the box unreachable.
+Wired: whether the cable is connected and at what speed, and its IP address.
+Wi-Fi: turning Wi-Fi on and off, the networks in range (looked for again every few seconds while
+    the screen shows them), joining one, a hidden one, and disconnecting or forgetting one.
+Wi-Fi address: the connected Wi-Fi network's IP address.
 
-Wi-Fi: joining a network is still in CoreELEC's settings for now.
+An IP address is either automatic (the router chooses) or manual (a fixed address). A manual
+address is checked as it's typed, and once it's applied the box makes sure it can still reach
+the gateway. If it can't, the previous settings go back, so a typo can't leave the box
+unreachable.
 """
 
 import copy
+import threading
 import time
 
 import xbmc
@@ -25,22 +29,32 @@ CONNECTION_LIST = 1100
 HEADING = "Network"
 WIRED = "Wired"
 WIFI = "Wi-Fi"
-CONNECTIONS = (WIRED, WIFI)
+WIFI_ADDRESS = "Wi-Fi address"
+CONNECTIONS = (WIRED, WIFI, WIFI_ADDRESS)
 
-# Row keys.
+# Row keys. A Wi-Fi network's row key is NETWORK_PREFIX and its service ID.
 STATUS = "status"
 METHOD = "method"
 ADDRESS = "address"
 NETMASK = "netmask"
 GATEWAY = "gateway"
 DNS = "dns"
-JOIN_WIFI = "join_wifi"
 FIELDS = (ADDRESS, NETMASK, GATEWAY, DNS)
+WIFI_POWER = "wifi_power"
+HIDDEN = "hidden"
+NETWORK_PREFIX = "network:"
 
 METHODS = (("Automatic", "Your router chooses the box's address"),
            ("Manual", "A fixed address you choose"))
 # How long a new address has to start working before the previous one goes back.
 SETTLE_SECONDS = 20
+# How long joining a Wi-Fi network may take, and how soon a failure counts (a network can still
+# show an earlier attempt's failure for a moment).
+JOIN_SECONDS = 30
+HIDDEN_JOIN_SECONDS = 40
+FAILURE_AFTER_SECONDS = 5
+MIN_PASSWORD = 8
+RESCAN_SECONDS = 15
 SPEED_FILE = "/sys/class/net/{}/speed"
 
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
@@ -49,6 +63,7 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 def open_network():
     window = NetworkWindow("jellyelec-network.xml", ADDON_PATH, "Default", "1080i")
     window.doModal()
+    window.stop()
     del window
 
 
@@ -77,11 +92,27 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
         self.setProperty("about", "Wired and Wi-Fi")
         self.setProperty("hint", "Press Right to change these.")
         self._connection = None
-        self._wired = None
+        self._service = None  # the connection whose address is shown
+        self._shown_networks = ()
+        self._wifi_on = False
+        self._lock = threading.Lock()
+        self._busy = False  # a popup is open: the network list isn't redrawn under it
+        self._closing = threading.Event()
+        self._rescan = threading.Event()
         self.getControl(CONNECTION_LIST).addItems(
             [xbmcgui.ListItem(label=name, offscreen=True) for name in CONNECTIONS])
         self._show(WIRED)
         self.setFocusId(CONNECTION_LIST)
+        threading.Thread(target=self._keep_scanning, name="JellyELEC Wi-Fi scan", daemon=True).start()
+
+    def close(self):
+        self.stop()
+        super().close()
+
+    def stop(self):
+        """End the Wi-Fi scanning."""
+        self._closing.set()
+        self._rescan.set()
 
     def onAction(self, action):
         focus = self.getFocusId()
@@ -91,64 +122,255 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
             else:
                 self.close()
             return
+        if action.getId() == xbmcgui.ACTION_CONTEXT_MENU and focus == ROW_LIST:
+            self._run(self._network_menu)
+            return
         if focus == CONNECTION_LIST:
             position = self.getControl(CONNECTION_LIST).getSelectedPosition()
             if 0 <= position < len(CONNECTIONS) and CONNECTIONS[position] != self._connection:
                 self._show(CONNECTIONS[position])
+                if self._connection == WIFI:
+                    self._rescan.set()  # look for networks now, not at the next round
 
     def onClick(self, control_id):
         if control_id == CONNECTION_LIST:
             if self.getControl(ROW_LIST).size():
                 self.setFocusId(ROW_LIST)
             return
-        if control_id != ROW_LIST:
-            return
+        if control_id == ROW_LIST:
+            self._run(self._row_clicked)
+
+    def _run(self, handler):
+        """Run a row's handler with the list held still, then show what changed."""
         selected = self.getControl(ROW_LIST).getSelectedItem()
         key = selected.getProperty("key") if selected else ""
-        if key == JOIN_WIFI:
-            device_options.open_network_settings()
+        if not key:
+            return
+        self._busy = True
+        try:
+            handler(key)
+        finally:
+            self._busy = False
+        self._show(self._connection, keep=key)
+
+    def _row_clicked(self, key):
+        if key == WIFI_POWER:
+            self._toggle_wifi()
+        elif key == HIDDEN:
+            self._join_hidden()
+        elif key.startswith(NETWORK_PREFIX):
+            self._network_clicked(key[len(NETWORK_PREFIX):])
         elif key == METHOD:
             self._change_method()
         elif key in FIELDS:
             self._change_field(key)
+
+    # Showing a connection -------------------------------------------------------------
+
+    def _show(self, connection, keep=""):
+        """Fill the right-hand panel for a connection. keep: the key of the row to stay on."""
+        with self._lock:
+            self._connection = connection
+            if connection == WIRED:
+                self.setProperty("path", "Wired (Ethernet)")
+                self._service = connman.wired_service()
+                rows = self._address_rows(self._service) if self._service else []
+                empty = "" if rows else "No network cable is connected."
+            elif connection == WIFI_ADDRESS:
+                self.setProperty("path", "Wi-Fi address")
+                self._service = connman.connected_wifi()
+                rows = self._address_rows(self._service) if self._service else []
+                empty = "" if rows else "Join a Wi-Fi network first, under Wi-Fi."
+            else:
+                self.setProperty("path", "Wi-Fi")
+                rows, empty = self._wifi_rows()
+            self._fill(rows, empty, keep)
+
+    def _fill(self, rows, empty, keep):
+        listing = self.getControl(ROW_LIST)
+        position = listing.getSelectedPosition()
+        keys = [row.getProperty("key") for row in rows]
+        listing.reset()
+        listing.addItems(rows)
+        self.setProperty("empty", empty)
+        if keep in keys:
+            listing.selectItem(keys.index(keep))
+        elif rows and keep:
+            listing.selectItem(min(max(position, 0), len(rows) - 1))
+        if not rows and self.getFocusId() == ROW_LIST:
+            self.setFocusId(CONNECTION_LIST)
+
+    # Wi-Fi --------------------------------------------------------------------------------
+
+    def _wifi_rows(self):
+        """(rows, empty message) for the Wi-Fi panel."""
+        powered = connman.wifi_state()
+        if powered is None:
+            self._wifi_on = False
+            self._shown_networks = ()
+            return [], "This box has no Wi-Fi."
+        rows = [_row(WIFI_POWER, "Wi-Fi", "On" if powered else "Off",
+                     "Turn Wi-Fi on to join a network, or off on a box that's connected by cable.")]
+        self._wifi_on = powered
+        if not powered:
+            self._shown_networks = ()
+            return rows, ""
+        try:
+            networks = connman.wifi_networks()
+        except connman.ConnmanError as error:
+            log(f"Couldn't list Wi-Fi networks: {error}", xbmc.LOGWARNING)
+            networks = []
+        self._shown_networks = tuple((network.id, _network_value(network)) for network in networks)
+        rows += [_network_row(network) for network in networks]
+        rows.append(_row(HIDDEN, "Join a hidden network", "",
+                         "Join a network that doesn't show its name: type the name and password."))
+        return rows, ""
+
+    def _keep_scanning(self):
+        """While the Wi-Fi panel is showing, look for networks every few seconds and show any
+        change (unless a popup is open)."""
+        monitor = xbmc.Monitor()
+        while not self._closing.is_set() and not monitor.abortRequested():
+            if self._connection == WIFI and self._wifi_on:
+                try:
+                    connman.scan_wifi()
+                    networks = connman.wifi_networks()
+                except connman.ConnmanError:
+                    networks = None
+                if networks is not None and not self._busy and not self._closing.is_set():
+                    found = tuple((network.id, _network_value(network)) for network in networks)
+                    if found != self._shown_networks and self._connection == WIFI:
+                        selected = self.getControl(ROW_LIST).getSelectedItem()
+                        self._show(WIFI, keep=selected.getProperty("key") if selected else "")
+            self._rescan.wait(RESCAN_SECONDS)
+            self._rescan.clear()
+
+    def _toggle_wifi(self):
+        powered = connman.wifi_state()
+        if powered is None:
+            return
+        try:
+            connman.set_wifi(not powered)
+        except connman.ConnmanError as error:
+            popups.ok("Wi-Fi", f"Wi-Fi couldn't be turned {'off' if powered else 'on'} ({error}).")
+            return
+        if not powered:
+            # Give it a moment to find networks, then look again straight away.
+            xbmc.sleep(2000)
+            self._rescan.set()
+
+    def _find_network(self, service_id):
+        try:
+            return next((network for network in connman.wifi_networks() if network.id == service_id), None)
+        except connman.ConnmanError:
+            return None
+
+    def _network_clicked(self, service_id):
+        network = self._find_network(service_id)
+        if network is None:
+            popups.ok("Wi-Fi", "That network is out of range now.")
+        elif network.connected:
+            self._connected_menu(network)
+        elif not network.joinable:
+            popups.ok("Wi-Fi", f"{network.name} uses a kind of security JellyELEC can't join yet. "
+                               "Join it in CoreELEC's settings, under Connections.")
+            device_options.open_network_settings()
+        elif network.saved or network.open:
+            self._connect(network)
         else:
-            return
-        self._show(self._connection, keep_position=True)
+            self._join_with_password(network)
 
-    # The rows -------------------------------------------------------------------------
-
-    def _show(self, connection, keep_position=False):
-        self._connection = connection
-        rows = self.getControl(ROW_LIST)
-        position = rows.getSelectedPosition() if keep_position else 0
-        rows.reset()
-        if connection == WIFI:
-            self.setProperty("path", "Wi-Fi")
-            self.setProperty("empty", "")
-            rows.addItems([_row(JOIN_WIFI, "Join a Wi-Fi network", "In CoreELEC's settings",
-                                "Choose a Wi-Fi network and type its password, in CoreELEC's "
-                                "settings under Connections. JellyELEC's own Wi-Fi screen is next.")])
+    def _network_menu(self, key):
+        """The context menu on a network: what can be done with it."""
+        if not key.startswith(NETWORK_PREFIX):
             return
-
-        self.setProperty("path", "Wired (Ethernet)")
-        self._wired = connman.wired_service()
-        if self._wired is None:
-            self.setProperty("empty", "No network cable is connected.")
+        network = self._find_network(key[len(NETWORK_PREFIX):])
+        if network is None:
             return
-        self.setProperty("empty", "")
-        rows.addItems(self._wired_rows(self._wired))
-        if keep_position:
-            rows.selectItem(min(position, rows.size() - 1))
+        if network.connected:
+            self._connected_menu(network)
+        elif network.saved and popups.contextmenu(["Forget this network"], network.name) == 0:
+            self._forget(network)
+
+    def _connected_menu(self, network):
+        choice = popups.contextmenu(["Disconnect", "Forget this network"], network.name)
+        if choice == 0:
+            try:
+                connman.disconnect(network)
+            except connman.ConnmanError as error:
+                popups.ok("Wi-Fi", f"Couldn't disconnect from {network.name} ({error}).")
+        elif choice == 1:
+            self._forget(network)
+
+    def _forget(self, network):
+        if popups.yesno("Wi-Fi", f"Forget {network.name}? Its password will need typing again to "
+                                 "rejoin it.", nolabel="Cancel", yeslabel="Forget"):
+            connman.forget(network)
+
+    def _connect(self, network):
+        """Connect to a saved or open network."""
+        try:
+            connman.connect(network)
+        except connman.ConnmanError as error:
+            popups.ok("Wi-Fi", f"Couldn't connect to {network.name} ({error}).")
+            return
+        if _wait_to_join(network.name, JOIN_SECONDS):
+            popups.ok("Wi-Fi", f"Connected to {network.name}.")
+        elif network.saved:
+            popups.ok("Wi-Fi", f"Couldn't connect to {network.name}. If its password has changed, "
+                               "forget the network (press the menu button on it), then join it again.")
+        else:
+            popups.ok("Wi-Fi", f"Couldn't connect to {network.name}.")
+
+    def _join_with_password(self, network):
+        password = ""
+        while True:
+            password = _ask_password(network.name, password)
+            if password is None:
+                return
+            connman.join(network.name, password, ssid_hex=network.ssid_hex)
+            try:
+                connman.connect(network)
+            except connman.ConnmanError as error:
+                log(f"Couldn't start connecting to {network.name}: {error}", xbmc.LOGWARNING)
+            if _wait_to_join(network.name, JOIN_SECONDS):
+                popups.ok("Wi-Fi", f"Connected to {network.name}.")
+                return
+            connman.forget(network)
+            if not popups.yesno("Wi-Fi", f"Couldn't join {network.name}. The password may be wrong. "
+                                         "Try again?", nolabel="Cancel", yeslabel="Try again"):
+                return
+
+    def _join_hidden(self):
+        name, password = "", ""
+        while True:
+            name = keyboard.type_text("Network name", name)
+            if not name:
+                return
+            password = _ask_password(name, password, allow_none=True)
+            if password is None:
+                return
+            connman.join(name, password, hidden=True)
+            if _wait_to_join(name, HIDDEN_JOIN_SECONDS):
+                popups.ok("Wi-Fi", f"Connected to {name}.")
+                return
+            connman.forget_hidden(name)
+            if not popups.yesno("Wi-Fi", f"Couldn't join {name}. Check the name (it's case-sensitive) "
+                                         "and the password. Try again?",
+                                nolabel="Cancel", yeslabel="Try again"):
+                return
+
+    # Address --------------------------------------------------------------------------
 
     @staticmethod
-    def _wired_rows(service):
+    def _address_rows(service):
         current = service.current
         manual = service.configured.manual
         source = ("Set by you. Press OK to change it." if manual
                   else "From your router. Choose Manual under IP address to set it yourself.")
         return [
             _row(STATUS, "Status", _status(service),
-                 "Whether the box is connected by cable, and how fast the connection is."),
+                 "Whether the box is connected, and how fast or how strong the connection is."),
             _row(METHOD, "IP address", "Manual" if manual else "Automatic",
                  "Automatic lets your router choose the box's address. Manual keeps the same "
                  "address every time, which makes the box easy to find on your network."),
@@ -162,10 +384,8 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
                  "Type one or two addresses, separated by a comma. " + source),
         ]
 
-    # Changing the address ---------------------------------------------------------------
-
     def _change_method(self):
-        service = self._wired
+        service = self._service
         manual = service.configured.manual
         choice = picker.choose("IP address", list(METHODS), 1 if manual else 0)
         if choice is None or choice == (1 if manual else 0):
@@ -179,14 +399,14 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
         address.method = "manual"
         for field in FIELDS:
             # The gateway is checked against the address once both are typed.
-            if not _ask_field(field, address, check_network=field != ADDRESS and field != NETMASK):
+            if not _ask_field(field, address, check_network=field not in (ADDRESS, NETMASK)):
                 return
         if popups.yesno("IP address", _describe(address) + "[CR]Use these settings?",
                         nolabel="Cancel", yeslabel="Use them"):
             self._apply(service, address)
 
     def _change_field(self, field):
-        service = self._wired
+        service = self._service
         if not service.configured.manual:
             popups.ok("IP address", "These come from your router. To set them yourself, choose "
                                     "Manual under IP address.")
@@ -207,7 +427,7 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
             works = _wait_until_working(service, address)
             if not works:
                 connman.set_address(service, previous)
-        except connman.ConnmanError as error:
+        except (connman.ConnmanError, OSError) as error:
             progress.close()
             log(f"Couldn't set the address: {error}", xbmc.LOGWARNING)
             popups.ok("IP address", f"The settings couldn't be applied ({error}).")
@@ -222,6 +442,34 @@ class NetworkWindow(xbmcgui.WindowXMLDialog):
                                     "previous settings are back.")
 
 
+# Waiting ----------------------------------------------------------------------------------
+
+def _wait_to_join(name, seconds):
+    """Wait, with a popup, for the Wi-Fi network called name to connect. Whether it did."""
+    progress = popups.Progress(cancellable=False)
+    progress.create("Wi-Fi", f"Joining {name}…")
+    monitor = xbmc.Monitor()
+    started = time.monotonic()
+    joined = False
+    try:
+        while time.monotonic() - started < seconds:
+            if monitor.waitForAbort(1):
+                break
+            try:
+                network = connman.wifi_service_named(name)
+            except connman.ConnmanError:
+                continue
+            if network is not None and network.connected:
+                joined = True
+                break
+            if network is not None and network.failed and time.monotonic() - started > FAILURE_AFTER_SECONDS:
+                break
+    finally:
+        progress.close()
+    log(f"Joining {name}: {'connected' if joined else 'failed'}.")
+    return joined
+
+
 def _wait_until_working(service, address):
     """Whether, within SETTLE_SECONDS, the connection is up with the new address (and, for a
     manual one, can reach the gateway)."""
@@ -230,7 +478,10 @@ def _wait_until_working(service, address):
     while time.monotonic() < deadline:
         if monitor.waitForAbort(1):
             return True  # Kodi is closing: leave the new settings be
-        connman.details(service)
+        try:
+            connman.details(service)
+        except connman.ConnmanError:
+            continue  # a Wi-Fi network reappears under the same ID once it reconnects
         if not service.connected or not service.current.address:
             continue
         if not address.manual:
@@ -238,6 +489,20 @@ def _wait_until_working(service, address):
         if service.current.address == address.address and connman.can_reach(address.gateway):
             return True
     return False
+
+
+# Asking ------------------------------------------------------------------------------------
+
+def _ask_password(name, password, allow_none=False):
+    """The password for a network, or None if cancelled. allow_none: an empty password, for an
+    open hidden network."""
+    while True:
+        password = keyboard.type_text(f"Password for {name}", password, hidden=True)
+        if password is None:
+            return None
+        if (allow_none and not password) or len(password) >= MIN_PASSWORD:
+            return password
+        popups.ok("Wi-Fi", f"Wi-Fi passwords are at least {MIN_PASSWORD} characters.")
 
 
 def _ask_field(field, address, check_network=True):
@@ -290,16 +555,54 @@ def _problem(field, text, address, check_network=True):
     return None
 
 
+# Rows --------------------------------------------------------------------------------------
+
 def _status(service):
     if not service.connected:
         return "Not connected"
+    if service.type == "wifi":
+        return f"{service.name} · {connman.signal_words(service.strength)} signal"
     try:
         with open(SPEED_FILE.format(service.interface or "eth0"), encoding="utf-8") as file:
             megabits = int(file.read().strip())
     except (OSError, ValueError):
+        megabits = 0
+    if megabits <= 0:  # the speed isn't known
         return "Connected"
     speed = f"{megabits // 1000} Gb/s" if megabits >= 1000 else f"{megabits} Mb/s"
     return f"Connected · {speed}"
+
+
+def _network_value(network):
+    """What's shown beside a network: "Connected · Strong", "Saved · Good", "Open · Fair"."""
+    signal = connman.signal_words(network.strength)
+    if network.connected:
+        return f"Connected · {signal}"
+    if network.saved:
+        return f"Saved · {signal}"
+    if network.open:
+        return f"Open · {signal}"
+    return signal
+
+
+def _network_row(network):
+    signal = connman.signal_words(network.strength).lower()
+    if network.open:
+        kind = "open (no password)"
+    elif network.joinable:
+        kind = "secured with a password"
+    else:
+        kind = "with a kind of security that needs CoreELEC's settings to join"
+    if network.connected:
+        action = "OK to disconnect or forget it."
+    elif network.saved:
+        action = "Saved: OK to connect. The menu button forgets it."
+    elif network.joinable:
+        action = "OK to join it."
+    else:
+        action = "OK opens CoreELEC's settings."
+    return _row(NETWORK_PREFIX + network.id, network.name, _network_value(network),
+                f"A {signal} signal, {kind}. {action}")
 
 
 def _describe(address):
