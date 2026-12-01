@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.27
+- Settings › This box › Copy logs to USB: saves the logs to a USB stick as one zip named with
+  the date and time (this session's log, the one before it, and the latest crash report if
+  there is one), for attaching to a bug report. With one stick in, it copies straight away;
+  with more, it asks which. It says when it's safe to unplug.
+- The Updates section of Settings is now Add-ons and updates.
+
 ## 0.1.26
 - Install from a zip file is JellyELEC's own: places on the left (Downloads, each USB drive,
   the whole box), and the open folder's folders and zip files on the right, each zip with what

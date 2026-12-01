@@ -16,6 +16,7 @@ from resources.lib import (
     build_info,
     device_options,
     file_browser,
+    log_copy,
     media_details,
     output_setup,
     picker,
@@ -85,6 +86,7 @@ EXIT_TO_KODI_ROW = "exit_to_kodi"
 UPDATES = "updates"
 UPDATE_ADDONS = "update_addons"
 INSTALL_ZIP = "install_zip"
+COPY_LOGS = "copy_logs"
 
 # The sections, and the rows in each, in order. REGION_PREFIX stands for all of Kodi's
 # regional settings.
@@ -92,9 +94,9 @@ SECTIONS = (
     ("Picture and sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
     ("Library", (COLLECTIONS, NEXT_EPISODE)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
-    ("This box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL)),
+    ("This box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and sharing", (WIFI, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
-    ("Updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
+    ("Add-ons and updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
     ("Account and power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
 )
 
@@ -172,6 +174,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             UPDATES: self._check_for_updates,
             UPDATE_ADDONS: addon_tools.update_addons,
             INSTALL_ZIP: file_browser.install_from_zip,
+            COPY_LOGS: log_copy.copy_logs_to_usb,
         }
         selected = self.getControl(SETTINGS_LIST).getSelectedItem()
         key = selected.getProperty("key")
@@ -276,6 +279,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Have Kodi check its add-on repositories and install any updates, such as for the "
                  "weather or FFmpeg Direct. Add-ons don't update on their own, so nothing changes "
                  "unless you ask."),
+            _row(COPY_LOGS, "Copy logs to USB", "",
+                 "Save JellyELEC's logs to a USB stick, as one zip named with the date and time. "
+                 "Attach it to a bug report on GitHub, so the problem can be tracked down."),
             _row(INSTALL_ZIP, "Install from a zip file", "",
                  "Install an add-on from a zip file in Downloads, on a USB drive or anywhere on the "
                  "box, such as a JellyELEC test build. Copy zips into the box's Downloads share "
