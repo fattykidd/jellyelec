@@ -18,6 +18,7 @@ from resources.lib import (
     file_browser,
     log_copy,
     media_details,
+    network_screen,
     output_setup,
     picker,
     popups,
@@ -73,7 +74,7 @@ BOX_NAME = "box_name"
 TIME_ZONE = "time_zone"
 # Kodi's regional settings (Region, Temperature unit, Clock) have keys made from their IDs.
 REGION_PREFIX = "region:"
-WIFI = "wifi"
+NETWORK = "network"
 SSH = "ssh"
 FILE_SHARING = "file_sharing"
 BLUETOOTH = "bluetooth"
@@ -95,7 +96,7 @@ SECTIONS = (
     ("Library", (COLLECTIONS, NEXT_EPISODE)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
-    ("Network and Sharing", (WIFI, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
+    ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
     ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
     ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
 )
@@ -161,7 +162,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             REMOTE_CONTROL: self._toggle_remote_control,
             BOX_NAME: device_options.change_box_name,
             TIME_ZONE: device_options.change_time_zone,
-            WIFI: device_options.open_network_settings,
+            NETWORK: network_screen.open_network,
             SSH: device_options.change_ssh,
             FILE_SHARING: device_options.change_file_sharing,
             BLUETOOTH: self._change_bluetooth,
@@ -251,8 +252,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                 _row(REGION_PREFIX + setting_id, name, current, explanation)
                 for setting_id, name, explanation, current in device_options.region_settings()
             ),
-            _row(WIFI, "Wi-Fi", "Connected by cable" if device_options.wired_connected() else "",
-                 "Join a Wi-Fi network, in CoreELEC's settings under Connections."),
+            _row(NETWORK, "Network", network_screen.summary(),
+                 "How the box is connected: the cable's status and IP address (automatic, or a "
+                 "fixed address you choose), and joining a Wi-Fi network."),
             _row(SSH, "SSH", device_options.ssh_summary(),
                  "Sign in to the box from a computer. Turning it on asks for a new root password."),
             _row(FILE_SHARING, "File sharing (Samba)", device_options.file_sharing_summary(),

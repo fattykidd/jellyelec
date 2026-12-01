@@ -2,6 +2,16 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.29
+- Settings › Network and Sharing › Network (was Wi-Fi) opens JellyELEC's own Network screen,
+  and shows how the box is connected and its address ("Wired · 192.168.1.50").
+- Wired: the cable's status and speed, and its IP address, automatic (the router chooses) or
+  manual (a fixed address, subnet mask, gateway and DNS servers). Manual starts from the address
+  the router gave, and each value is checked as it's typed. Once applied, the box makes sure it
+  can still reach the gateway; if it can't, the previous settings go back.
+- Wi-Fi: joining a network is still in CoreELEC's settings, reached from the same screen.
+  JellyELEC's own Wi-Fi screen is next.
+
 ## 0.1.28
 - Settings' section names are in title case: Picture and Sound, This Box, Network and Sharing,
   Add-ons and Updates, Account and Power.

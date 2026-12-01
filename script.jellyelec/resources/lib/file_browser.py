@@ -54,6 +54,7 @@ class FileBrowserWindow(xbmcgui.WindowXMLDialog):
         self._loaded = True
         self.setProperty("title", "Install from a zip file")
         self.setProperty("about", "Shows folders and zip files")
+        self.setProperty("hint", "Press Right to open this place.")
         self._places = _places()
         self._place = None  # (name, folder) of the place open on the right
         self._folder = None

@@ -6,7 +6,8 @@
     here must match the constants in resources/lib/file_browser.py:
       1100  the places
       1000  the folder's contents (name, and what it is on the right)
-    The title, the folder's path and the empty-folder message are filled by file_browser.py.
+    The title, the hint, the folder's path and the empty-folder message are filled by
+    file_browser.py.
 -->
 <window>
     <backgroundcolor>0xFF0B0C11</backgroundcolor>
@@ -105,7 +106,8 @@
             <texture border="32">jellyelec-pill.png</texture>
             <colordiffuse>FF14161E</colordiffuse>
         </control>
-        <!-- The open folder, and a message when there's nothing in it to show -->
+        <!-- The panel's heading (the open folder, or the connection), and a message when there's
+             nothing in it to show -->
         <control type="label">
             <left>740</left>
             <top>192</top>
@@ -226,7 +228,7 @@
             <height>40</height>
             <font>JE_Body</font>
             <textcolor>FF8D90A0</textcolor>
-            <label>Press Right to open this place.</label>
+            <label>$INFO[Window.Property(hint)]</label>
             <visible>!Control.HasFocus(1000)</visible>
         </control>
 
