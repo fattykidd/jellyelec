@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.28
+- Settings' section names are in title case: Picture and Sound, This Box, Network and Sharing,
+  Add-ons and Updates, Account and Power.
+- Settings, the file browser and the busy popup no longer ask Kodi to focus a list that's still
+  empty or a hidden Cancel button as they open (harmless, but it left errors in the log).
+
 ## 0.1.27
 - Settings › This box › Copy logs to USB: saves the logs to a USB stick as one zip named with
   the date and time (this session's log, the one before it, and the latest crash report if

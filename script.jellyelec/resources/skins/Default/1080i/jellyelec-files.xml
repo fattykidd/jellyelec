@@ -9,7 +9,6 @@
     The title, the folder's path and the empty-folder message are filled by file_browser.py.
 -->
 <window>
-    <defaultcontrol always="true">1100</defaultcontrol>
     <backgroundcolor>0xFF0B0C11</backgroundcolor>
     <controls>
 

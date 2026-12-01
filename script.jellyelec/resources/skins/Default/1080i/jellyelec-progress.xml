@@ -7,7 +7,6 @@
       1602  Cancel; hidden when the work can't be cancelled
 -->
 <window>
-    <defaultcontrol always="true">1602</defaultcontrol>
         <animation type="WindowOpen" reversible="false">
             <effect type="fade" start="0" end="100" time="160"/>
         </animation>

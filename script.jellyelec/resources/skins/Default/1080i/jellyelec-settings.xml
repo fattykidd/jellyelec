@@ -9,7 +9,6 @@
     The version line is filled by settings_screen.py.
 -->
 <window>
-    <defaultcontrol always="true">1100</defaultcontrol>
     <backgroundcolor>0xFF0B0C11</backgroundcolor>
     <controls>
 

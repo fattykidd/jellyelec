@@ -33,7 +33,7 @@ body:
     id: jellyelec-version
     attributes:
       label: JellyELEC version
-      description: Shown at the bottom left of Settings, and next to Settings › Add-ons and updates › Check for updates.
+      description: Shown at the bottom left of Settings, and next to Settings › Add-ons and Updates › Check for updates.
       placeholder: "0.1.21"
     validations:
       required: true
@@ -61,7 +61,7 @@ body:
     id: connection
     attributes:
       label: How is the box connected?
-      description: Settings › Picture and sound › Connected to.
+      description: Settings › Picture and Sound › Connected to.
       options:
         - Straight to the TV
         - Through an AV receiver
@@ -85,7 +85,7 @@ body:
       label: Log
       description: |
         A log helps more than anything else. Plug a USB stick into the box, choose Settings ›
-        This box › Copy logs to USB, then drag the `jellyelec-logs-….zip` from the stick into
+        This Box › Copy logs to USB, then drag the `jellyelec-logs-….zip` from the stick into
         this box. Do it soon after the problem happens, as the log only goes back so far.
         (Or turn on File sharing and copy the newest zip from the box's **Logfiles** share.)
     validations:

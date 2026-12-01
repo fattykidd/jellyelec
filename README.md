@@ -77,8 +77,8 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - Sound and picture are set for the connection: audio passthrough, Dolby Vision mode, LLDV for
   video processors, and p3i's "DV Output Signal Type for Video Processor" (HDR10 4:2:2 12-bit).
 - Setup goes one step at a time, with progress dots and "step 3 of 5".
-- **Settings** is in sections (Picture and sound, Library, Live TV, This box, Network and
-  sharing, Updates, Account and power), with the focused setting explained below it. It covers
+- **Settings** is in sections (Picture and Sound, Library, Live TV, This Box, Network and
+  Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it. It covers
   all of setup, plus movie collections, how media details show (badges or
   text), Live TV guide options, remote control from other devices (for the Unfolded Circle Kodi
   integration), regional settings, subtitles, updates (JellyELEC and add-ons), installing

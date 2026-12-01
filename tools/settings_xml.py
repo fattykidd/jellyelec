@@ -52,7 +52,6 @@ settings = f'''<?xml version="1.0" encoding="UTF-8"?>
     The version line is filled by settings_screen.py.
 -->
 <window>
-    <defaultcontrol always="true">1100</defaultcontrol>
     <backgroundcolor>{BACKGROUND}</backgroundcolor>
     <controls>
 

@@ -122,7 +122,6 @@ progress = f'''<?xml version="1.0" encoding="UTF-8"?>
       1602  Cancel; hidden when the work can't be cancelled
 -->
 <window>
-    <defaultcontrol always="true">1602</defaultcontrol>
 {animation()}    <controls>
 {scrim()}{card(PL, PT, PW, PH)}{heading(PL + 56, PT + 44, PW - 112)}        <control type="textbox">
             <left>{PL + 56}</left>

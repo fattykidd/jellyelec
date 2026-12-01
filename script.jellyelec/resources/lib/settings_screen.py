@@ -91,13 +91,13 @@ COPY_LOGS = "copy_logs"
 # The sections, and the rows in each, in order. REGION_PREFIX stands for all of Kodi's
 # regional settings.
 SECTIONS = (
-    ("Picture and sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
+    ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
     ("Library", (COLLECTIONS, NEXT_EPISODE)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
-    ("This box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
-    ("Network and sharing", (WIFI, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
-    ("Add-ons and updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
-    ("Account and power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
+    ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
+    ("Network and Sharing", (WIFI, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
+    ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
+    ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
 )
 
 
