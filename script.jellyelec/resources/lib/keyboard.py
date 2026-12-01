@@ -5,7 +5,10 @@ Three pages of keys: lower case (with . : / - for addresses), capitals, and symb
 switches between lower case and capitals and stays until pressed again; the symbols key
 switches to the symbols and back. A password shows as dots until Show is pressed.
 
-Back deletes a letter; with nothing typed it cancels. Done gives back what was typed.
+Back cancels until something has been typed, so a field that starts filled in (the box name,
+say) closes at once; after that it deletes a letter at a time, and cancels again once the
+field is back as it started or empty. Delete and Clear edit the starting text. Done gives
+back what was typed.
 """
 
 import xbmcgui
@@ -56,9 +59,11 @@ class KeyboardWindow(xbmcgui.WindowXMLDialog):
     result = None
 
     _page = LOWER
+    _initial = ""  # the text the keyboard opened with
     _showing = False  # a password shown in the clear
 
     def onInit(self):
+        self._initial = self.text
         self.setProperty("heading", self.heading)
         self._show_page(LOWER)
         self._show_text()
@@ -66,7 +71,7 @@ class KeyboardWindow(xbmcgui.WindowXMLDialog):
 
     def onAction(self, action):
         if action.getId() in CLOSE_ACTIONS:
-            if self.text:
+            if self.text and self.text != self._initial:
                 self._set_text(self.text[:-1])
             else:
                 self.close()  # result stays None: cancelled

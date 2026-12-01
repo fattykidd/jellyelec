@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.25
+- Keyboard: Back cancels a field that starts filled in (the box name, say) instead of deleting
+  its letters one by one. Once something's been typed, Back deletes a letter at a time, and
+  cancels again once the field is back as it started or empty. Delete and Clear still edit the
+  starting text.
+
 ## 0.1.24
 - JellyELEC's own keyboard, in place of Kodi's, for the box name, the server address, the
   username and password, and the SSH password: a card with the text so far and three pages of
