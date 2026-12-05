@@ -78,11 +78,15 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
   video processors, and p3i's "DV Output Signal Type for Video Processor" (HDR10 4:2:2 12-bit).
 - Setup goes one step at a time, with progress dots and "step 3 of 5".
 - **Settings** is in sections (Picture and Sound, Library, Live TV, This Box, Network and
-  Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it. It covers
-  all of setup, plus movie collections, how media details show (badges or
-  text), Live TV guide options, remote control from other devices (for the Unfolded Circle Kodi
-  integration), regional settings, subtitles, updates (JellyELEC and add-ons), installing
-  add-ons from zip files, power, and Exit to Kodi.
+  Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it.
+  It covers all of setup, plus movie collections, how media details show (badges or text), Live
+  TV guide options, remote control from other devices (for the Unfolded Circle Kodi
+  integration), regional settings, subtitles, updates (JellyELEC and add-ons), power, and Exit
+  to Kodi.
+- JellyELEC's own screens replace Kodi's for: the network (wired status, automatic or fixed IP
+  address, joining Wi-Fi), Bluetooth (untested with a real device so far), the weather's
+  location (a town search), installing add-ons from zip files (Downloads, USB drives or anywhere
+  on the box), and copying the logs to a USB stick for bug reports.
 
 ### Appliance
 - Opens when the box starts and reopens if it ever closes. JellyELEC's splash covers every gap,
@@ -90,6 +94,27 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - The box's name is kept across system updates, including on the network (Samba).
 - **Check for updates** installs new add-on releases, and downloads system updates (new p3i
   bases) to install at the next restart, with no reflashing.
+
+## Running on other boxes
+
+The image is built for the Ugoos AM6B+, but the add-on installs on any Kodi 21 (Omega). How
+much of it works depends on how close the box is to that one:
+
+| | Any Kodi 21 (PC, Android, other boxes) | CoreELEC or LibreELEC | Amlogic box (AM6B+, AM9 and others) | JellyELEC image |
+|---|:-:|:-:|:-:|:-:|
+| Signing in, Home, libraries, search, info screens, TV shows, Live TV | ✓ | ✓ | ✓ | ✓ |
+| Playback, Up Next, Skip intro, chapters | ✓ | ✓ | ✓ | ✓ |
+| Network, Wi-Fi, Bluetooth, SSH, file sharing, restart, logs to USB | | ✓ | ✓ | ✓ |
+| Dolby Vision and audio output setup | | | ✓ | ✓ |
+| JellyELEC's player screens, notifications, busy spinner and fonts | | | | ✓ |
+
+The last row comes from patching the skin, which JellyELEC can only do to a skin installed in
+Kodi's add-on folder. On a stock CoreELEC, Estuary is part of the read-only system, so Kodi's own
+player screens, notifications and spinner show, and JellyELEC's screens use Kodi's fallback
+font, so text sizes and spacing look off.
+
+Reports from other boxes are welcome: open an issue with the box, the CoreELEC or Kodi version,
+and the logs (Settings › This Box › Copy logs to USB).
 
 ## Repository
 
