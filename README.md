@@ -7,6 +7,9 @@ into its own full-screen interface and uses Kodi only as the playback engine, so
 It's built for the Ugoos AM6B+ on pannal's [p3i](https://github.com/pannal/CoreELEC) CoreELEC
 builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete image.
 
+**Project page:** [fattykidd.github.io/jellyelec](https://fattykidd.github.io/jellyelec), with a
+tour and how to get started.
+
 **Status:** in active development and used daily on one home theatre. Expect changes.
 
 ## What it does
@@ -128,6 +131,7 @@ and the logs (Settings › This Box › Copy logs to USB).
 |---|---|
 | `script.jellyelec/` | The Kodi add-on. |
 | `script.jellyelec/resources/skin_patch/` | Files JellyELEC puts into the Kodi skin: the startup screen, the OSD and seek bar, and fonts. |
+| `docs/` | The project page, published with GitHub Pages (Settings › Pages: branch `main`, folder `/docs`). Its tour pictures go in `docs/assets/`. |
 | `image/` | Builds JellyELEC images and update tars from p3i releases. See [image/README.md](image/README.md). |
 | `tools/` | `build.py` (the add-on zip), `release.sh` (publish a release), `make_textures.py` (the interface's shapes and icons), `p3i_base.py` (track p3i releases). |
 | `.github/workflows/` | `watch-p3i.yml` opens a pull request when pannal publishes a new p3i release; `publish-image.yml` builds and publishes an image. |

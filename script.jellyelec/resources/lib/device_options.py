@@ -39,7 +39,6 @@ WEATHER_DIALOGS = (
     "progressdialog", "busydialog", "busydialognocancel",
 )
 
-MIN_PASSWORD_LENGTH = 6
 # A network name: letters, numbers and hyphens, not starting or ending with a hyphen.
 VALID_BOX_NAME = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
@@ -246,8 +245,7 @@ def turn_on_ssh():
             break
         popups.ok(
             "SSH",
-            f"That password was refused: {refused_because}.[CR]"
-            "Choose a different one, unlike the box's name and not too simple.",
+            f"The password couldn't be set: {refused_because}.[CR]Try again, or choose another.",
         )
     system_services.set_enabled(system_services.SSH, True)
     popups.ok(
@@ -388,14 +386,9 @@ def _pick(setting_id, heading):
 def _ask_new_password():
     """Ask for a new password twice. Returns it, or None if cancelled."""
     while True:
-        first = keyboard.type_text(
-            f"New root password (at least {MIN_PASSWORD_LENGTH} characters)", hidden=True
-        )
+        first = keyboard.type_text("New root password", hidden=True)
         if not first:
             return None
-        if len(first) < MIN_PASSWORD_LENGTH:
-            popups.ok("SSH", f"Use at least {MIN_PASSWORD_LENGTH} characters.")
-            continue
         if keyboard.type_text("Type the password again", hidden=True) == first:
             return first
         popups.ok("SSH", "The two passwords didn't match. Try again.")

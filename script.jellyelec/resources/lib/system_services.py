@@ -13,6 +13,8 @@ import os
 import shutil
 import subprocess
 import threading
+import time
+import warnings
 
 from resources.lib.kodi import log
 
@@ -78,18 +80,70 @@ def set_enabled(service, enabled):
 
 
 def set_root_password(password):
-    """Set the root password, used to sign in over SSH.
+    """Set the root password, used to sign in over SSH. Returns None if it was set, or else
+    the reason it wasn't.
 
-    Returns None if it was accepted, or else the reason it wasn't. passwd refuses weak
-    passwords, such as ones too short, too simple or too like the box's name, and says why.
-
-    Done the same way as CoreELEC's settings add-on (do_sshpasswd): passwd is run and each
-    of its prompts answered in turn. The password is kept in /storage/.cache/shadow, so it
-    survives updates; if that file doesn't exist yet, it starts from the image's copy.
+    Any password is taken, however simple: it's the owner's box. So rather than run passwd,
+    which turns down passwords it thinks are weak, JellyELEC writes root's line in the
+    password file itself, with the password hashed (SHA-512) as passwd would. The file is
+    /storage/.cache/shadow, which /etc/shadow points to, so the password survives updates; if
+    it doesn't exist yet, it starts from the image's copy. passwd is only the fallback for a
+    system that can't hash the password otherwise.
     """
     if not os.path.exists(SHADOW_FILE):
         shutil.copy2(DEFAULT_SHADOW_FILE, SHADOW_FILE)
 
+    hashed = _sha512_hash(password)
+    if hashed is None:
+        return _set_root_password_with_passwd(password)
+    try:
+        with open(SHADOW_FILE, encoding="utf-8") as file:
+            lines = file.read().splitlines()
+        for number, line in enumerate(lines):
+            fields = line.split(":")
+            if fields[0] == "root" and len(fields) > 2:
+                fields[1] = hashed
+                fields[2] = str(int(time.time() // 86400))  # last changed, in days since 1970
+                lines[number] = ":".join(fields)
+                break
+        else:
+            return "the password file has no root user"
+        temporary = SHADOW_FILE + ".new"
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+            file.write("\n".join(lines) + "\n")
+        os.replace(temporary, SHADOW_FILE)
+    except OSError as error:
+        log(f"Couldn't write the root password: {error}")
+        return f"the password file couldn't be written ({error.strerror or error})"
+    log("Root password changed.")
+    return None
+
+
+def _sha512_hash(password):
+    """The password hashed as in the password file ("$6$salt$hash"), or None if neither
+    Python nor openssl can do it here."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            import crypt  # deprecated in Python 3.11, but CoreELEC's Python has it
+        hashed = crypt.crypt(password, crypt.mksalt(crypt.METHOD_SHA512))
+        if hashed and hashed.startswith("$6$"):
+            return hashed
+    except (ImportError, OSError, ValueError):
+        pass
+    try:
+        result = subprocess.run(["openssl", "passwd", "-6", "-stdin"], input=password, text=True,
+                                capture_output=True, timeout=PASSWD_TIMEOUT_SECONDS, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    hashed = result.stdout.strip()
+    return hashed if result.returncode == 0 and hashed.startswith("$6$") else None
+
+
+def _set_root_password_with_passwd(password):
+    """The fallback: passwd, with each of its prompts answered in turn (as CoreELEC's settings
+    add-on does). passwd can refuse a password it thinks is weak, and says why."""
     process = subprocess.Popen(
         ["passwd"],
         stdin=subprocess.PIPE,

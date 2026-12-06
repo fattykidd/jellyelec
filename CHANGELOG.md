@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.37
+- The SSH password can be anything you like: JellyELEC sets it itself (hashed as passwd would)
+  instead of through passwd, which turned down passwords it thought were too weak. The
+  6-character minimum is gone too; it just can't be empty.
+
 ## 0.1.36
 - Picking the audio and subtitles before Play moves to its own button on the detail page,
   Audio and subtitles (shown when there's a choice), instead of the Media info cards. It opens

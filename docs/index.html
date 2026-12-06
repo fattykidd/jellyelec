@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JellyELEC · a Jellyfin-first appliance for CoreELEC</title>
+<meta name="description" content="JellyELEC boots a CoreELEC box straight into its own full-screen Jellyfin interface, and uses Kodi only to play: Dolby Vision (including FEL), HDR and audio passthrough as CoreELEC plays them.">
+<meta property="og:title" content="JellyELEC">
+<meta property="og:description" content="A Jellyfin-first appliance for CoreELEC, in the spirit of RasPlex.">
+<meta property="og:image" content="assets/splash.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c11;
+    --panel: #151720;
+    --panel-2: #1c1f2a;
+    --line: #2a2d3a;
+    --text: #eceef3;
+    --muted: #9a9daf;
+    --purple: #aa5cc3;
+    --blue: #00a4dc;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { font-family: "Outfit", "Inter", sans-serif; line-height: 1.15; margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top bar */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11, 12, 17, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-family: "Outfit", sans-serif; font-weight: 700; font-size: 20px; color: var(--text); }
+  .brand span { color: var(--purple); }
+  nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  nav ul a { color: var(--muted); }
+  nav ul a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero {
+    background: url("assets/ocean.jpg") center / cover no-repeat;
+    position: relative;
+    padding: 72px 0 88px;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,12,17,0.15) 0%, rgba(11,12,17,0.55) 70%, var(--bg) 100%);
+  }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .kicker { color: var(--purple); font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(40px, 6vw, 64px); margin: 10px 0 18px; }
+  .hero h1 span { color: var(--purple); }
+  .hero p.lead { font-size: 19px; color: #d4d6e0; margin: 0 0 28px; max-width: 34em; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .button {
+    display: inline-block; padding: 12px 22px; border-radius: 999px;
+    font-weight: 600; font-size: 15px; color: #fff;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .button.primary { background: var(--blue); border-color: var(--blue); }
+  .button:hover { text-decoration: none; filter: brightness(1.1); }
+  .shot {
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    background: #000;
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section h2 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 12px; }
+  section .intro { color: var(--muted); max-width: 46em; margin: 0 0 36px; font-size: 17px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px;
+  }
+  .card h3 { font-size: 19px; margin-bottom: 8px; }
+  .card p { margin: 0; color: #c3c6d2; font-size: 15px; }
+  .card .tag {
+    display: inline-block; font-size: 12px; font-weight: 600; color: var(--purple);
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .tour { display: grid; gap: 56px; }
+  .stop { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+  .stop:nth-child(even) { grid-template-columns: 1fr 1.3fr; }
+  .stop:nth-child(even) .shot-slot { order: 2; }
+  .stop h3 { font-size: 24px; margin-bottom: 10px; }
+  .stop p { color: #c3c6d2; margin: 0 0 10px; }
+  .stop ul { margin: 0; padding-left: 20px; color: #c3c6d2; }
+  .shot-slot {
+    position: relative;
+    aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12); background: var(--panel-2);
+  }
+  .shot-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot-slot.empty {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: url("assets/ocean.jpg") center / cover; color: rgba(255, 255, 255, 0.7);
+    font-size: 14px; padding: 20px;
+  }
+
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 28px;
+  }
+  .panel h3 { font-size: 20px; margin-bottom: 12px; }
+  .panel ul { margin: 0; padding-left: 20px; color: #c3c6d2; }
+  .panel li { margin-bottom: 6px; }
+
+  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; background: var(--purple); color: #fff;
+    font-family: "Outfit", sans-serif; font-weight: 700; margin-bottom: 12px;
+  }
+  .step h3 { font-size: 18px; margin-bottom: 8px; }
+  .step p { margin: 0; color: #c3c6d2; font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td.yes { color: var(--blue); font-weight: 600; text-align: center; }
+  td.no { color: #565a6b; text-align: center; }
+  th.c { text-align: center; }
+  .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px; }
+
+  code { background: #20232f; padding: 2px 7px; border-radius: 6px; font-size: 14px; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer li { margin-bottom: 6px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .stop, .stop:nth-child(even), footer .wrap { grid-template-columns: 1fr; }
+    .stop:nth-child(even) .shot-slot { order: 0; }
+    .cards, .steps { grid-template-columns: 1fr 1fr; }
+    nav ul { display: none; }
+  }
+  @media (max-width: 600px) {
+    .cards, .steps, .two { grid-template-columns: 1fr; }
+    .hero { padding: 48px 0 64px; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">Jelly<span>ELEC</span></a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#tour">Tour</a></li>
+      <li><a href="#need">What you need</a></li>
+      <li><a href="#start">Get started</a></li>
+      <li><a href="https://github.com/fattykidd/jellyelec">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker">Jellyfin · CoreELEC · Kodi</div>
+      <h1>Jelly<span>ELEC</span></h1>
+      <p class="lead">A Jellyfin-first appliance for CoreELEC, in the spirit of RasPlex. Your box
+        boots straight into a full-screen Jellyfin interface built for the remote, and Kodi only
+        does the playing, so Dolby Vision (including FEL), HDR and audio passthrough play exactly as
+        they do in CoreELEC.</p>
+      <div class="buttons">
+        <a class="button primary" href="https://github.com/fattykidd/jellyelec/releases/latest">Download</a>
+        <a class="button" href="#start">Get started</a>
+        <a class="button" href="https://github.com/fattykidd/jellyelec">View on GitHub</a>
+      </div>
+    </div>
+    <div>
+      <div class="shot"><img src="assets/splash.jpg" alt="JellyELEC's start screen: a glowing jellyfish inside a circuit triangle, under water." width="1920" height="1080"></div>
+      <p class="note">What the box shows while it starts. Kodi's own home screen is never seen.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything from the couch</h2>
+    <p class="intro">JellyELEC talks to your Jellyfin server directly and draws every screen itself:
+      browsing, playing, Live TV and the box's own settings. There's no reason to leave it for
+      Kodi's menus.</p>
+    <div class="cards">
+      <div class="card"><div class="tag">Home</div><h3>A home screen for each library</h3>
+        <p>Continue Watching, Next Up and Recently Added as landscape cards, a spotlight with
+          fanart, clear logo and Ends at, plus weather and a clock.</p></div>
+      <div class="card"><div class="tag">Browse</div><h3>Detail pages that do it all</h3>
+        <p>Resolution, HDR and audio badges, cast and crew, seasons, special features, every
+          version of a film, and the full media info down to the Dolby Vision profile.</p></div>
+      <div class="card"><div class="tag">Search</div><h3>One search for the whole server</h3>
+        <p>Movies, shows, episodes, people and Live TV in rows that fill in as you type.</p></div>
+      <div class="card"><div class="tag">Play</div><h3>Direct play, untouched</h3>
+        <p>The original file, streamed with no transcoding. Pick the audio and subtitles before
+          you press Play, including external subtitle files.</p></div>
+      <div class="card"><div class="tag">Watch</div><h3>Up Next and Skip intro</h3>
+        <p>A countdown to the next episode and a Skip intro button, timed by Intro Skipper's
+          markers. The next episode keeps the audio and subtitles you chose.</p></div>
+      <div class="card"><div class="tag">Live TV</div><h3>Guide, timeshift and recents</h3>
+        <p>What's on now and next, a guide with the live picture in the corner, pause and rewind,
+          and your recent channels on the home screen.</p></div>
+      <div class="card"><div class="tag">Setup</div><h3>Set up for your system</h3>
+        <p>Tell it whether the box feeds a TV, an AV receiver or a receiver and video processor,
+          and passthrough, Dolby Vision mode and LLDV are set to match.</p></div>
+      <div class="card"><div class="tag">This box</div><h3>No reason to leave for Kodi</h3>
+        <p>Wired and Wi-Fi with a fixed address if you want one, Bluetooth, weather location,
+          installing add-ons from zips, and copying the logs to a USB stick.</p></div>
+      <div class="card"><div class="tag">Updates</div><h3>Updates from Settings</h3>
+        <p>New JellyELEC releases install from Settings, and system updates install at the next
+          restart, with no reflashing.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- The tour's pictures are docs/assets/home.jpg, detail.jpg, player.jpg, livetv.jpg and
+     settings.jpg (16:9, such as 1920x1080 screenshots from the box). A missing one shows the
+     ocean with its name instead. -->
+<section id="tour">
+  <div class="wrap">
+    <h2>A quick tour</h2>
+    <p class="intro">Built around the remote: big targets, clear focus, and Back always takes you
+      one step back.</p>
+    <div class="tour">
+      <div class="stop">
+        <div class="shot-slot empty">Home screen<img src="assets/home.jpg" alt="JellyELEC's home screen" loading="lazy" onerror="this.remove()"></div>
+        <div><h3>Home</h3>
+          <p>A pill for each Jellyfin library across the top. The spotlight shows whatever is
+            focused, and takes turns with random unwatched titles while you're up in the bar.</p>
+          <ul><li>Continue Watching, Next Up and Recently Added</li><li>Ends at, on everything</li></ul></div>
+      </div>
+      <div class="stop">
+        <div class="shot-slot empty">Detail page<img src="assets/detail.jpg" alt="A JellyELEC detail page" loading="lazy" onerror="this.remove()"></div>
+        <div><h3>Detail pages</h3>
+          <p>Everything about a title in one place, with pill buttons for Play, Trailer, Version,
+            Audio and subtitles, Media info and Artwork.</p>
+          <ul><li>Studios, genres and people open everything that shares them</li><li>Watched and favourite save to Jellyfin</li></ul></div>
+      </div>
+      <div class="stop">
+        <div class="shot-slot empty">Player<img src="assets/player.jpg" alt="JellyELEC's player on-screen display" loading="lazy" onerror="this.remove()"></div>
+        <div><h3>The player</h3>
+          <p>JellyELEC's own on-screen display: clear logo, badges, chapter name and Ends at, with
+            Chapters, Audio, Subtitles and Player info a press away.</p>
+          <ul><li>Back during playback opens the chapter list</li><li>Up Next and Skip intro for shows</li></ul></div>
+      </div>
+      <div class="stop">
+        <div class="shot-slot empty">Live TV<img src="assets/livetv.jpg" alt="JellyELEC's Live TV guide" loading="lazy" onerror="this.remove()"></div>
+        <div><h3>Live TV</h3>
+          <p>Channels with what's on now and next. While one plays, the list becomes the guide,
+            with the live picture in the corner.</p>
+          <ul><li>Pause, rewind and Return to live</li><li>A watchdog reconnects a stalled channel</li></ul></div>
+      </div>
+      <div class="stop">
+        <div class="shot-slot empty">Settings<img src="assets/settings.jpg" alt="JellyELEC's Settings" loading="lazy" onerror="this.remove()"></div>
+        <div><h3>Settings</h3>
+          <p>Sections on the left, settings on the right, and what the focused one does explained
+            underneath. Everything setup does, and more, without Kodi's menus.</p>
+          <ul><li>Network, Bluetooth, weather and updates</li><li>Copy logs to USB for bug reports</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="need">
+  <div class="wrap">
+    <h2>What you need</h2>
+    <p class="intro">JellyELEC is built and used daily on a Ugoos AM6B+ with pannal's p3i CoreELEC
+      builds. The add-on also runs on any Kodi 21; how much of it works depends on the box.</p>
+    <div class="two">
+      <div class="panel"><h3>For the full experience</h3>
+        <ul>
+          <li>A Ugoos AM6B+ and the JellyELEC image</li>
+          <li>A Jellyfin server on your network</li>
+          <li>A network fast enough for the original files (wired is best for 4K remuxes)</li>
+          <li>Optional: the Intro Skipper plugin on the server, for Skip intro and Up Next timing</li>
+        </ul></div>
+      <div class="panel"><h3>Just the add-on</h3>
+        <ul>
+          <li>Any Kodi 21 (Omega): CoreELEC, LibreELEC, or Kodi on a PC or Android</li>
+          <li>Browsing and playing work everywhere</li>
+          <li>The box's settings need CoreELEC or LibreELEC</li>
+          <li>JellyELEC's player look needs the image</li>
+        </ul></div>
+    </div>
+    <div style="height:18px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th class="c">Any Kodi 21</th><th class="c">CoreELEC or LibreELEC</th><th class="c">Amlogic box</th><th class="c">JellyELEC image</th></tr></thead>
+        <tbody>
+          <tr><td>Home, libraries, search, detail pages, Live TV</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Playback, Up Next, Skip intro, chapters</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Network, Wi-Fi, Bluetooth, SSH, file sharing, logs to USB</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Dolby Vision and audio output setup</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>JellyELEC's player screens, notifications and fonts</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <p class="intro">Everything is on the <a href="https://github.com/fattykidd/jellyelec/releases/latest">latest release</a>:
+      the image for a new box, and the add-on zip for one you already have.</p>
+    <div class="steps">
+      <div class="step"><h3>Flash the image</h3>
+        <p>Write <code>JellyELEC-…-AM6B.img.gz</code> to a microSD card or USB stick, and boot the
+          AM6B+ from it as you would any CoreELEC image.</p></div>
+      <div class="step"><h3>Run quick setup</h3>
+        <p>Say how the box is connected (TV, receiver, or receiver and video processor). JellyELEC
+          finds your server and signs in with a Quick Connect code or your username.</p></div>
+      <div class="step"><h3>Stay up to date</h3>
+        <p>Settings › Add-ons and Updates › Check for updates installs new releases. System
+          updates install at the next restart.</p></div>
+    </div>
+    <p class="note" style="margin-top:18px">Already running Kodi 21? Install
+      <code>script.jellyelec-….zip</code> from the release with Kodi's <em>Install from zip file</em>, then open JellyELEC from Add-ons.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong style="color:var(--text)">JellyELEC</strong> is a free, open-source project by
+        <a href="https://github.com/fattykidd">fattykidd</a>, licensed under the GPL (version 2 or
+        later). It's in active development: ideas and bug reports are welcome on
+        <a href="https://github.com/fattykidd/jellyelec/issues">GitHub</a>.</p>
+      <p>Not affiliated with Jellyfin, Kodi or CoreELEC.</p>
+    </div>
+    <div>
+      <ul>
+        <li><a href="https://jellyfin.org">Jellyfin</a>, the media server</li>
+        <li><a href="https://kodi.tv">Kodi</a> and <a href="https://coreelec.org">CoreELEC</a>, which play</li>
+        <li>pannal's <a href="https://github.com/pannal/CoreELEC">p3i</a> builds, the image's base</li>
+        <li><a href="https://github.com/fattykidd/jellyelec#credits">All credits</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
