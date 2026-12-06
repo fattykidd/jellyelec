@@ -12,13 +12,15 @@ OPTION_LIST = 1400
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
-def choose(title, options, current=-1):
+def choose(title, options, current=-1, focus=None):
     """Show options (a list of (label, second line) pairs, the second line may be "") and
-    return the index picked, or None if Back was pressed. current is marked and focused."""
+    return the index picked, or None if Back was pressed. current is marked and focused;
+    focus, if given, is focused instead (for a menu, where nothing is "current")."""
     window = PickerWindow("jellyelec-picker.xml", ADDON_PATH, "Default", "1080i")
     window.title = title
     window.options = options
     window.current = current
+    window.focus = current if focus is None else focus
     window.doModal()
     choice = window.choice
     del window
@@ -31,6 +33,7 @@ class PickerWindow(xbmcgui.WindowXMLDialog):
     title = ""
     options = ()
     current = -1
+    focus = -1
     choice = None
 
     def onInit(self):
@@ -42,8 +45,8 @@ class PickerWindow(xbmcgui.WindowXMLDialog):
             item.setProperty("detail", detail or "")
             item.setProperty("current", "true" if index == self.current else "")
             option_list.addItem(item)
-        if 0 <= self.current < len(self.options):
-            option_list.selectItem(self.current)
+        if 0 <= self.focus < len(self.options):
+            option_list.selectItem(self.focus)
         self.setFocusId(OPTION_LIST)
 
     def onAction(self, action):

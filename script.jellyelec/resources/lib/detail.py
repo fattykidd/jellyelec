@@ -48,6 +48,7 @@ WATCHED_BUTTON = 305
 FAVOURITE_BUTTON = 306
 MEDIA_INFO_BUTTON = 307
 ARTWORK_BUTTON = 308
+TRACKS_BUTTON = 309
 
 # Chips: the studio and genres (311-315), and the directors (321-322). Each opens the
 # titles in your libraries that share it.
@@ -60,6 +61,10 @@ SEASONS_ROW = 410
 CAST_ROW = 420
 SIMILAR_ROW = 430
 ROWS = (SEASONS_ROW, CAST_ROW, SIMILAR_ROW, SPECIAL_FEATURES_ROW)
+
+# The dot on Audio and subtitles once tracks are picked (JellyELEC's purple shows on the button,
+# focused or not).
+CHANGED_DOT_COLOUR = "FFAA5CC3"
 
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
@@ -122,6 +127,9 @@ class DetailWindow(xbmcgui.WindowXML):
             play(self.client, self._trailers[0], start_seconds=0)
         elif control_id == VERSION_BUTTON:
             self._choose_version()
+        elif control_id == TRACKS_BUTTON:
+            track_choice.choose_tracks(self.item_id, versions.chosen_source(self._item))
+            self._show_buttons()
         elif control_id == MEDIA_INFO_BUTTON:
             show_media_info(self._item, versions.chosen_source(self._item))
         elif control_id == ARTWORK_BUTTON:
@@ -273,6 +281,7 @@ class DetailWindow(xbmcgui.WindowXML):
         # Media info needs a file to describe; shows have none of their own.
         has_file = not self._is_series() and versions.chosen_source(self._item) is not None
         self.setProperty("media_info_label", "Media info" if has_file else "")
+        self.setProperty("tracks_label", self._tracks_label() if has_file else "")
         self.setProperty("artwork_label", "Artwork")
 
         user_data = self._item.get("UserData") or {}
@@ -313,6 +322,14 @@ class DetailWindow(xbmcgui.WindowXML):
             return ""
         source = versions.chosen_source(self._item)
         return f"Version  ·  {versions.short_label(self._item, source)}"
+
+    def _tracks_label(self):
+        """Audio and subtitles, with a dot once something other than the defaults is picked;
+        hidden when there's nothing to choose between."""
+        if not track_choice.has_choice(versions.chosen_source(self._item)):
+            return ""
+        changed = track_choice.is_changed(self.item_id)
+        return "Audio and subtitles" + (f"  [COLOR {CHANGED_DOT_COLOUR}]•[/COLOR]" if changed else "")
 
     def _resume_ticks(self):
         return (self._item.get("UserData") or {}).get("PlaybackPositionTicks") or 0
@@ -395,6 +412,7 @@ class DetailWindow(xbmcgui.WindowXML):
         if choice < 0:
             return
         versions.remember(self.item_id, item_sources[choice]["Id"])
+        track_choice.forget(self.item_id)  # the picks were tracks of the other version
         log(f"Version for {self.item_id}: {labels[choice]}")
         self._show_item()
         self._show_buttons()

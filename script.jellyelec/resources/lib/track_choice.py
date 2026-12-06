@@ -1,8 +1,9 @@
-"""Which audio track and subtitles a title plays with: chosen before playing, on the Media info
-panel, and carried on to the next episode.
+"""Which audio track and subtitles a title plays with: chosen before playing, from the detail
+page's Audio and subtitles button, and carried on to the next episode.
 
-Chosen before playing: OK on an audio or subtitle card picks it (or Subtitles off) for that
-title, until its detail page closes. Once playback starts, Kodi is switched to those tracks.
+Chosen before playing: the button opens a menu with the audio and subtitles picked (or Default),
+each opening a picker like the OSD's; Subtitles off is first. A pick lasts until the title's
+detail page closes. Once playback starts, Kodi is switched to the picked tracks.
 
 Carried on: while an episode plays, what's playing (as Kodi describes it: language, forced,
 hearing impaired, commentary) is noted. If Up Next starts the next episode, and the Keep track
@@ -16,6 +17,7 @@ fetched from Jellyfin and added to Kodi's list, after the embedded ones.
 
 import xbmcaddon
 
+from resources.lib import picker
 from resources.lib.jsonrpc import JsonRpcError, call
 from resources.lib.kodi import log
 
@@ -31,14 +33,85 @@ _choices = {}  # item ID -> {AUDIO: stream index, SUBTITLE: stream index or OFF}
 
 # Chosen before playing ----------------------------------------------------------------
 
-def choose(item_id, kind, index):
-    """Pick a track (Jellyfin's stream index, or OFF for subtitles) for a title. Picking the
-    chosen one again un-picks it, so the title plays with its defaults."""
-    picked = _choices.setdefault(item_id, {})
-    if picked.get(kind) == index:
-        del picked[kind]
-    else:
-        picked[kind] = index
+def has_choice(source):
+    """Whether there's anything to choose: more than one audio track, or any subtitles."""
+    audio = [stream for stream in (source or {}).get("MediaStreams") or [] if stream.get("Type") == AUDIO]
+    return len(audio) > 1 or bool(_choosable_subtitles(source))
+
+
+def is_changed(item_id):
+    """Whether anything other than the defaults is picked for a title."""
+    return bool(_choices.get(item_id))
+
+
+def choose_tracks(item_id, source):
+    """The Audio and subtitles menu: what's picked for each (or Default), opening a picker for
+    either, and Back to the defaults once something is picked. Returns when Back is pressed."""
+    position = 0
+    while True:
+        options = [("Audio", _picked_name(item_id, source, AUDIO)),
+                   ("Subtitles", _picked_name(item_id, source, SUBTITLE))]
+        if is_changed(item_id):
+            options.append(("Back to the defaults", ""))
+        position = picker.choose("Audio and subtitles", options, focus=position)
+        if position is None:
+            return
+        if position == 0:
+            _choose_audio(item_id, source)
+        elif position == 1:
+            _choose_subtitles(item_id, source)
+        else:
+            forget(item_id)
+            position = 0
+
+
+def _choose_audio(item_id, source):
+    streams = [stream for stream in source.get("MediaStreams") or [] if stream.get("Type") == AUDIO]
+    current = chosen(item_id, AUDIO)
+    indexes = [stream.get("Index") for stream in streams]
+    choice = picker.choose("Audio", [_track_option(stream) for stream in streams],
+                           indexes.index(current) if current in indexes else -1)
+    if choice is not None:
+        _choices.setdefault(item_id, {})[AUDIO] = indexes[choice]
+
+
+def _choose_subtitles(item_id, source):
+    streams = _choosable_subtitles(source)
+    current = chosen(item_id, SUBTITLE)
+    indexes = [OFF] + [stream.get("Index") for stream in streams]
+    options = [("Off", "")] + [_track_option(stream) for stream in streams]
+    choice = picker.choose("Subtitles", options, indexes.index(current) if current in indexes else -1)
+    if choice is not None:
+        _choices.setdefault(item_id, {})[SUBTITLE] = indexes[choice]
+
+
+def _choosable_subtitles(source):
+    return [stream for stream in (source or {}).get("MediaStreams") or []
+            if stream.get("Type") == SUBTITLE and selectable(stream)]
+
+
+def _picked_name(item_id, source, kind):
+    index = chosen(item_id, kind)
+    if index is None:
+        return "Default"
+    if index == OFF:
+        return "Off"
+    stream = _stream(source, index)
+    if stream is None:
+        return "Default"
+    label, detail = _track_option(stream)
+    return f"{label}  ·  {detail}" if detail else label
+
+
+def _track_option(stream):
+    """(label, second line) for a track: ("English", "Dolby TrueHD + Dolby Atmos 7.1 · Default"),
+    from Jellyfin's display title, "English - Dolby TrueHD + Dolby Atmos 7.1 - Default"."""
+    parts = [part.strip() for part in (stream.get("DisplayTitle") or "").split(" - ") if part.strip()]
+    if stream.get("IsExternal"):
+        parts.append("External")
+    if not parts:
+        parts = [stream.get("Language") or f"Track {stream.get('Index')}"]
+    return parts[0], "  ·  ".join(parts[1:])
 
 
 def chosen(item_id, kind):

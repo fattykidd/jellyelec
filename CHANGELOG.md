@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.36
+- Picking the audio and subtitles before Play moves to its own button on the detail page,
+  Audio and subtitles (shown when there's a choice), instead of the Media info cards. It opens
+  a menu with what's picked for each (or Default); each opens a picker like the OSD's, with
+  Subtitles off first, and Back to the defaults clears both. A dot on the button shows that
+  something other than the defaults is picked. Media info is back to information only.
+- Choosing another Version clears the tracks picked for the old one.
+
 ## 0.1.35
 - Pick the audio track and subtitles before pressing Play (issue #4): on a title's Media info,
   OK on an audio or subtitle card (or the new Subtitles off card) picks it, marked with a blue

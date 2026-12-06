@@ -5,8 +5,9 @@
       310  studio and genre chips: 311 studio, 312-315 genres
       320  Directed by, with 321-322 director chips
       300  the buttons (a grouplist):
-           301 Play / Resume, 302 From start, 303 Trailer, 304 Version, 307 Media info,
-           308 Artwork (each hidden when its label is empty), 305 Watched and 306 Favourite (toggles)
+           301 Play / Resume, 302 From start, 303 Trailer, 304 Version, 309 Audio and subtitles,
+           307 Media info, 308 Artwork (each hidden when its label is empty), 305 Watched and
+           306 Favourite (toggles)
       450  scrolling stack of rows, one row tall:
            410 Seasons (shows), 420 Cast and crew, 430 More like this, 400 Special features
     The top half is filled by detail.py through window properties.
@@ -481,6 +482,22 @@
                 <onup>320</onup>
                 <ondown>450</ondown>
                 <visible>!String.IsEmpty(Window.Property(version_label))</visible>
+            </control>
+            <control type="button" id="309">
+                <width min="150" max="700">auto</width>
+                <height>64</height>
+                <textoffsetx>34</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_Label</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturenofocus border="32" colordiffuse="24FFFFFF">jellyelec-pill.png</texturenofocus>
+                <label>$INFO[Window.Property(tracks_label)]</label>
+                <onup>320</onup>
+                <ondown>450</ondown>
+                <visible>!String.IsEmpty(Window.Property(tracks_label))</visible>
             </control>
             <control type="button" id="307">
                 <width min="150" max="700">auto</width>

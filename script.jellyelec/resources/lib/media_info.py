@@ -10,9 +10,8 @@ from collections import namedtuple
 from resources.lib.formatting import CHANNEL_LAYOUTS, runtime_text
 
 # One card: a heading ("Audio 2"), a second line (the track's display title) and its details
-# as (name, value) pairs. A track's card also has the track (its Jellyfin stream), for choosing
-# it to play with.
-Card = namedtuple("Card", "heading subheading rows stream", defaults=(None,))
+# as (name, value) pairs.
+Card = namedtuple("Card", "heading subheading rows")
 
 # Jellyfin's VideoRangeType values, as people know them.
 VIDEO_RANGE_NAMES = {
@@ -44,7 +43,7 @@ def cards(item, source):
         kind = stream["Type"]
         counts[kind] = counts.get(kind, 0) + 1
         number = counts[kind] if totals[kind] > 1 else 0
-        result.append(STREAM_CARDS[kind](stream, number)._replace(stream=stream))
+        result.append(STREAM_CARDS[kind](stream, number))
     return result
 
 

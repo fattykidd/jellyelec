@@ -36,13 +36,16 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - Fanart, clear logo, Ends at, resolution and audio badges, studio and genre chips, the
   directors, and the plot.
 - Pill buttons: Resume or Play, From start, Trailer, Version (for titles with several files),
-  **Media info**, **Artwork**, and Watched and Favourite toggles that save to Jellyfin.
+  **Audio and subtitles**, **Media info**, **Artwork**, and Watched and Favourite toggles that
+  save to Jellyfin.
+- **Audio and subtitles** picks the tracks Play starts with (Subtitles off first, external
+  subtitle files included); a dot on the button shows something other than the defaults is
+  picked.
 - Rows: Seasons, Cast and crew (round headshots), More like this, and Special features.
 - Selecting a studio, genre, director or cast member opens every title in your libraries that
   shares it, as in Jellyfin's web app.
 - **Media info** shows the file and every video, audio and subtitle track, including the Dolby
-  Vision profile. OK on an audio or subtitle track (or Subtitles off) picks it for Play.
-  **Artwork** browses every poster, backdrop, logo and disc Jellyfin has.
+  Vision profile. **Artwork** browses every poster, backdrop, logo and disc Jellyfin has.
 
 ### Player
 - Direct play only: the original file, streamed from the server with no transcoding. Progress,
