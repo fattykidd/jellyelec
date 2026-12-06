@@ -60,7 +60,8 @@ tour and how to get started.
 - A **media badge card** when a movie or episode starts: the clear logo, then badges for the
   picture and sound (Dolby Vision and HDR in purple, Atmos and DTS:X in blue) and Ends at, once
   the picture has settled. Settings choose how long it waits and how long it stays, or switch
-  it to signde PPI's codec logos (when installed) or off.
+  it to signde PPI's codec logos or off. Settings also installs signde PPI and opens its
+  settings.
 - Audio and subtitle pickers that use Jellyfin's track names. Back during playback opens the
   chapter list.
 - **Up Next** near the end of an episode, with a countdown to the next one (10 to 30 seconds,
@@ -93,7 +94,8 @@ tour and how to get started.
 - Setup goes one step at a time, with progress dots and "step 3 of 5".
 - **Settings** is in sections (Picture and Sound, Library, Live TV, This Box, Network and
   Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it.
-  It covers all of setup, plus movie collections, how media details show (badges or text), Live
+  It covers all of setup, plus installing add-ons (from a zip, or Kodi's repository browser),
+  movie collections, how media details show (badges or text), Live
   TV guide options, remote control from other devices (for the Unfolded Circle Kodi
   integration), regional settings, subtitles, updates (JellyELEC and add-ons), power, and Exit
   to Kodi.

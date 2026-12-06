@@ -20,7 +20,7 @@ from resources.lib.home import HomeWindow
 from resources.lib.keymap import install_keymap, remove_live_tv_keymap
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
 from resources.lib.session import start_session
-from resources.lib.settings_screen import EXIT_TO_KODI, RESTART, RUN_SETUP, SIGN_OUT
+from resources.lib.settings_screen import BROWSE_ADDONS, EXIT_TO_KODI, RESTART, RUN_SETUP, SIGN_OUT
 
 
 def run(splash):
@@ -66,6 +66,9 @@ def run(splash):
             closing_steps_due = True
         elif next_step == EXIT_TO_KODI:
             appliance.leave_for_maintenance()
+            return
+        elif next_step == BROWSE_ADDONS:
+            appliance.leave_for_addon_browser()
             return
         elif next_step == RESTART:
             # A new version was installed: restart the box, so the new skin screens load with it.

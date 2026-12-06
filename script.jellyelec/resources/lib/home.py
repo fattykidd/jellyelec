@@ -74,7 +74,7 @@ class HomeWindow(xbmcgui.WindowXML):
     """Set client and connection before calling doModal().
 
     When it closes, next_step says what app.py should do: settings_screen.SIGN_OUT,
-    RUN_SETUP or EXIT_TO_KODI, or None to leave JellyELEC.
+    RUN_SETUP, EXIT_TO_KODI or BROWSE_ADDONS, or None to leave JellyELEC.
     """
 
     client = None

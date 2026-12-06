@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.46
+- Settings › Picture and Sound › signde PPI: not installed, OK installs it (signde's
+  repository, the newest on its page, then the add-on from it; Kodi asks to confirm), and
+  installed, OK opens its own settings, such as to turn off its "On playback start" logos.
+- Settings › Add-ons and Updates › Install from a repository: JellyELEC closes and Kodi's add-on
+  browser opens at its list of repositories. Leaving it opens JellyELEC again.
+
 ## 0.1.45
 - The badge card fades out at the end instead of vanishing, and its background is more
   see-through.

@@ -5,6 +5,10 @@ window while it's running. When the flag goes away, the service opens JellyELEC 
 
 "Exit to Kodi" in Settings sets a second flag that pauses this until the next restart, so
 Kodi's own menus can be reached for maintenance.
+
+"Install from a repository" in Settings sets a third: JellyELEC closes, this service opens
+Kodi's add-on browser at its list of repositories (it can't open while JellyELEC's screens are
+up), and opens JellyELEC again once the add-on browser has been left.
 """
 
 import time
@@ -21,6 +25,10 @@ APPLIANCE_SETTING = "appliance_mode"
 HOME_WINDOW_ID = 10000
 RUNNING_PROPERTY = "script.jellyelec.running"
 MAINTENANCE_PROPERTY = "script.jellyelec.maintenance"
+BROWSING_PROPERTY = "script.jellyelec.browsing_addons"
+ADDON_BROWSER = "ActivateWindow(AddonBrowser,addons://repos/,return)"
+# Checks in a row (CHECK_SECONDS apart) without the add-on browser before it counts as left.
+BROWSER_GONE_CHECKS = 2
 
 # Set by the startup screen in JellyELEC images (resources/skin_patch/Startup.xml). That screen shows
 # the JellyELEC splash and stays up, instead of going on to Kodi's home screen; JellyELEC
@@ -59,6 +67,13 @@ def leave_for_maintenance():
     log("Exiting to Kodi for maintenance; JellyELEC won't reopen until the next restart.")
 
 
+def leave_for_addon_browser():
+    """Have the service open Kodi's add-on browser once JellyELEC has closed, and JellyELEC
+    again when it's left."""
+    xbmcgui.Window(HOME_WINDOW_ID).setProperty(BROWSING_PROPERTY, "true")
+    log("Leaving for Kodi's add-on browser; JellyELEC opens again when it's closed.")
+
+
 def run_service():
     """The background service: open JellyELEC at startup, and again whenever it closes."""
     monitor = xbmc.Monitor()
@@ -70,9 +85,14 @@ def run_service():
             return
 
     open_at = time.monotonic()  # straight away at startup
+    browser = _AddonBrowserVisit()
     while not monitor.abortRequested():
         now = time.monotonic()
-        if not _is_running() and not _should_reopen() and _on_startup_screen():
+        if browser.check():
+            log("Left Kodi's add-on browser: opening JellyELEC.")
+            xbmc.executebuiltin(f"RunScript({ADDON_ID})")
+            open_at = now + STARTUP_GRACE_SECONDS
+        elif not _is_running() and not _should_reopen() and not _browsing() and _on_startup_screen():
             # Kodi's menus are wanted (appliance mode off, or Exit to Kodi): leave the splash.
             xbmc.executebuiltin("ReplaceWindow(home)")
         if _is_running() or not _should_reopen():
@@ -96,5 +116,49 @@ def _is_running():
     return bool(xbmcgui.Window(HOME_WINDOW_ID).getProperty(RUNNING_PROPERTY))
 
 
+def _browsing():
+    return bool(xbmcgui.Window(HOME_WINDOW_ID).getProperty(BROWSING_PROPERTY))
+
+
 def _should_reopen():
-    return is_enabled() and not xbmcgui.Window(HOME_WINDOW_ID).getProperty(MAINTENANCE_PROPERTY)
+    return (is_enabled() and not xbmcgui.Window(HOME_WINDOW_ID).getProperty(MAINTENANCE_PROPERTY)
+            and not _browsing())
+
+
+class _AddonBrowserVisit:
+    """A trip to Kodi's add-on browser from Settings: opens it once JellyELEC has closed, and
+    notices when it's been left."""
+
+    def __init__(self):
+        self._opened = False
+        self._gone_checks = 0
+
+    def check(self):
+        """Call every CHECK_SECONDS. True once the add-on browser has been left (or couldn't
+        open), when it's time to open JellyELEC again."""
+        if not _browsing():
+            return False
+        if not self._opened:
+            if _is_running():
+                return False  # still closing
+            xbmc.executebuiltin(ADDON_BROWSER)
+            self._opened = True
+            self._gone_checks = 0
+            return False
+        if _is_running():
+            # JellyELEC was opened some other way: the trip is over.
+            self._finish()
+            return False
+        if xbmc.getCondVisibility("Window.IsActive(addonbrowser)"):
+            self._gone_checks = 0
+            return False
+        self._gone_checks += 1
+        if self._gone_checks < BROWSER_GONE_CHECKS:
+            return False
+        self._finish()
+        return True
+
+    def _finish(self):
+        xbmcgui.Window(HOME_WINDOW_ID).clearProperty(BROWSING_PROPERTY)
+        self._opened = False
+        self._gone_checks = 0

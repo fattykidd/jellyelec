@@ -23,7 +23,7 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import picker
+from resources.lib import picker, signde_ppi
 from resources.lib.formatting import clock_text, media_parts, runtime_text
 from resources.lib.jsonrpc import JsonRpcError, call
 from resources.lib.key_requests import HOME_WINDOW_ID
@@ -35,7 +35,6 @@ JELLYELEC = "JellyELEC"
 SIGNDE_PPI = "signde PPI"
 OFF = "Off"
 STYLES = (JELLYELEC, SIGNDE_PPI, OFF)
-SIGNDE_PPI_ADDON = "script.signde.tinyppi"
 
 # Seconds after the video starts moving before the card shows, and how long it stays.
 DELAY_SETTING = "playback_badges_delay"
@@ -69,17 +68,12 @@ NAMES = (["show", "fade", "width", "meta"] + [f"badge_{number}" for number in ra
 
 # The setting -------------------------------------------------------------------------------
 
-def signde_ppi_installed():
-    return xbmc.getCondVisibility(f"System.HasAddon({SIGNDE_PPI_ADDON}) + "
-                                  f"System.AddonIsEnabled({SIGNDE_PPI_ADDON})")
-
-
 def style():
     """JellyELEC, signde PPI or Off. signde PPI counts as Off once it's no longer installed."""
     value = xbmcaddon.Addon().getSetting(STYLE_SETTING)
     if value not in STYLES:
         return JELLYELEC
-    if value == SIGNDE_PPI and not signde_ppi_installed():
+    if value == SIGNDE_PPI and not signde_ppi.is_installed():
         return OFF
     return value
 
@@ -87,7 +81,7 @@ def style():
 def choices():
     """(value, label, second line) for the setting's picker: signde PPI only when installed."""
     options = [(JELLYELEC, "JellyELEC", f"A card with the logo and badges, for {duration_seconds()} seconds")]
-    if signde_ppi_installed():
+    if signde_ppi.is_installed():
         options.append((SIGNDE_PPI, "signde PPI", "Its codec logos (turn on in its settings)"))
     options.append((OFF, "Off", ""))
     return options
@@ -134,14 +128,14 @@ def description():
     """The Settings row's description, with a reminder when both would show their badges."""
     text = ("When a movie or episode starts or resumes, a card shows its logo and badges for "
             "the picture and sound (Dolby Vision, HDR, Atmos and so on), and when it ends.")
-    if not signde_ppi_installed():
+    if not signde_ppi.is_installed():
         return text
     if style() == JELLYELEC:
-        return text + (" signde PPI is installed too: turn off its own \"On playback start\" logos, "
-                       "or choose it here instead.")
+        return text + (" signde PPI is installed too: turn off its own \"On playback start\" logos "
+                       "(the signde PPI row below opens its settings), or choose it here instead.")
     if style() == SIGNDE_PPI:
         return ("signde PPI shows its codec logos when playback starts (turn on \"On playback start\" "
-                "in its settings). JellyELEC's card stays hidden.")
+                "in its settings: the signde PPI row below). JellyELEC's card stays hidden.")
     return text
 
 

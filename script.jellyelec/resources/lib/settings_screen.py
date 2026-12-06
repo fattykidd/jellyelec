@@ -25,6 +25,7 @@ from resources.lib import (
     popups,
     remote_control,
     restart,
+    signde_ppi,
     start_card,
     track_choice,
     up_next,
@@ -41,6 +42,7 @@ SECTION_LIST = 1100
 SIGN_OUT = "sign_out"
 RUN_SETUP = "run_setup"
 EXIT_TO_KODI = "exit_to_kodi"
+BROWSE_ADDONS = "browse_addons"
 RESTART = "restart"  # after an update, so the new version runs
 
 # The power menu's choices, and the Kodi commands that carry them out. Restart the box goes
@@ -72,6 +74,8 @@ MEDIA_DETAILS = "media_details"
 START_BADGES = "start_badges"
 START_BADGES_DELAY = "start_badges_delay"
 START_BADGES_DURATION = "start_badges_duration"
+SIGNDE_PPI = "signde_ppi"
+BROWSE_ADDONS_ROW = "browse_addons_row"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
 GUIDE_CORNER = "guide_corner"
@@ -100,12 +104,12 @@ COPY_LOGS = "copy_logs"
 # regional settings.
 SECTIONS = (
     ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES,
-                           START_BADGES_DELAY, START_BADGES_DURATION)),
+                           START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
-    ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, INSTALL_ZIP)),
+    ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, BROWSE_ADDONS_ROW, INSTALL_ZIP)),
     ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
 )
 
@@ -168,6 +172,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             START_BADGES: start_card.change,
             START_BADGES_DELAY: start_card.change_delay,
             START_BADGES_DURATION: start_card.change_duration,
+            SIGNDE_PPI: signde_ppi.open_or_install,
+            BROWSE_ADDONS_ROW: self._browse_addons,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
             GUIDE_OK: self._change_guide_ok,
@@ -246,6 +252,11 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "modes; set this a little longer than that, so you see the card arrive."),
             _row(START_BADGES_DURATION, "Badge card time on screen", f"{start_card.duration_seconds()} seconds",
                  "How long JellyELEC's badge card stays up before it fades out."),
+            _row(SIGNDE_PPI, "signde PPI", signde_ppi.summary(),
+                 "signde's add-on shows codec and format logos for what's playing, in its own player "
+                 "info (the OSD's Player info button opens it) and, if chosen above, when playback "
+                 "starts. Installed: press OK for its settings. Not installed: press OK to install it "
+                 "from signde's repository."),
             _row(SUBTITLES, "Subtitles", device_options.subtitles_summary(),
                  "Whether subtitles come on when a video starts. Forced only shows just the lines a "
                  "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "
@@ -311,6 +322,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(COPY_LOGS, "Copy logs to USB", "",
                  "Save JellyELEC's logs to a USB stick, as one zip named with the date and time. "
                  "Attach it to a bug report on GitHub, so the problem can be tracked down."),
+            _row(BROWSE_ADDONS_ROW, "Install from a repository", "",
+                 "Open Kodi's own add-on browser, at its list of repositories, to find and install "
+                 "add-ons. JellyELEC closes while it's open and comes back when you leave it."),
             _row(INSTALL_ZIP, "Install from a zip file", "",
                  "Install an add-on from a zip file in Downloads, on a USB drive or anywhere on the "
                  "box, such as a JellyELEC test build. Copy zips into the box's Downloads share "
@@ -508,6 +522,10 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             restart.restart_box("Restart the box, from the power menu")
         else:
             xbmc.executebuiltin(command)
+
+    def _browse_addons(self):
+        self.next_step = BROWSE_ADDONS
+        self.close()
 
     def _exit_to_kodi(self):
         if popups.yesno(ADDON_NAME, "Exit to Kodi? JellyELEC opens again at the next restart."):
