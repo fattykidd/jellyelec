@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details, popups, versions
+from resources.lib import media_details, popups, track_choice, versions
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.formatting import (
     ends_at_text,
@@ -80,6 +80,7 @@ def show_details(client, item_id):
     window.item_id = item_id
     window.doModal()
     del window
+    track_choice.forget(item_id)  # tracks picked in Media info last only while the page is open
 
 
 class DetailWindow(xbmcgui.WindowXML):

@@ -9,7 +9,7 @@ import uuid
 
 import xbmc
 
-from resources.lib import osd_info, player_tracks, popups, versions
+from resources.lib import osd_info, player_tracks, popups, track_choice, versions
 from resources.lib.up_next import EpisodeExtras
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.chapters import STOP, choose_chapter
@@ -43,29 +43,34 @@ def play(client, data, start_seconds=None):
 
     start_seconds: where to start. Leave it out to ask the user whether to resume.
     """
+    carried = None  # the tracks of the episode before, for Up Next to carry on
     while data is not None:
-        data = _play_one(client, data, start_seconds)
+        data, carried = _play_one(client, data, start_seconds, carried)
         start_seconds = 0  # a next episode starts from the beginning
 
 
-def _play_one(client, data, start_seconds):
-    """Play one item. Returns the next episode to play, if Up Next started it, or None."""
+def _play_one(client, data, start_seconds, carried=None):
+    """Play one item. Returns the next episode to play, if Up Next started it (or None), and
+    the tracks to carry on to it (or None).
+
+    carried: the tracks the episode before played with (track_choice.playing_tracks()).
+    """
     if start_seconds is None:
         start_seconds = _ask_start_position(data)
         if start_seconds is None:
-            return None
+            return None, None
 
     try:
         info = client.get_playback_info(data["Id"])
     except JellyfinError as error:
         log(f"Couldn't get playback info for {data['Id']}: {error}", xbmc.LOGWARNING)
         notify("Couldn't get playback details from the server.")
-        return None
+        return None, None
 
     sources = info.get("MediaSources") or []
     if not sources:
         notify("The server has no playable file for this item.")
-        return None
+        return None, None
     source = _pick_source(sources, data["Id"])
 
     session = PlaybackSession(
@@ -82,13 +87,18 @@ def _play_one(client, data, start_seconds):
     item.setPath(url)
     if start_seconds:
         item.setProperty("StartOffset", f"{start_seconds:.3f}")
+    external = track_choice.external_subtitle(data["Id"], source)
+    if external is not None:
+        item.setSubtitles([client.subtitle_url(data["Id"], source["Id"], external["Index"],
+                                               (external.get("Codec") or "").lower())])
 
     log(f"Playing {data.get('Name')} ({data['Id']}) from {format_time(start_seconds)}.")
-    session.run(item, url, start_seconds)
+    session.run(item, url, start_seconds, carried)
     if session.extras is not None and session.extras.play_next:
         log(f"Up next: {session.extras.next_episode.get('Name')}.")
-        return session.extras.next_episode
-    return None
+        keep = track_choice.keep_for_next_episode()
+        return session.extras.next_episode, session.tracks if keep else None
+    return None, None
 
 
 def _pick_source(sources, item_id):
@@ -113,8 +123,9 @@ class PlaybackSession:
         self._player = xbmc.Player()
         self._monitor = xbmc.Monitor()
         self.extras = None  # Up Next and Skip intro, once playing
+        self.tracks = None  # the tracks playing, as last noted (track_choice.playing_tracks())
 
-    def run(self, item, url, start_seconds):
+    def run(self, item, url, start_seconds, carried=None):
         clear_requests()
         osd_info.show(self.client, self.data, self.source)
         try:
@@ -125,6 +136,10 @@ class PlaybackSession:
 
             position = start_seconds
             self._report("start", position)
+            if carried:
+                track_choice.carry_on(carried)
+            else:
+                track_choice.apply(self.item_id, self.source)
             self.extras = EpisodeExtras(self.client, self.data, self._player)
             position, total = self._watch(position)
             if total and position >= total - END_SECONDS:
@@ -159,6 +174,7 @@ class PlaybackSession:
             self.extras.update(position, total, is_paused)
             if checks_since_report >= PROGRESS_INTERVAL_SECONDS * CHECKS_PER_SECOND or is_paused != was_paused:
                 self._report("progress", position, is_paused)
+                self.tracks = track_choice.playing_tracks() or self.tracks
                 checks_since_report = 0
                 was_paused = is_paused
 

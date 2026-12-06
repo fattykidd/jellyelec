@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.35
+- Pick the audio track and subtitles before pressing Play (issue #4): on a title's Media info,
+  OK on an audio or subtitle card (or the new Subtitles off card) picks it, marked with a blue
+  ring and "Plays with this"; OK again un-picks it. When playback starts, JellyELEC switches to
+  the picked tracks. A pick lasts while the title's page is open. External subtitle files
+  (SRT, ASS, VTT) can be picked too: JellyELEC fetches the one picked from the server.
+- The next episode plays with the same audio and subtitles as the last one, as picked before
+  playing or changed in the player: the same language, and forced, hearing impaired or
+  commentary alike, when it has them. Settings › Library › Next episode's audio and subtitles
+  turns this off ("Its own defaults").
+
 ## 0.1.34
 - The weather's location is chosen in JellyELEC: type a town on the JellyELEC keyboard, pick it
   from Open-Meteo's place search ("Regina · Saskatchewan, Canada"), and JellyELEC writes it into

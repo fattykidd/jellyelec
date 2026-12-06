@@ -2,8 +2,9 @@
 <!--
     JellyELEC Media info panel, opened from a detail page's Media info button.
     Control IDs here must match the constants in resources/lib/info_panels.py:
-      1200  the cards: the file, then each video, audio and subtitle track
-    The title and badges are filled by info_panels.py through window properties.
+      1200  the cards: the file, then each video, audio and subtitle track, and Subtitles off
+    The title, badges and hint are filled by info_panels.py through window properties; a card
+    picked for Play has the property chosen=true.
 -->
 <window>
     <defaultcontrol always="true">1200</defaultcontrol>
@@ -120,7 +121,19 @@
             </control>
         </control>
 
-        <!-- One card each, side by side; left and right move through them -->
+        <!-- How to pick tracks, when there are any to pick -->
+        <control type="label">
+            <left>96</left>
+            <top>1016</top>
+            <width>1700</width>
+            <height>40</height>
+            <font>JE_Small</font>
+            <textcolor>FF8D90A0</textcolor>
+            <label>$INFO[Window.Property(hint)]</label>
+        </control>
+
+        <!-- One card each, side by side; left and right move through them. A track picked for
+             Play has a blue ring and a "Plays with this" label. -->
         <control type="list" id="1200">
             <left>84</left>
             <top>270</top>
@@ -129,6 +142,15 @@
             <orientation>horizontal</orientation>
             <scrolltime tween="cubic" easing="out">220</scrolltime>
             <itemlayout width="548" height="740">
+                        <control type="image">
+                            <left>4</left>
+                            <top>4</top>
+                            <width>532</width>
+                            <height>712</height>
+                            <texture border="18">jellyelec-ring.png</texture>
+                            <colordiffuse>FF00A4DC</colordiffuse>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true)</visible>
+                        </control>
                         <control type="image">
                             <left>12</left>
                             <top>12</top>
@@ -159,13 +181,43 @@
                             <left>40</left>
                             <top>132</top>
                             <width>460</width>
-                            <height>556</height>
+                            <height>492</height>
                             <font>JE_Small</font>
                             <textcolor>FFF2F2F5</textcolor>
                             <label>$INFO[ListItem.Property(body)]</label>
                         </control>
+                        <control type="image">
+                            <left>40</left>
+                            <top>636</top>
+                            <width>220</width>
+                            <height>44</height>
+                            <texture border="10">jellyelec-badge-filled.png</texture>
+                            <colordiffuse>FF00A4DC</colordiffuse>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true)</visible>
+                        </control>
+                        <control type="label">
+                            <left>40</left>
+                            <top>636</top>
+                            <width>220</width>
+                            <height>44</height>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>JE_Kicker</font>
+                            <textcolor>FFFFFFFF</textcolor>
+                            <label>Plays with this</label>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true)</visible>
+                        </control>
             </itemlayout>
             <focusedlayout width="548" height="740">
+                        <control type="image">
+                            <left>4</left>
+                            <top>4</top>
+                            <width>532</width>
+                            <height>712</height>
+                            <texture border="18">jellyelec-ring.png</texture>
+                            <colordiffuse>FF00A4DC</colordiffuse>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true) + !Control.HasFocus(1200)</visible>
+                        </control>
                         <control type="image">
                             <left>4</left>
                             <top>4</top>
@@ -205,10 +257,31 @@
                             <left>40</left>
                             <top>132</top>
                             <width>460</width>
-                            <height>556</height>
+                            <height>492</height>
                             <font>JE_Small</font>
                             <textcolor>FFF2F2F5</textcolor>
                             <label>$INFO[ListItem.Property(body)]</label>
+                        </control>
+                        <control type="image">
+                            <left>40</left>
+                            <top>636</top>
+                            <width>220</width>
+                            <height>44</height>
+                            <texture border="10">jellyelec-badge-filled.png</texture>
+                            <colordiffuse>FF00A4DC</colordiffuse>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true)</visible>
+                        </control>
+                        <control type="label">
+                            <left>40</left>
+                            <top>636</top>
+                            <width>220</width>
+                            <height>44</height>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>JE_Kicker</font>
+                            <textcolor>FFFFFFFF</textcolor>
+                            <label>Plays with this</label>
+                            <visible>String.IsEqual(ListItem.Property(chosen),true)</visible>
                         </control>
             </focusedlayout>
         </control>

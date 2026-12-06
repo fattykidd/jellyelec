@@ -25,6 +25,7 @@ from resources.lib import (
     popups,
     remote_control,
     restart,
+    track_choice,
     up_next,
     updater,
 )
@@ -65,6 +66,7 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 CONNECTION = "connection"
 COLLECTIONS = "collections"
 NEXT_EPISODE = "next_episode"
+KEEP_TRACKS = "keep_tracks"
 MEDIA_DETAILS = "media_details"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
@@ -94,7 +96,7 @@ COPY_LOGS = "copy_logs"
 # regional settings.
 SECTIONS = (
     ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
-    ("Library", (COLLECTIONS, NEXT_EPISODE)),
+    ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
@@ -156,6 +158,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             DOLBY_VISION: self._check_dolby_vision,
             COLLECTIONS: self._toggle_collections,
             NEXT_EPISODE: self._change_next_episode,
+            KEEP_TRACKS: track_choice.toggle_keep,
             MEDIA_DETAILS: self._toggle_media_details,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
@@ -237,6 +240,11 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Near the end of an episode, Up Next shows the next one with a countdown; when it "
                  "runs out, the next episode plays. Play now starts it straight away, and Hide lets "
                  "the episode finish and stop. Off: Up Next waits for Play now."),
+            _row(KEEP_TRACKS, "Next episode's audio and subtitles",
+                 "Same as the last" if track_choice.keep_for_next_episode() else "Its own defaults",
+                 "When Up Next plays the next episode, it switches to the audio and subtitles the last "
+                 "one played with (the same language, and forced, hearing impaired or commentary "
+                 "alike), if it has them. Its own defaults: whatever the episode starts with."),
             _row(GUIDE_OK, "Live TV guide: OK on another channel", xbmcaddon.Addon().getSetting(GUIDE_OK_SETTING),
                  "Watch it full-screen straight away, or preview it in the corner first (press OK "
                  "again for full-screen)."),

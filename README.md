@@ -41,7 +41,8 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - Selecting a studio, genre, director or cast member opens every title in your libraries that
   shares it, as in Jellyfin's web app.
 - **Media info** shows the file and every video, audio and subtitle track, including the Dolby
-  Vision profile. **Artwork** browses every poster, backdrop, logo and disc Jellyfin has.
+  Vision profile. OK on an audio or subtitle track (or Subtitles off) picks it for Play.
+  **Artwork** browses every poster, backdrop, logo and disc Jellyfin has.
 
 ### Player
 - Direct play only: the original file, streamed from the server with no transcoding. Progress,
@@ -54,6 +55,8 @@ builds, and ships both as a Kodi add-on (`script.jellyelec`) and as a complete i
 - **Up Next** near the end of an episode, with a countdown to the next one (10 to 30 seconds,
   or Off, in Settings), and **Skip intro**. Both use Intro Skipper's markers when the server
   has them.
+- The next episode keeps the audio and subtitles the last one played with (same language, and
+  forced, hearing impaired or commentary alike), unless that's turned off in Settings.
 
 ### Live TV
 - Channel list with what's on now and next, from Jellyfin's Live TV.

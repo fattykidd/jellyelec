@@ -353,6 +353,13 @@ class JellyfinClient:
         query = urllib.parse.urlencode(params)
         return f"{self.server_url}/Videos/{item_id}/stream{extension}?{query}"
 
+    def subtitle_url(self, item_id, media_source_id, stream_index, codec):
+        """Address of an external subtitle file, for Kodi to read alongside the video."""
+        extension = "ass" if codec in ("ass", "ssa") else "vtt" if codec in ("vtt", "webvtt") else "srt"
+        query = urllib.parse.urlencode({"api_key": self.token})
+        return (f"{self.server_url}/Videos/{item_id}/{media_source_id}/Subtitles/{stream_index}"
+                f"/Stream.{extension}?{query}")
+
     def report_playback_start(self, item_id, media_source_id, play_session_id, position_ticks):
         body = self._playback_report(item_id, media_source_id, play_session_id, position_ticks)
         self._request("POST", "/Sessions/Playing", body=body)

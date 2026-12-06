@@ -1,14 +1,15 @@
 """Panels opened from a detail page's buttons: Media info and Artwork.
 
 Media info shows the title's file and each of its tracks as a row of cards (media_info.py
-works out what goes on them). Artwork shows every picture Jellyfin has for the title, large,
-with a strip of thumbnails to move through them. Back closes either.
+works out what goes on them). OK on an audio or subtitle card (or Subtitles off) picks it for
+Play (track_choice.py); the picked cards are marked. Artwork shows every picture Jellyfin has
+for the title, large, with a strip of thumbnails to move through them. Back closes either.
 """
 
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details, media_info
+from resources.lib import media_details, media_info, popups, track_choice
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import media_badges, media_summary
 from resources.lib.kodi import ADDON_PATH, log
@@ -81,14 +82,56 @@ class MediaInfoWindow(xbmcgui.WindowXMLDialog):
         media = media_details.MediaInfo(media_summary(self.item, self.source), media_badges(self.item, self.source))
         media_details.show(self, "detail", media)
 
+        all_cards = media_info.cards(self.item, self.source)
+        self._choosable = any(card.stream and track_choice.selectable(card.stream) for card in all_cards)
+        if self._choosable:
+            self.setProperty("hint", "OK on an audio or subtitle track picks it for Play.")
         cards = self.getControl(CARDS)
         cards.reset()
-        cards.addItems([_card_item(card) for card in media_info.cards(self.item, self.source)])
+        cards.addItems(self._card_items(all_cards))
         self.setFocusId(CARDS)
 
     def onAction(self, action):
         if action.getId() in CLOSE_ACTIONS:
             self.close()
+
+    def onClick(self, control_id):
+        if control_id != CARDS:
+            return
+        selected = self.getControl(CARDS).getSelectedItem()
+        kind = selected.getProperty("kind") if selected else ""
+        if not kind:
+            return
+        if selected.getProperty("selectable") != "true":
+            popups.ok("Subtitles", "This subtitle file is a picture format that JellyELEC can't load "
+                                   "from the server yet. Choose another, or pick it in the player.")
+            return
+        track_choice.choose(self.item["Id"], kind, int(selected.getProperty("index")))
+        self._mark_chosen()
+
+    def _card_items(self, all_cards):
+        items = []
+        subtitles = [card for card in all_cards
+                     if card.stream and card.stream.get("Type") == track_choice.SUBTITLE]
+        for card in all_cards:
+            items.append(_card_item(card))
+            if subtitles and card is subtitles[-1]:
+                items.append(_card_item(media_info.Card("Subtitles off", "No subtitles", [])))
+                items[-1].setProperty("kind", track_choice.SUBTITLE)
+                items[-1].setProperty("index", str(track_choice.OFF))
+                items[-1].setProperty("selectable", "true")
+        self._items = items
+        self._mark_chosen()
+        return items
+
+    def _mark_chosen(self):
+        """Mark the cards picked for Play."""
+        item_id = self.item["Id"]
+        for item in self._items:
+            kind = item.getProperty("kind")
+            picked = kind and track_choice.chosen(item_id, kind)
+            item.setProperty("chosen", "true" if kind and picked is not None
+                             and str(picked) == item.getProperty("index") else "")
 
 
 class ArtworkWindow(xbmcgui.WindowXMLDialog):
@@ -115,6 +158,10 @@ def _card_item(card):
     item = xbmcgui.ListItem(label=card.heading, offscreen=True)
     item.setProperty("subheading", card.subheading)
     item.setProperty("body", "[CR]".join(ROW_FORMAT.format(name, value) for name, value in card.rows))
+    if card.stream and card.stream.get("Type") in (track_choice.AUDIO, track_choice.SUBTITLE):
+        item.setProperty("kind", card.stream["Type"])
+        item.setProperty("index", str(card.stream.get("Index")))
+        item.setProperty("selectable", "true" if track_choice.selectable(card.stream) else "")
     return item
 
 
