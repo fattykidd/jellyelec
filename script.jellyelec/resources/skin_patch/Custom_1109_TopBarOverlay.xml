@@ -119,8 +119,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFF4E9F8</textcolor>
-                    <disabledcolor>FFF4E9F8</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
                     <enable>false</enable>
@@ -138,8 +138,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFE6F6FC</textcolor>
-                    <disabledcolor>FFE6F6FC</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-immersive.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-immersive.png</texturefocus>
                     <enable>false</enable>
@@ -176,8 +176,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFF4E9F8</textcolor>
-                    <disabledcolor>FFF4E9F8</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
                     <enable>false</enable>
@@ -195,8 +195,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFE6F6FC</textcolor>
-                    <disabledcolor>FFE6F6FC</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-immersive.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-immersive.png</texturefocus>
                     <enable>false</enable>
@@ -233,8 +233,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFF4E9F8</textcolor>
-                    <disabledcolor>FFF4E9F8</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
                     <enable>false</enable>
@@ -252,8 +252,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFE6F6FC</textcolor>
-                    <disabledcolor>FFE6F6FC</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-immersive.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-immersive.png</texturefocus>
                     <enable>false</enable>
@@ -290,8 +290,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFF4E9F8</textcolor>
-                    <disabledcolor>FFF4E9F8</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
                     <enable>false</enable>
@@ -309,8 +309,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFE6F6FC</textcolor>
-                    <disabledcolor>FFE6F6FC</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-immersive.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-immersive.png</texturefocus>
                     <enable>false</enable>
@@ -347,8 +347,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFF4E9F8</textcolor>
-                    <disabledcolor>FFF4E9F8</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
                     <enable>false</enable>
@@ -366,8 +366,8 @@
                     <align>center</align>
                     <aligny>center</aligny>
                     <font>JE_Kicker</font>
-                    <textcolor>FFE6F6FC</textcolor>
-                    <disabledcolor>FFE6F6FC</disabledcolor>
+                    <textcolor>FFF2F2F5</textcolor>
+                    <disabledcolor>FFF2F2F5</disabledcolor>
                     <texturenofocus border="22">jellyelec-startcard-badge-immersive.png</texturenofocus>
                     <texturefocus border="22">jellyelec-startcard-badge-immersive.png</texturefocus>
                     <enable>false</enable>

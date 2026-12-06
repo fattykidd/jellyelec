@@ -70,6 +70,8 @@ NEXT_EPISODE = "next_episode"
 KEEP_TRACKS = "keep_tracks"
 MEDIA_DETAILS = "media_details"
 START_BADGES = "start_badges"
+START_BADGES_DELAY = "start_badges_delay"
+START_BADGES_DURATION = "start_badges_duration"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
 GUIDE_CORNER = "guide_corner"
@@ -97,7 +99,8 @@ COPY_LOGS = "copy_logs"
 # The sections, and the rows in each, in order. REGION_PREFIX stands for all of Kodi's
 # regional settings.
 SECTIONS = (
-    ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES)),
+    ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES,
+                           START_BADGES_DELAY, START_BADGES_DURATION)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
@@ -163,6 +166,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             KEEP_TRACKS: track_choice.toggle_keep,
             MEDIA_DETAILS: self._toggle_media_details,
             START_BADGES: start_card.change,
+            START_BADGES_DELAY: start_card.change_delay,
+            START_BADGES_DURATION: start_card.change_duration,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
             GUIDE_OK: self._change_guide_ok,
@@ -235,6 +240,12 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "libraries: as badges, or as one line of text."),
             _row(START_BADGES, "Media badges when playback starts", start_card.style(),
                  start_card.description()),
+            _row(START_BADGES_DELAY, "Badge card delay", f"{start_card.delay_seconds()} seconds",
+                 "How long JellyELEC's badge card waits once the video is playing. The TV, receiver "
+                 "and any video processor often go blank for a few seconds while they switch "
+                 "modes; set this a little longer than that, so you see the card arrive."),
+            _row(START_BADGES_DURATION, "Badge card time on screen", f"{start_card.duration_seconds()} seconds",
+                 "How long JellyELEC's badge card stays up before it fades out."),
             _row(SUBTITLES, "Subtitles", device_options.subtitles_summary(),
                  "Whether subtitles come on when a video starts. Forced only shows just the lines a "
                  "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "

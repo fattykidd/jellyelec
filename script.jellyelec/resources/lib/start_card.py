@@ -8,8 +8,8 @@ closes by itself; with nothing to focus, it never takes the remote's keys.
 
 Starting playback, the TV, receiver and video processor often go blank for a few seconds
 while they switch refresh rate and HDR mode. So the card waits until the video is really
-playing (not paused or buffering, and moving on) and then a few seconds more, shows for
-CARD_SECONDS, and fades out.
+playing (not paused or buffering, and moving on) and then a few seconds more (the delay
+setting), shows for as long as the time on screen setting says, and fades out.
 
 Settings › Picture and Sound › Media badges when playback starts chooses JellyELEC's card,
 signde PPI's codec logos (when that add-on is installed: then JellyELEC shows nothing, and
@@ -37,8 +37,13 @@ OFF = "Off"
 STYLES = (JELLYELEC, SIGNDE_PPI, OFF)
 SIGNDE_PPI_ADDON = "script.signde.tinyppi"
 
-SETTLE_SECONDS = 3
-CARD_SECONDS = 10
+# Seconds after the video starts moving before the card shows, and how long it stays.
+DELAY_SETTING = "playback_badges_delay"
+DELAY_CHOICES = ("3", "5", "8", "10", "15")
+DEFAULT_DELAY = "8"
+DURATION_SETTING = "playback_badges_duration"
+DURATION_CHOICES = ("5", "10", "15", "20", "30")
+DEFAULT_DURATION = "10"
 MAX_BADGES = 5
 # The card's background comes in these widths (VideoFullScreen.xml); the narrowest that fits
 # the badges is used.
@@ -78,11 +83,37 @@ def style():
 
 def choices():
     """(value, label, second line) for the setting's picker: signde PPI only when installed."""
-    options = [(JELLYELEC, "JellyELEC", "A card with the logo and badges, for 10 seconds")]
+    options = [(JELLYELEC, "JellyELEC", f"A card with the logo and badges, for {duration_seconds()} seconds")]
     if signde_ppi_installed():
         options.append((SIGNDE_PPI, "signde PPI", "Its codec logos (turn on in its settings)"))
     options.append((OFF, "Off", ""))
     return options
+
+
+def delay_seconds():
+    value = xbmcaddon.Addon().getSetting(DELAY_SETTING)
+    return int(value if value in DELAY_CHOICES else DEFAULT_DELAY)
+
+
+def duration_seconds():
+    value = xbmcaddon.Addon().getSetting(DURATION_SETTING)
+    return int(value if value in DURATION_CHOICES else DEFAULT_DURATION)
+
+
+def change_delay():
+    """Pick how long after the picture starts the card waits, from the Settings screen."""
+    _pick_seconds("Badge card delay", DELAY_SETTING, DELAY_CHOICES, str(delay_seconds()))
+
+
+def change_duration():
+    """Pick how long the card stays on screen, from the Settings screen."""
+    _pick_seconds("Badge card time on screen", DURATION_SETTING, DURATION_CHOICES, str(duration_seconds()))
+
+
+def _pick_seconds(title, setting_id, values, current):
+    choice = picker.choose(title, [(f"{value} seconds", "") for value in values], values.index(current))
+    if choice is not None:
+        xbmcaddon.Addon().setSetting(setting_id, values[choice])
 
 
 def change():
@@ -125,6 +156,8 @@ class StartCard:
         self._shown_at = None
         self._checked = False
         self._done = not self._enabled
+        self._delay = delay_seconds()
+        self._duration = duration_seconds()
 
     def update(self, position, paused):
         if self._done:
@@ -134,7 +167,7 @@ class StartCard:
             if not self._checked and now - self._shown_at >= 1:
                 self._checked = True
                 _log_visibility()
-            if now - self._shown_at >= CARD_SECONDS:
+            if now - self._shown_at >= self._duration:
                 self.close()
             return
 
@@ -145,7 +178,7 @@ class StartCard:
         elif self._playing_since is None:
             if moving:
                 self._playing_since = now
-        elif now - self._playing_since >= SETTLE_SECONDS:
+        elif now - self._playing_since >= self._delay:
             self._show(position)
 
     def close(self):

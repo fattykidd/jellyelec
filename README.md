@@ -58,9 +58,9 @@ tour and how to get started.
   Player info (Kodi's player process info, or signde PPI's overlay when that add-on is
   installed) and Stop.
 - A **media badge card** when a movie or episode starts: the clear logo, then badges for the
-  picture and sound (Dolby Vision and HDR in purple, Atmos and DTS:X in blue) and Ends at, for
-  10 seconds once the picture has settled. In Settings it can be switched to signde PPI's
-  codec logos (when installed) or turned off.
+  picture and sound (Dolby Vision and HDR in purple, Atmos and DTS:X in blue) and Ends at, once
+  the picture has settled. Settings choose how long it waits and how long it stays, or switch
+  it to signde PPI's codec logos (when installed) or off.
 - Audio and subtitle pickers that use Jellyfin's track names. Back during playback opens the
   chapter list.
 - **Up Next** near the end of an episode, with a countdown to the next one (10 to 30 seconds,
