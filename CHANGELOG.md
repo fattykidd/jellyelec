@@ -2,13 +2,18 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.44
+- The badge card's colours are toned down a little more, and the delay defaults to 3 seconds
+  again. Time on screen is 5, 10, 15 or 20 seconds, 5 by default.
+
 ## 0.1.43
 - The badge card's colours are softer: a fainter glow, a lighter tint and greyer outlines on
   the purple and blue badges, a dimmer accent bar, and the same white text on every badge.
 - Settings › Picture and Sound › Badge card delay: how long the card waits once the video is
-  playing (3 to 15 seconds, 8 by default, up from 3), so it arrives after the TV, receiver or
-  video processor have finished switching modes.
-- Settings › Picture and Sound › Badge card time on screen: 5 to 30 seconds (10 by default).
+  playing (3 to 15 seconds, 3 by default), so it can arrive after the TV, receiver or video
+  processor have finished switching modes.
+- Settings › Picture and Sound › Badge card time on screen: 5, 10, 15 or 20 seconds (5 by
+  default).
 
 ## 0.1.42
 - The media badge card still didn't appear: everything said it should, but on p3i the

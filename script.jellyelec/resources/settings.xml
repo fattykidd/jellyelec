@@ -11,9 +11,9 @@
                  label="Media details (resolution, HDR and audio): badges or text"/>
         <setting id="playback_badges" type="select" values="JellyELEC|signde PPI|Off" default="JellyELEC"
                  label="Media badges when playback starts (signde PPI needs that add-on)"/>
-        <setting id="playback_badges_delay" type="select" values="3|5|8|10|15" default="8"
+        <setting id="playback_badges_delay" type="select" values="3|5|8|10|15" default="3"
                  label="Badge card: seconds to wait once the video is playing"/>
-        <setting id="playback_badges_duration" type="select" values="5|10|15|20|30" default="10"
+        <setting id="playback_badges_duration" type="select" values="5|10|15|20" default="5"
                  label="Badge card: seconds on screen"/>
     </category>
     <category label="Live TV">

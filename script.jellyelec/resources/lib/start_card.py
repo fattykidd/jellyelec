@@ -40,10 +40,10 @@ SIGNDE_PPI_ADDON = "script.signde.tinyppi"
 # Seconds after the video starts moving before the card shows, and how long it stays.
 DELAY_SETTING = "playback_badges_delay"
 DELAY_CHOICES = ("3", "5", "8", "10", "15")
-DEFAULT_DELAY = "8"
+DEFAULT_DELAY = "3"
 DURATION_SETTING = "playback_badges_duration"
-DURATION_CHOICES = ("5", "10", "15", "20", "30")
-DEFAULT_DURATION = "10"
+DURATION_CHOICES = ("5", "10", "15", "20")
+DEFAULT_DURATION = "5"
 MAX_BADGES = 5
 # The card's background comes in these widths (VideoFullScreen.xml); the narrowest that fits
 # the badges is used.

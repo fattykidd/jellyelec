@@ -408,10 +408,10 @@ def start_card():
         mix = y / 127
         colour = tuple(round(a + (b - a) * mix) for a, b in zip(PURPLE, BLUE))
         for x in range(6):
-            bar.putpixel((x, y), (*colour, 190))
+            bar.putpixel((x, y), (*colour, 160))
     mask = smooth(6, 128, lambda draw, s: draw.rounded_rectangle(
         (0, 0, 6 * s - 1, 128 * s - 1), radius=3 * s, fill=WHITE))
-    bar.putalpha(Image.eval(mask.getchannel("A"), lambda alpha: alpha * 190 // 255))
+    bar.putalpha(Image.eval(mask.getchannel("A"), lambda alpha: alpha * 160 // 255))
     save(bar, "jellyelec-startcard-accent.png")
     # Badges, stretched with border="22": plain, and tinted with a soft glow behind.
     save(start_badge(None), "jellyelec-startcard-badge.png")
@@ -425,11 +425,11 @@ def start_badge(colour):
     image = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
     if colour:
         glow = Image.new("RGBA", image.size, (*colour, 0))
-        ImageDraw.Draw(glow).rounded_rectangle(box, radius=8 * SCALE, fill=(*colour, 70))
+        ImageDraw.Draw(glow).rounded_rectangle(box, radius=8 * SCALE, fill=(*colour, 45))
         image = Image.alpha_composite(image, glow.filter(ImageFilter.GaussianBlur(5 * SCALE)))
         # Muted: a light tint, and an outline part way to the plain badges' grey.
-        fill = tuple(round(b + (c - b) * 0.14) for b, c in zip(BACKGROUND, colour))
-        outline = (*(round(c + (g - c) * 0.35) for c, g in zip(colour, (200, 200, 205))), 210)
+        fill = tuple(round(b + (c - b) * 0.10) for b, c in zip(BACKGROUND, colour))
+        outline = (*(round(c + (g - c) * 0.5) for c, g in zip(colour, (200, 200, 205))), 200)
     else:
         fill, outline = BACKGROUND, (242, 242, 245, 170)
     badge = Image.new("RGBA", image.size, (0, 0, 0, 0))
