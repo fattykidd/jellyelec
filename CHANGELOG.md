@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.45
+- The badge card fades out at the end instead of vanishing, and its background is more
+  see-through.
+- The log no longer notes the skin's conditions each time the card shows (added to track down
+  0.1.41's card that never appeared).
+
 ## 0.1.44
 - The badge card's colours are toned down a little more, and the delay defaults to 3 seconds
   again. Time on screen is 5, 10, 15 or 20 seconds, 5 by default.

@@ -351,7 +351,6 @@ S = "Window(Home).Property(script.jellyelec.startcard_{})"
 CARD_SHOWN = f"!String.IsEmpty({S.format('show')})"
 # The card is a dialog of its own over the video (the full-screen video window's own controls
 # don't show on p3i), open while this holds: hidden while the OSD or player info is up.
-# start_card.py logs these same conditions, so keep the two alike.
 CARD_VISIBLE = (f"Window.IsActive(fullscreenvideo) + {CARD_SHOWN} + !Window.IsVisible(videoosd)"
                 " + !Window.IsVisible(playerprocessinfo)")
 # The card's widths; start_card.CARD_WIDTHS has the same.
@@ -405,6 +404,8 @@ LOGO = P.format("logo")
 start_card = f'''        <control type="group">
             <left>96</left>
             <top>56</top>
+            <!-- Fades out when its time is up (start_card.py then closes it) -->
+            <animation effect="fade" start="100" end="0" time="500" condition="!String.IsEmpty({S.format('fade')})">Conditional</animation>
 {card_backgrounds}
             <control type="image">
                 <left>16</left>
@@ -534,7 +535,7 @@ topbar = f'''<?xml version="1.0" encoding="UTF-8"?>
         <effect type="fade" start="0" end="100" time="400"/>
         <effect type="slide" start="-40,0" end="0,0" time="500" tween="cubic" easing="out"/>
     </animation>
-    <animation effect="fade" start="100" end="0" time="500" type="WindowClose"/>
+    <animation effect="fade" start="100" end="0" time="300" type="WindowClose"/>
     <controls>
 {start_card}
     </controls>

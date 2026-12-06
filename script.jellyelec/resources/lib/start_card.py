@@ -60,7 +60,10 @@ HDR = "hdr"
 IMMERSIVE_AUDIO = "immersive"
 PLAIN = ""
 
-NAMES = (["show", "width", "meta"] + [f"badge_{number}" for number in range(1, MAX_BADGES + 1)]
+# How long the card takes to fade out (the skin's fade, in Custom_1109_TopBarOverlay.xml).
+FADE_SECONDS = 0.6
+
+NAMES = (["show", "fade", "width", "meta"] + [f"badge_{number}" for number in range(1, MAX_BADGES + 1)]
          + [f"kind_{number}" for number in range(1, MAX_BADGES + 1)])
 
 
@@ -154,7 +157,7 @@ class StartCard:
         self._playing_since = None
         self._last_position = None
         self._shown_at = None
-        self._checked = False
+        self._fading_at = None
         self._done = not self._enabled
         self._delay = delay_seconds()
         self._duration = duration_seconds()
@@ -163,12 +166,15 @@ class StartCard:
         if self._done:
             return
         now = time.monotonic()
-        if self._shown_at is not None:
-            if not self._checked and now - self._shown_at >= 1:
-                self._checked = True
-                _log_visibility()
-            if now - self._shown_at >= self._duration:
+        if self._fading_at is not None:
+            if now - self._fading_at >= FADE_SECONDS:
                 self.close()
+            return
+        if self._shown_at is not None:
+            if now - self._shown_at >= self._duration:
+                # The skin fades the card out; it's closed once the fade is done.
+                xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "fade", "true")
+                self._fading_at = now
             return
 
         moving = self._last_position is not None and position > self._last_position
@@ -182,7 +188,7 @@ class StartCard:
             self._show(position)
 
     def close(self):
-        """Hide the card (it fades out) and don't show it again for this playback."""
+        """Hide the card and don't show it again for this playback."""
         self._done = True
         if self._shown_at is not None:
             xbmcgui.Window(HOME_WINDOW_ID).clearProperty(PREFIX + "show")
@@ -238,23 +244,6 @@ class StartCard:
         if remaining > 0:
             parts.append("Ends at " + clock_text(datetime.now().astimezone() + timedelta(seconds=remaining)))
         return "  ·  ".join(parts)
-
-
-# What decides whether the skin shows the card (Custom_1109_TopBarOverlay.xml), and whether its
-# dialog opened, logged once it's up, so a log shows why if it doesn't.
-VISIBILITY_CHECKS = (
-    "Window.IsActive(fullscreenvideo)",
-    f"!String.IsEmpty(Window(Home).Property({PREFIX}show))",
-    "Window.IsVisible(videoosd)",
-    "Window.IsVisible(playerprocessinfo)",
-    "Window.IsVisible(1109)",
-)
-
-
-def _log_visibility():
-    states = ", ".join(f"{condition} {'yes' if xbmc.getCondVisibility(condition) else 'no'}"
-                       for condition in VISIBILITY_CHECKS)
-    log(f"Start card: {states}.")
 
 
 def _dolby_vision_text(video):

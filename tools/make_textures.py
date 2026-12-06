@@ -400,7 +400,7 @@ GLOW_ROOM = 12
 def start_card():
     # The card: dark and see-through, with a faint edge. Stretched with border="24".
     save(smooth(96, 96, lambda draw, s: draw.rounded_rectangle(
-        (0, 0, 96 * s - 1, 96 * s - 1), radius=20 * s, fill=(*BACKGROUND, 215),
+        (0, 0, 96 * s - 1, 96 * s - 1), radius=20 * s, fill=(*BACKGROUND, 165),
         outline=(255, 255, 255, 34), width=2 * s)), "jellyelec-startcard.png")
     # Its accent: a thin bar down the left, purple fading into blue.
     bar = Image.new("RGBA", (6, 128))
