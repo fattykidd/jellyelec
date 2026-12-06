@@ -349,6 +349,11 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
 
 S = "Window(Home).Property(script.jellyelec.startcard_{})"
 CARD_SHOWN = f"!String.IsEmpty({S.format('show')})"
+# The card is a dialog of its own over the video (the full-screen video window's own controls
+# don't show on p3i), open while this holds: hidden while the OSD or player info is up.
+# start_card.py logs these same conditions, so keep the two alike.
+CARD_VISIBLE = (f"Window.IsActive(fullscreenvideo) + {CARD_SHOWN} + !Window.IsVisible(videoosd)"
+                " + !Window.IsVisible(playerprocessinfo)")
 # The card's widths; start_card.CARD_WIDTHS has the same.
 CARD_WIDTHS = (560, 640, 720, 800, 880, 960, 1040, 1200)
 CARD_HEIGHT = 268
@@ -358,7 +363,6 @@ BADGE_TEXTURES = (
     ("immersive", "jellyelec-startcard-badge-immersive.png", "FFE6F6FC"),
     ("", "jellyelec-startcard-badge.png", "FFF2F2F5"),
 )
-FADE_OUT = '<animation effect="fade" end="0" time="500" type="Hidden"/>'
 
 
 def card_background(width):
@@ -386,12 +390,11 @@ def card_badge(n, kind, texture, colour):
                     <texturefocus border="22">{texture}</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[{S.format(f'badge_{n}')}]</label>
-                    <visible>{CARD_SHOWN} + !String.IsEmpty({S.format(f'badge_{n}')}) + {kind_test}</visible>
-                    <animation type="Visible">
+                    <visible>!String.IsEmpty({S.format(f'badge_{n}')}) + {kind_test}</visible>
+                    <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="{500 + 140 * n}"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="{500 + 140 * n}" tween="cubic" easing="out"/>
                     </animation>
-                    {FADE_OUT}
                 </control>'''
 
 
@@ -399,17 +402,9 @@ card_backgrounds = "\n".join(card_background(width) for width in CARD_WIDTHS)
 card_badges = "\n".join(card_badge(n, kind, texture, colour)
                         for n in range(1, CARD_BADGES + 1) for kind, texture, colour in BADGE_TEXTURES)
 LOGO = P.format("logo")
-start_card = f'''        <!-- The media badge card when playback starts: hidden while the OSD or seek bar is up,
-             or Kodi's zoom and aspect messages (labels 10 to 12) are showing -->
-        <control type="group">
+start_card = f'''        <control type="group">
             <left>96</left>
             <top>56</top>
-            <visible>{CARD_SHOWN} + String.IsEmpty(Control.GetLabel(10)) + !Window.IsVisible(videoosd) + !Window.IsVisible(seekbar)</visible>
-            <animation type="Visible">
-                <effect type="fade" start="0" end="100" time="400"/>
-                <effect type="slide" start="-40,0" end="0,0" time="500" tween="cubic" easing="out"/>
-            </animation>
-            {FADE_OUT}
 {card_backgrounds}
             <control type="image">
                 <left>16</left>
@@ -425,9 +420,8 @@ start_card = f'''        <!-- The media badge card when playback starts: hidden 
                 <height>96</height>
                 <aspectratio align="left" aligny="center">keep</aspectratio>
                 <texture background="true">$INFO[{LOGO}]</texture>
-                <visible>{CARD_SHOWN} + !String.IsEmpty({LOGO})</visible>
-                <animation effect="fade" start="0" end="100" time="400" delay="200" type="Visible"/>
-                {FADE_OUT}
+                <visible>!String.IsEmpty({LOGO})</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="200" type="WindowOpen"/>
             </control>
             <control type="label">
                 <left>44</left>
@@ -438,9 +432,8 @@ start_card = f'''        <!-- The media badge card when playback starts: hidden 
                 <font>JE_Headline</font>
                 <textcolor>FFF2F2F5</textcolor>
                 <label>$INFO[{P.format("title")}]</label>
-                <visible>{CARD_SHOWN} + String.IsEmpty({LOGO})</visible>
-                <animation effect="fade" start="0" end="100" time="400" delay="200" type="Visible"/>
-                {FADE_OUT}
+                <visible>String.IsEmpty({LOGO})</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="200" type="WindowOpen"/>
             </control>
             <control type="label">
                 <left>44</left>
@@ -450,9 +443,7 @@ start_card = f'''        <!-- The media badge card when playback starts: hidden 
                 <font>JE_Small</font>
                 <textcolor>FFD5D6DE</textcolor>
                 <label>$INFO[{P.format("subtitle")}]</label>
-                <visible>{CARD_SHOWN}</visible>
-                <animation effect="fade" start="0" end="100" time="400" delay="350" type="Visible"/>
-                {FADE_OUT}
+                <animation effect="fade" start="0" end="100" time="400" delay="350" type="WindowOpen"/>
             </control>
             <control type="grouplist">
                 <left>32</left>
@@ -472,9 +463,7 @@ start_card = f'''        <!-- The media badge card when playback starts: hidden 
                 <font>JE_Small</font>
                 <textcolor>FFA6A8B5</textcolor>
                 <label>$INFO[{S.format("meta")}]</label>
-                <visible>{CARD_SHOWN}</visible>
-                <animation effect="fade" start="0" end="100" time="400" delay="{500 + 140 * (CARD_BADGES + 1)}" type="Visible"/>
-                {FADE_OUT}
+                <animation effect="fade" start="0" end="100" time="400" delay="{500 + 140 * (CARD_BADGES + 1)}" type="WindowOpen"/>
             </control>
         </control>'''
 
@@ -483,9 +472,8 @@ fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
     JellyELEC's full-screen video window, in place of the skin's (JellyELEC copies it in; see
     skin_patch.py). The skin's own showed a bar of its own at the top whenever the seek bar or
     OSD was up; JellyELEC's seek bar (DialogSeekBar.xml) and OSD (VideoOSD.xml) say it all, so
-    this only shows when the video is buffering, the zoom and aspect messages Kodi writes
-    into labels 10 to 12 when the view mode changes, and the media badge card when a title
-    starts (start_card.py).
+    this only shows when the video is buffering, and the zoom and aspect messages Kodi writes
+    into labels 10 to 12 when the view mode changes.
 -->
 <window>
     <controls>
@@ -517,7 +505,6 @@ fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <textcolor>FFD5D6DE</textcolor>
             </control>
         </control>
-{start_card}
         <control type="group">
             <visible>Player.Caching</visible>
             <control type="image">
@@ -533,15 +520,23 @@ fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
     </controls>
 </window>
 '''
-topbar = '''<?xml version="1.0" encoding="UTF-8"?>
+topbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!--
     In place of Estuary's top bar overlay (JellyELEC copies it in; see skin_patch.py), which
     showed the clear logo, chapter, clock and Ends at along the top whenever the seek bar was
-    up. JellyELEC's seek bar shows all of that itself, so this window is never shown.
+    up. JellyELEC's seek bar shows all of that itself, so this window shows JellyELEC's media
+    badge card instead, for a few seconds when a title starts or resumes (start_card.py). It
+    opens and closes by itself, and has nothing to focus, so the remote's keys pass it by.
 -->
 <window type="dialog" id="1109">
-    <visible>false</visible>
+    <visible>{CARD_VISIBLE}</visible>
+    <animation type="WindowOpen">
+        <effect type="fade" start="0" end="100" time="400"/>
+        <effect type="slide" start="-40,0" end="0,0" time="500" tween="cubic" easing="out"/>
+    </animation>
+    <animation effect="fade" start="100" end="0" time="500" type="WindowClose"/>
     <controls>
+{start_card}
     </controls>
 </window>
 '''

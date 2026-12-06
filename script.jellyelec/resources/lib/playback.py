@@ -124,7 +124,7 @@ class PlaybackSession:
         self._player = xbmc.Player()
         self._monitor = xbmc.Monitor()
         self.extras = None  # Up Next and Skip intro, once playing
-        self.start_card = None  # the media badge card, when starting from the beginning
+        self.start_card = None  # the media badge card, once playing
         self.tracks = None  # the tracks playing, as last noted (track_choice.playing_tracks())
 
     def run(self, item, url, start_seconds, carried=None):
@@ -143,9 +143,7 @@ class PlaybackSession:
             else:
                 track_choice.apply(self.item_id, self.source)
             self.extras = EpisodeExtras(self.client, self.data, self._player)
-            # The badge card is for starting a title, not for picking one up again.
-            if not start_seconds:
-                self.start_card = StartCard(self.data, self.source)
+            self.start_card = StartCard(self.data, self.source)
             position, total = self._watch(position)
             if total and position >= total - END_SECONDS:
                 self.extras.ended()

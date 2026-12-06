@@ -2,8 +2,9 @@
 what's playing (resolution, Dolby Vision or HDR, the audio track and its language), and how
 long it runs and when it ends. Dolby Vision and HDR badges are purple, Atmos and DTS:X blue.
 
-It's drawn by the full-screen video window (VideoFullScreen.xml, from resources/skin_patch/),
-which reads it from properties on Kodi's home window, so it never takes the remote's keys.
+It's drawn by a skin dialog of its own (Custom_1109_TopBarOverlay.xml, from
+resources/skin_patch/), which reads it from properties on Kodi's home window and opens and
+closes by itself; with nothing to focus, it never takes the remote's keys.
 
 Starting playback, the TV, receiver and video processor often go blank for a few seconds
 while they switch refresh rate and HDR mode. So the card waits until the video is really
@@ -97,7 +98,7 @@ def change():
 
 def description():
     """The Settings row's description, with a reminder when both would show their badges."""
-    text = ("When a movie or episode starts from the beginning, a card shows its logo and badges for "
+    text = ("When a movie or episode starts or resumes, a card shows its logo and badges for "
             "the picture and sound (Dolby Vision, HDR, Atmos and so on), and when it ends.")
     if not signde_ppi_installed():
         return text
@@ -122,6 +123,7 @@ class StartCard:
         self._playing_since = None
         self._last_position = None
         self._shown_at = None
+        self._checked = False
         self._done = not self._enabled
 
     def update(self, position, paused):
@@ -129,6 +131,9 @@ class StartCard:
             return
         now = time.monotonic()
         if self._shown_at is not None:
+            if not self._checked and now - self._shown_at >= 1:
+                self._checked = True
+                _log_visibility()
             if now - self._shown_at >= CARD_SECONDS:
                 self.close()
             return
@@ -200,6 +205,23 @@ class StartCard:
         if remaining > 0:
             parts.append("Ends at " + clock_text(datetime.now().astimezone() + timedelta(seconds=remaining)))
         return "  ·  ".join(parts)
+
+
+# What decides whether the skin shows the card (Custom_1109_TopBarOverlay.xml), and whether its
+# dialog opened, logged once it's up, so a log shows why if it doesn't.
+VISIBILITY_CHECKS = (
+    "Window.IsActive(fullscreenvideo)",
+    f"!String.IsEmpty(Window(Home).Property({PREFIX}show))",
+    "Window.IsVisible(videoosd)",
+    "Window.IsVisible(playerprocessinfo)",
+    "Window.IsVisible(1109)",
+)
+
+
+def _log_visibility():
+    states = ", ".join(f"{condition} {'yes' if xbmc.getCondVisibility(condition) else 'no'}"
+                       for condition in VISIBILITY_CHECKS)
+    log(f"Start card: {states}.")
 
 
 def _dolby_vision_text(video):

@@ -2,6 +2,23 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.42
+- The media badge card still didn't appear: everything said it should, but on p3i the
+  full-screen video window's own controls aren't drawn. The card is now a skin dialog of its
+  own (in place of the skin's unused top bar overlay), the way the OSD and seek bar are,
+  opening and closing by itself. It also stays hidden while player info is up.
+
+## 0.1.41
+- The media badge card didn't appear: the skin also hid it while Kodi's zoom message label
+  held text, which it keeps after the message goes. It now goes by whether that message is
+  showing. It no longer hides for the seek bar either, only for the OSD.
+- Once the card is up, the log notes what decides whether the skin shows it, in case it still
+  doesn't.
+
+## 0.1.40
+- The media badge card shows when resuming too, not only when starting from the beginning.
+  Seeks and chapter jumps still don't bring it back.
+
 ## 0.1.39
 - A media badge card when a movie or episode starts from the beginning (or Up Next plays the
   next one): a frosted card at the top left with the clear logo, the year or episode, badges
