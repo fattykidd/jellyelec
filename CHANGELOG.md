@@ -2,6 +2,21 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.39
+- A media badge card when a movie or episode starts from the beginning (or Up Next plays the
+  next one): a frosted card at the top left with the clear logo, the year or episode, badges
+  sliding in one by one (resolution, Dolby Vision with its profile or HDR in purple, the audio
+  track playing and Atmos or DTS:X in blue, its language), and the running time and Ends at.
+  It waits until the picture is really playing, plus 3 seconds for the TV and receiver to
+  finish switching, shows for 10 seconds and fades out. It stays out of the way of the OSD,
+  the seek bar and Kodi's zoom messages, and doesn't show when resuming.
+- Settings › Picture and Sound › Media badges when playback starts: JellyELEC's card, signde
+  PPI's codec logos (offered when signde PPI is installed; JellyELEC's card then stays hidden),
+  or Off. With JellyELEC's card chosen and signde PPI installed, the description reminds you to
+  turn off signde's own "On playback start" logos (issue #3).
+- The OSD's Player info button opens signde PPI's overlay when it's installed, in place of
+  Kodi's player process info.
+
 ## 0.1.38
 - A show's Seasons row: the unwatched count is a purple badge on the poster's corner, in place
   of the "9 unwatched" line under the name, which was cut off at the bottom of the screen and

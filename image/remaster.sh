@@ -161,7 +161,7 @@ for skin in "${SKINS[@]}"; do
         install -o root -g root -m 0644 "$ADDON_DIR/resources/skin_patch/$window" "$skin_dir/xml/$window"
     done
     mkdir -p "$skin_dir/media"
-    install -o root -g root -m 0644 "$skin_media"/jellyelec-osd-*.png "$skin_media/jellyelec-pill.png" \
+    install -o root -g root -m 0644 "$skin_media"/jellyelec-osd-*.png "$skin_media"/jellyelec-startcard*.png "$skin_media/jellyelec-pill.png" \
         "$skin_media/jellyelec-white.png" "$skin_media/jellyelec-fade-bottom.png" \
         "$skin_media/jellyelec-badge-filled.png" "$skin_media/jellyelec-spinner-ring.png" \
         "$skin_media/jellyelec-spinner-arc.png" "$skin_dir/media/"

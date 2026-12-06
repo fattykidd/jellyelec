@@ -154,7 +154,7 @@ def media_summary(item, source=None):
 
     source: which version to describe. Leave it out for the first.
     """
-    resolution, dynamic_range, audio_name, layout = _media_parts(item, source)
+    resolution, dynamic_range, audio_name, layout = media_parts(item, source)
     audio = f"{audio_name} {layout}".strip()
     return "  ·  ".join(part for part in (resolution, dynamic_range, audio) if part)
 
@@ -164,11 +164,11 @@ def media_badges(item, source=None):
 
     The resolution keeps its own case, as "1080p" reads better than "1080P".
     """
-    resolution, *rest = _media_parts(item, source)
+    resolution, *rest = media_parts(item, source)
     return [part for part in [resolution, *(part.upper() for part in rest)] if part]
 
 
-def _media_parts(item, source):
+def media_parts(item, source):
     """(resolution, HDR format, audio codec, channel layout); "" for any that isn't known."""
     if source is None:
         sources = item.get("MediaSources") or []

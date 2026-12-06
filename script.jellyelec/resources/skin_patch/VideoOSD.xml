@@ -6,7 +6,8 @@
     forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
     For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
     Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
-    Player info shows Kodi's player process info over the OSD; OK hides it again.
+    Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
+    info over the OSD, and OK hides it again.
     While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
 -->
 <window>
@@ -229,8 +230,10 @@
                 <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-info.png</textureradioonnofocus>
                 <textureradioofffocus>jellyelec-osd-info.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-info.png</textureradiooffnofocus>
-                <onclick condition="Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onclick>
-                <onclick condition="!Window.IsVisible(playerprocessinfo)">ActivateWindow(playerprocessinfo)</onclick>
+                <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">RunScript(script.signde.tinyppi)</onclick>
+                <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">Dialog.Close(videoosd)</onclick>
+                <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onclick>
+                <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + !Window.IsVisible(playerprocessinfo)">ActivateWindow(playerprocessinfo)</onclick>
             </control>
             <control type="radiobutton" id="108">
                 <width>80</width>

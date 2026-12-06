@@ -208,12 +208,17 @@ BUTTONS = [
     (108, "Stop", "stop", ["PlayerControl(Stop)"], None),
 ]
 
-# Player info toggles Kodi's player process info (the video and Dolby Vision pipeline's stats).
-# The OSD stays open underneath, with focus still on Player info, so OK hides the stats again
-# (as does JellyELEC's key map); closing the OSD closes them too.
+# Player info opens signde PPI (script.signde.tinyppi) when it's installed, as p3i's skin does:
+# its overlay takes over, and the OSD closes. Otherwise it toggles Kodi's player process info (the
+# video and Dolby Vision pipeline's stats); the OSD stays open underneath, with focus still on
+# Player info, so OK hides the stats again (as does JellyELEC's key map), and closing the OSD
+# closes them too.
+SIGNDE_PPI = "System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)"
 PROCESS_INFO = [
-    ("Window.IsVisible(playerprocessinfo)", "Dialog.Close(playerprocessinfo)"),
-    ("!Window.IsVisible(playerprocessinfo)", "ActivateWindow(playerprocessinfo)"),
+    (SIGNDE_PPI, "RunScript(script.signde.tinyppi)"),
+    (SIGNDE_PPI, "Dialog.Close(videoosd)"),
+    (f"![{SIGNDE_PPI}] + Window.IsVisible(playerprocessinfo)", "Dialog.Close(playerprocessinfo)"),
+    (f"![{SIGNDE_PPI}] + !Window.IsVisible(playerprocessinfo)", "ActivateWindow(playerprocessinfo)"),
 ]
 
 def button(cid, icon, actions, visible, on_icon=None, selected=None):
@@ -266,7 +271,8 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
     forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
     For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
     Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
-    Player info shows Kodi's player process info over the OSD; OK hides it again.
+    Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
+    info over the OSD, and OK hides it again.
     While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
 -->
 <window>
@@ -339,13 +345,147 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
     </controls>
 </window>
 '''
+# The media badge card shown when playback starts (start_card.py) --------------------------
+
+S = "Window(Home).Property(script.jellyelec.startcard_{})"
+CARD_SHOWN = f"!String.IsEmpty({S.format('show')})"
+# The card's widths; start_card.CARD_WIDTHS has the same.
+CARD_WIDTHS = (560, 640, 720, 800, 880, 960, 1040, 1200)
+CARD_HEIGHT = 268
+CARD_BADGES = 5
+BADGE_TEXTURES = (
+    ("dv", "jellyelec-startcard-badge-dv.png", "FFF4E9F8"),
+    ("immersive", "jellyelec-startcard-badge-immersive.png", "FFE6F6FC"),
+    ("", "jellyelec-startcard-badge.png", "FFF2F2F5"),
+)
+FADE_OUT = '<animation effect="fade" end="0" time="500" type="Hidden"/>'
+
+
+def card_background(width):
+    return f'''            <control type="image">
+                <width>{width}</width>
+                <height>{CARD_HEIGHT}</height>
+                <texture border="24">jellyelec-startcard.png</texture>
+                <visible>String.IsEqual({S.format('width')},{width})</visible>
+            </control>'''
+
+
+def card_badge(n, kind, texture, colour):
+    kind_test = (f"String.IsEmpty({S.format(f'kind_{n}')})" if not kind
+                 else f"String.IsEqual({S.format(f'kind_{n}')},{kind})")
+    return f'''                <control type="button">
+                    <width min="68" max="520">auto</width>
+                    <height>60</height>
+                    <textoffsetx>24</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>JE_Kicker</font>
+                    <textcolor>{colour}</textcolor>
+                    <disabledcolor>{colour}</disabledcolor>
+                    <texturenofocus border="22">{texture}</texturenofocus>
+                    <texturefocus border="22">{texture}</texturefocus>
+                    <enable>false</enable>
+                    <label>$INFO[{S.format(f'badge_{n}')}]</label>
+                    <visible>{CARD_SHOWN} + !String.IsEmpty({S.format(f'badge_{n}')}) + {kind_test}</visible>
+                    <animation type="Visible">
+                        <effect type="fade" start="0" end="100" time="300" delay="{500 + 140 * n}"/>
+                        <effect type="slide" start="-28,0" end="0,0" time="400" delay="{500 + 140 * n}" tween="cubic" easing="out"/>
+                    </animation>
+                    {FADE_OUT}
+                </control>'''
+
+
+card_backgrounds = "\n".join(card_background(width) for width in CARD_WIDTHS)
+card_badges = "\n".join(card_badge(n, kind, texture, colour)
+                        for n in range(1, CARD_BADGES + 1) for kind, texture, colour in BADGE_TEXTURES)
+LOGO = P.format("logo")
+start_card = f'''        <!-- The media badge card when playback starts: hidden while the OSD or seek bar is up,
+             or Kodi's zoom and aspect messages (labels 10 to 12) are showing -->
+        <control type="group">
+            <left>96</left>
+            <top>56</top>
+            <visible>{CARD_SHOWN} + String.IsEmpty(Control.GetLabel(10)) + !Window.IsVisible(videoosd) + !Window.IsVisible(seekbar)</visible>
+            <animation type="Visible">
+                <effect type="fade" start="0" end="100" time="400"/>
+                <effect type="slide" start="-40,0" end="0,0" time="500" tween="cubic" easing="out"/>
+            </animation>
+            {FADE_OUT}
+{card_backgrounds}
+            <control type="image">
+                <left>16</left>
+                <top>28</top>
+                <width>6</width>
+                <height>{CARD_HEIGHT - 56}</height>
+                <texture>jellyelec-startcard-accent.png</texture>
+            </control>
+            <control type="image">
+                <left>44</left>
+                <top>26</top>
+                <width>380</width>
+                <height>96</height>
+                <aspectratio align="left" aligny="center">keep</aspectratio>
+                <texture background="true">$INFO[{LOGO}]</texture>
+                <visible>{CARD_SHOWN} + !String.IsEmpty({LOGO})</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="200" type="Visible"/>
+                {FADE_OUT}
+            </control>
+            <control type="label">
+                <left>44</left>
+                <top>26</top>
+                <width>{CARD_WIDTHS[0] - 88}</width>
+                <height>96</height>
+                <aligny>center</aligny>
+                <font>JE_Headline</font>
+                <textcolor>FFF2F2F5</textcolor>
+                <label>$INFO[{P.format("title")}]</label>
+                <visible>{CARD_SHOWN} + String.IsEmpty({LOGO})</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="200" type="Visible"/>
+                {FADE_OUT}
+            </control>
+            <control type="label">
+                <left>44</left>
+                <top>128</top>
+                <width>{CARD_WIDTHS[0] - 88}</width>
+                <height>32</height>
+                <font>JE_Small</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <label>$INFO[{P.format("subtitle")}]</label>
+                <visible>{CARD_SHOWN}</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="350" type="Visible"/>
+                {FADE_OUT}
+            </control>
+            <control type="grouplist">
+                <left>32</left>
+                <top>160</top>
+                <width>1200</width>
+                <height>60</height>
+                <orientation>horizontal</orientation>
+                <itemgap>-12</itemgap>
+                <usecontrolcoords>false</usecontrolcoords>
+{card_badges}
+            </control>
+            <control type="label">
+                <left>44</left>
+                <top>222</top>
+                <width>1100</width>
+                <height>32</height>
+                <font>JE_Small</font>
+                <textcolor>FFA6A8B5</textcolor>
+                <label>$INFO[{S.format("meta")}]</label>
+                <visible>{CARD_SHOWN}</visible>
+                <animation effect="fade" start="0" end="100" time="400" delay="{500 + 140 * (CARD_BADGES + 1)}" type="Visible"/>
+                {FADE_OUT}
+            </control>
+        </control>'''
+
 fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!--
     JellyELEC's full-screen video window, in place of the skin's (JellyELEC copies it in; see
     skin_patch.py). The skin's own showed a bar of its own at the top whenever the seek bar or
     OSD was up; JellyELEC's seek bar (DialogSeekBar.xml) and OSD (VideoOSD.xml) say it all, so
-    this only shows when the video is buffering, and the zoom and aspect messages Kodi writes
-    into labels 10 to 12 when the view mode changes.
+    this only shows when the video is buffering, the zoom and aspect messages Kodi writes
+    into labels 10 to 12 when the view mode changes, and the media badge card when a title
+    starts (start_card.py).
 -->
 <window>
     <controls>
@@ -377,6 +517,7 @@ fullscreen = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <textcolor>FFD5D6DE</textcolor>
             </control>
         </control>
+{start_card}
         <control type="group">
             <visible>Player.Caching</visible>
             <control type="image">

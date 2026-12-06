@@ -10,6 +10,7 @@ import uuid
 import xbmc
 
 from resources.lib import osd_info, player_tracks, popups, track_choice, versions
+from resources.lib.start_card import StartCard
 from resources.lib.up_next import EpisodeExtras
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.chapters import STOP, choose_chapter
@@ -123,6 +124,7 @@ class PlaybackSession:
         self._player = xbmc.Player()
         self._monitor = xbmc.Monitor()
         self.extras = None  # Up Next and Skip intro, once playing
+        self.start_card = None  # the media badge card, when starting from the beginning
         self.tracks = None  # the tracks playing, as last noted (track_choice.playing_tracks())
 
     def run(self, item, url, start_seconds, carried=None):
@@ -141,6 +143,9 @@ class PlaybackSession:
             else:
                 track_choice.apply(self.item_id, self.source)
             self.extras = EpisodeExtras(self.client, self.data, self._player)
+            # The badge card is for starting a title, not for picking one up again.
+            if not start_seconds:
+                self.start_card = StartCard(self.data, self.source)
             position, total = self._watch(position)
             if total and position >= total - END_SECONDS:
                 self.extras.ended()
@@ -149,6 +154,8 @@ class PlaybackSession:
         finally:
             if self.extras is not None:
                 self.extras.close()
+            if self.start_card is not None:
+                self.start_card.close()
             osd_info.clear()
             clear_requests()
 
@@ -172,6 +179,8 @@ class PlaybackSession:
 
             is_paused = xbmc.getCondVisibility("Player.Paused")
             self.extras.update(position, total, is_paused)
+            if self.start_card is not None:
+                self.start_card.update(position, is_paused)
             if checks_since_report >= PROGRESS_INTERVAL_SECONDS * CHECKS_PER_SECOND or is_paused != was_paused:
                 self._report("progress", position, is_paused)
                 self.tracks = track_choice.playing_tracks() or self.tracks

@@ -14,7 +14,7 @@ Needs Pillow (pip install pillow).
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 MEDIA = Path(__file__).resolve().parent.parent / "script.jellyelec" / "resources" / "skins" / "Default" / "media"
 SCALE = 4
@@ -382,9 +382,59 @@ def main():
     save(check_circle_icon(96), "jellyelec-icon-check-on.png")
     save(heart_icon(96, filled=False), "jellyelec-icon-heart.png")
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
+    start_card()
     weather_icons()
     osd_icons()
     spinner()
+
+
+# The media badge card shown when playback starts (start_card.py) -----------------------
+
+# Jellyfin's purple and blue: Dolby Vision and HDR badges, and Atmos and DTS:X.
+PURPLE = (170, 92, 195)
+BLUE = (0, 164, 220)
+# Badge textures have room around the badge for a glow, so they line up whatever the glow.
+GLOW_ROOM = 12
+
+
+def start_card():
+    # The card: dark and see-through, with a faint edge. Stretched with border="24".
+    save(smooth(96, 96, lambda draw, s: draw.rounded_rectangle(
+        (0, 0, 96 * s - 1, 96 * s - 1), radius=20 * s, fill=(*BACKGROUND, 215),
+        outline=(255, 255, 255, 34), width=2 * s)), "jellyelec-startcard.png")
+    # Its accent: a thin bar down the left, purple fading into blue.
+    bar = Image.new("RGBA", (6, 128))
+    for y in range(128):
+        mix = y / 127
+        colour = tuple(round(a + (b - a) * mix) for a, b in zip(PURPLE, BLUE))
+        for x in range(6):
+            bar.putpixel((x, y), (*colour, 255))
+    mask = smooth(6, 128, lambda draw, s: draw.rounded_rectangle(
+        (0, 0, 6 * s - 1, 128 * s - 1), radius=3 * s, fill=WHITE))
+    bar.putalpha(mask.getchannel("A"))
+    save(bar, "jellyelec-startcard-accent.png")
+    # Badges, stretched with border="22": plain, and tinted with a soft glow behind.
+    save(start_badge(None), "jellyelec-startcard-badge.png")
+    save(start_badge(PURPLE), "jellyelec-startcard-badge-dv.png")
+    save(start_badge(BLUE), "jellyelec-startcard-badge-immersive.png")
+
+
+def start_badge(colour):
+    width, height = 64 + 2 * GLOW_ROOM, 36 + 2 * GLOW_ROOM
+    box = (GLOW_ROOM * SCALE, GLOW_ROOM * SCALE, (width - GLOW_ROOM) * SCALE - 1, (height - GLOW_ROOM) * SCALE - 1)
+    image = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+    if colour:
+        glow = Image.new("RGBA", image.size, (*colour, 0))
+        ImageDraw.Draw(glow).rounded_rectangle(box, radius=8 * SCALE, fill=(*colour, 150))
+        image = Image.alpha_composite(image, glow.filter(ImageFilter.GaussianBlur(5 * SCALE)))
+        fill = tuple(round(b + (c - b) * 0.28) for b, c in zip(BACKGROUND, colour))
+        outline = (*colour, 255)
+    else:
+        fill, outline = BACKGROUND, (242, 242, 245, 170)
+    badge = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    ImageDraw.Draw(badge).rounded_rectangle(box, radius=8 * SCALE, fill=(*fill, 225), outline=outline, width=2 * SCALE)
+    image = Image.alpha_composite(image, badge)
+    return image.resize((width, height), Image.LANCZOS)
 
 
 if __name__ == "__main__":

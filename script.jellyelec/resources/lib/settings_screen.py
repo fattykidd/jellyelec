@@ -25,6 +25,7 @@ from resources.lib import (
     popups,
     remote_control,
     restart,
+    start_card,
     track_choice,
     up_next,
     updater,
@@ -68,6 +69,7 @@ COLLECTIONS = "collections"
 NEXT_EPISODE = "next_episode"
 KEEP_TRACKS = "keep_tracks"
 MEDIA_DETAILS = "media_details"
+START_BADGES = "start_badges"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
 GUIDE_CORNER = "guide_corner"
@@ -95,7 +97,7 @@ COPY_LOGS = "copy_logs"
 # The sections, and the rows in each, in order. REGION_PREFIX stands for all of Kodi's
 # regional settings.
 SECTIONS = (
-    ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS)),
+    ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
@@ -160,6 +162,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             NEXT_EPISODE: self._change_next_episode,
             KEEP_TRACKS: track_choice.toggle_keep,
             MEDIA_DETAILS: self._toggle_media_details,
+            START_BADGES: start_card.change,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
             GUIDE_OK: self._change_guide_ok,
@@ -230,6 +233,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(MEDIA_DETAILS, "Media details", media_details.style(),
                  "How a title's resolution, HDR format and audio are shown on the home screen and in "
                  "libraries: as badges, or as one line of text."),
+            _row(START_BADGES, "Media badges when playback starts", start_card.style(),
+                 start_card.description()),
             _row(SUBTITLES, "Subtitles", device_options.subtitles_summary(),
                  "Whether subtitles come on when a video starts. Forced only shows just the lines a "
                  "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "
