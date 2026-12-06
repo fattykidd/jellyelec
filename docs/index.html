@@ -100,13 +100,14 @@
     letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
   }
 
-  .tour { display: grid; gap: 56px; }
-  .stop { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
-  .stop:nth-child(even) { grid-template-columns: 1fr 1.3fr; }
-  .stop:nth-child(even) .shot-slot { order: 2; }
-  .stop h3 { font-size: 24px; margin-bottom: 10px; }
-  .stop p { color: #c3c6d2; margin: 0 0 10px; }
+  /* Each stop: the screenshot at the page's full width (big enough to read its text), then
+     what it shows. OK on a screenshot opens it at full 4K size. */
+  .tour { display: grid; gap: 64px; }
+  .stop .about { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; margin-top: 20px; }
+  .stop h3 { font-size: 24px; margin-bottom: 8px; grid-column: 1 / -1; }
+  .stop p { color: #c3c6d2; margin: 0; }
   .stop ul { margin: 0; padding-left: 20px; color: #c3c6d2; }
+  .shot-slot a { position: absolute; inset: 0; }
   .shot-slot {
     position: relative;
     aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
@@ -155,8 +156,7 @@
   footer li { margin-bottom: 6px; }
 
   @media (max-width: 900px) {
-    .hero .wrap, .stop, .stop:nth-child(even), footer .wrap { grid-template-columns: 1fr; }
-    .stop:nth-child(even) .shot-slot { order: 0; }
+    .hero .wrap, .stop .about, footer .wrap { grid-template-columns: 1fr; }
     .cards, .steps { grid-template-columns: 1fr 1fr; }
     nav ul { display: none; }
   }
@@ -244,8 +244,8 @@
 </section>
 
 <!-- The tour's pictures are docs/assets/home.jpg, detail.jpg, player.jpg, livetv.jpg and
-     settings.jpg (16:9, such as 1920x1080 screenshots from the box). A missing one shows the
-     ocean with its name instead. -->
+     settings.jpg at 1920x1080, with a 3840x2160 copy of each (home-4k.jpg and so on) for sharp
+     screens and for opening full size. A missing one shows the ocean with its name instead. -->
 <section id="tour">
   <div class="wrap">
     <h2>A quick tour</h2>
@@ -253,36 +253,46 @@
       one step back.</p>
     <div class="tour">
       <div class="stop">
-        <div class="shot-slot empty">Home screen<img src="assets/home.jpg" alt="JellyELEC's home screen" loading="lazy" onerror="this.remove()"></div>
-        <div><h3>Home</h3>
+        <div class="shot-slot empty">Home screen<a href="assets/home-4k.jpg"><img src="assets/home.jpg"
+          srcset="assets/home.jpg 1920w, assets/home-4k.jpg 3840w" sizes="(max-width: 1120px) 100vw, 1072px"
+          alt="JellyELEC's home screen" loading="lazy" onerror="this.parentNode.remove()"></a></div>
+        <div class="about"><h3>Home</h3>
           <p>A pill for each Jellyfin library across the top. The spotlight shows whatever is
             focused, and takes turns with random unwatched titles while you're up in the bar.</p>
           <ul><li>Continue Watching, Next Up and Recently Added</li><li>Ends at, on everything</li></ul></div>
       </div>
       <div class="stop">
-        <div class="shot-slot empty">Detail page<img src="assets/detail.jpg" alt="A JellyELEC detail page" loading="lazy" onerror="this.remove()"></div>
-        <div><h3>Detail pages</h3>
+        <div class="shot-slot empty">Detail page<a href="assets/detail-4k.jpg"><img src="assets/detail.jpg"
+          srcset="assets/detail.jpg 1920w, assets/detail-4k.jpg 3840w" sizes="(max-width: 1120px) 100vw, 1072px"
+          alt="A JellyELEC detail page" loading="lazy" onerror="this.parentNode.remove()"></a></div>
+        <div class="about"><h3>Detail pages</h3>
           <p>Everything about a title in one place, with pill buttons for Play, Trailer, Version,
             Audio and subtitles, Media info and Artwork.</p>
           <ul><li>Studios, genres and people open everything that shares them</li><li>Watched and favourite save to Jellyfin</li></ul></div>
       </div>
       <div class="stop">
-        <div class="shot-slot empty">Player<img src="assets/player.jpg" alt="JellyELEC's player on-screen display" loading="lazy" onerror="this.remove()"></div>
-        <div><h3>The player</h3>
+        <div class="shot-slot empty">Player<a href="assets/player-4k.jpg"><img src="assets/player.jpg"
+          srcset="assets/player.jpg 1920w, assets/player-4k.jpg 3840w" sizes="(max-width: 1120px) 100vw, 1072px"
+          alt="JellyELEC's player on-screen display" loading="lazy" onerror="this.parentNode.remove()"></a></div>
+        <div class="about"><h3>The player</h3>
           <p>JellyELEC's own on-screen display: clear logo, badges, chapter name and Ends at, with
             Chapters, Audio, Subtitles and Player info a press away.</p>
           <ul><li>Back during playback opens the chapter list</li><li>Up Next and Skip intro for shows</li></ul></div>
       </div>
       <div class="stop">
-        <div class="shot-slot empty">Live TV<img src="assets/livetv.jpg" alt="JellyELEC's Live TV guide" loading="lazy" onerror="this.remove()"></div>
-        <div><h3>Live TV</h3>
+        <div class="shot-slot empty">Live TV<a href="assets/livetv-4k.jpg"><img src="assets/livetv.jpg"
+          srcset="assets/livetv.jpg 1920w, assets/livetv-4k.jpg 3840w" sizes="(max-width: 1120px) 100vw, 1072px"
+          alt="JellyELEC's Live TV guide" loading="lazy" onerror="this.parentNode.remove()"></a></div>
+        <div class="about"><h3>Live TV</h3>
           <p>Channels with what's on now and next. While one plays, the list becomes the guide,
             with the live picture in the corner.</p>
           <ul><li>Pause, rewind and Return to live</li><li>A watchdog reconnects a stalled channel</li></ul></div>
       </div>
       <div class="stop">
-        <div class="shot-slot empty">Settings<img src="assets/settings.jpg" alt="JellyELEC's Settings" loading="lazy" onerror="this.remove()"></div>
-        <div><h3>Settings</h3>
+        <div class="shot-slot empty">Settings<a href="assets/settings-4k.jpg"><img src="assets/settings.jpg"
+          srcset="assets/settings.jpg 1920w, assets/settings-4k.jpg 3840w" sizes="(max-width: 1120px) 100vw, 1072px"
+          alt="JellyELEC's Settings" loading="lazy" onerror="this.parentNode.remove()"></a></div>
+        <div class="about"><h3>Settings</h3>
           <p>Sections on the left, settings on the right, and what the focused one does explained
             underneath. Everything setup does, and more, without Kodi's menus.</p>
           <ul><li>Network, Bluetooth, weather and updates</li><li>Copy logs to USB for bug reports</li></ul></div>
