@@ -116,10 +116,11 @@ def person_item(client, person):
 
 
 def season_item(client, data):
-    """A season poster with its unwatched count."""
+    """A season poster with its unwatched count, shown as a badge on the poster's corner."""
     item = xbmcgui.ListItem(label=data.get("Name", ""), offscreen=True)
     item.setProperty("id", data["Id"])
-    item.setProperty("unwatched", unwatched_text(data))
+    count = (data.get("UserData") or {}).get("UnplayedItemCount") or 0
+    item.setProperty("unwatched_count", str(count) if count else "")
     poster = poster_url(client, data)
     if poster:
         item.setArt({"poster": poster})

@@ -523,9 +523,10 @@
                         </control>
                     </control>
                 </control>
+                <!-- Four whole lines of JE_Body (about 40 pixels each), so no line is cut in half -->
                 <control type="textbox">
                     <width>860</width>
-                    <height>144</height>
+                    <height>162</height>
                     <autoscroll delay="6000" time="4000" repeat="8000">true</autoscroll>
                     <font>JE_Body</font>
                     <textcolor>FFC3C5D0</textcolor>

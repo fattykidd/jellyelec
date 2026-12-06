@@ -623,14 +623,26 @@
                             <textcolor>FFD5D6DE</textcolor>
                             <label>$INFO[ListItem.Label]</label>
                         </control>
+                        <!-- Unwatched episodes, as a badge on the poster's corner -->
+                        <control type="image">
+                            <left>110</left>
+                            <top>20</top>
+                            <width>44</width>
+                            <height>32</height>
+                            <texture border="10">jellyelec-badge-filled.png</texture>
+                            <colordiffuse>FFAA5CC3</colordiffuse>
+                            <visible>!String.IsEmpty(ListItem.Property(unwatched_count))</visible>
+                        </control>
                         <control type="label">
-                            <left>14</left>
-                            <top>276</top>
-                            <width>160</width>
-                            <height>28</height>
-                            <font>JE_Small</font>
-                            <textcolor>FF8D90A0</textcolor>
-                            <label>$INFO[ListItem.Property(unwatched)]</label>
+                            <left>110</left>
+                            <top>20</top>
+                            <width>44</width>
+                            <height>32</height>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>JE_Kicker</font>
+                            <textcolor>FFFFFFFF</textcolor>
+                            <label>$INFO[ListItem.Property(unwatched_count)]</label>
                         </control>
                     </itemlayout>
                     <focusedlayout width="174" height="306">
@@ -660,14 +672,26 @@
                             <textcolor>FFF2F2F5</textcolor>
                             <label>$INFO[ListItem.Label]</label>
                         </control>
+                        <!-- Unwatched episodes, as a badge on the poster's corner -->
+                        <control type="image">
+                            <left>110</left>
+                            <top>20</top>
+                            <width>44</width>
+                            <height>32</height>
+                            <texture border="10">jellyelec-badge-filled.png</texture>
+                            <colordiffuse>FFAA5CC3</colordiffuse>
+                            <visible>!String.IsEmpty(ListItem.Property(unwatched_count))</visible>
+                        </control>
                         <control type="label">
-                            <left>14</left>
-                            <top>276</top>
-                            <width>160</width>
-                            <height>28</height>
-                            <font>JE_Small</font>
-                            <textcolor>FF8D90A0</textcolor>
-                            <label>$INFO[ListItem.Property(unwatched)]</label>
+                            <left>110</left>
+                            <top>20</top>
+                            <width>44</width>
+                            <height>32</height>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>JE_Kicker</font>
+                            <textcolor>FFFFFFFF</textcolor>
+                            <label>$INFO[ListItem.Property(unwatched_count)]</label>
                         </control>
                     </focusedlayout>
                 </control>

@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.38
+- A show's Seasons row: the unwatched count is a purple badge on the poster's corner, in place
+  of the "9 unwatched" line under the name, which was cut off at the bottom of the screen and
+  at the side.
+- The home spotlight's plot shows four whole lines; the fourth was cut in half.
+- The project page's tour has screenshots from a real box.
+
 ## 0.1.37
 - The SSH password can be anything you like: JellyELEC sets it itself (hashed as passwd would)
   instead of through passwd, which turned down passwords it thought were too weak. The
