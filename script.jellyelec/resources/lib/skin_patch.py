@@ -32,7 +32,7 @@ SKIN_WINDOWS = ("Startup.xml", "VideoFullScreen.xml", "VideoOSD.xml", "DialogSee
 SKIN_TEXTURES = ("jellyelec-pill.png", "jellyelec-white.png", "jellyelec-fade-bottom.png",
                  "jellyelec-badge-filled.png", "jellyelec-spinner-ring.png", "jellyelec-spinner-arc.png",
                  "jellyelec-startcard.png", "jellyelec-startcard-accent.png", "jellyelec-startcard-badge.png",
-                 "jellyelec-startcard-badge-dv.png", "jellyelec-startcard-badge-immersive.png")
+                 "jellyelec-startcard-badge-hdr.png", "jellyelec-startcard-badge-immersive.png")
 OSD_ICON_PREFIX = "jellyelec-osd-"
 FONT_DEFINITIONS = os.path.join(PATCH_DIR, "jellyelec-fonts.xml")
 FONTS_DIR = os.path.join(PATCH_DIR, "fonts")

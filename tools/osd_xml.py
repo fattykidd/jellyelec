@@ -358,7 +358,7 @@ CARD_WIDTHS = (560, 640, 720, 800, 880, 960, 1040, 1200)
 CARD_HEIGHT = 268
 CARD_BADGES = 5
 BADGE_TEXTURES = (
-    ("dv", "jellyelec-startcard-badge-dv.png", "FFF2F2F5"),
+    ("hdr", "jellyelec-startcard-badge-hdr.png", "FFF2F2F5"),
     ("immersive", "jellyelec-startcard-badge-immersive.png", "FFF2F2F5"),
     ("", "jellyelec-startcard-badge.png", "FFF2F2F5"),
 )

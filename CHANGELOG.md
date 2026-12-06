@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.47
+- The badge card's HDR10, HDR10+ and HLG badges didn't show: the skin only knew Dolby Vision's
+  colour. They now show in the same purple.
+- "Open JellyELEC when the box starts" is now "Start JellyELEC with the box", under Account and
+  Power just above Exit to Kodi (it was under This Box). Exit to Kodi mentions it (issue #5).
+
 ## 0.1.46
 - Settings › Picture and Sound › signde PPI: not installed, OK installs it (signde's
   repository, the newest on its page, then the add-on from it; Kodi asks to confirm), and

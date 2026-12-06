@@ -123,11 +123,11 @@
                     <font>JE_Kicker</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <disabledcolor>FFF2F2F5</disabledcolor>
-                    <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
-                    <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
+                    <texturenofocus border="22">jellyelec-startcard-badge-hdr.png</texturenofocus>
+                    <texturefocus border="22">jellyelec-startcard-badge-hdr.png</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[Window(Home).Property(script.jellyelec.startcard_badge_1)]</label>
-                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_1)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_1),dv)</visible>
+                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_1)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_1),hdr)</visible>
                     <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="640"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="640" tween="cubic" easing="out"/>
@@ -180,11 +180,11 @@
                     <font>JE_Kicker</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <disabledcolor>FFF2F2F5</disabledcolor>
-                    <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
-                    <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
+                    <texturenofocus border="22">jellyelec-startcard-badge-hdr.png</texturenofocus>
+                    <texturefocus border="22">jellyelec-startcard-badge-hdr.png</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[Window(Home).Property(script.jellyelec.startcard_badge_2)]</label>
-                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_2)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_2),dv)</visible>
+                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_2)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_2),hdr)</visible>
                     <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="780"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="780" tween="cubic" easing="out"/>
@@ -237,11 +237,11 @@
                     <font>JE_Kicker</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <disabledcolor>FFF2F2F5</disabledcolor>
-                    <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
-                    <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
+                    <texturenofocus border="22">jellyelec-startcard-badge-hdr.png</texturenofocus>
+                    <texturefocus border="22">jellyelec-startcard-badge-hdr.png</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[Window(Home).Property(script.jellyelec.startcard_badge_3)]</label>
-                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_3)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_3),dv)</visible>
+                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_3)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_3),hdr)</visible>
                     <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="920"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="920" tween="cubic" easing="out"/>
@@ -294,11 +294,11 @@
                     <font>JE_Kicker</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <disabledcolor>FFF2F2F5</disabledcolor>
-                    <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
-                    <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
+                    <texturenofocus border="22">jellyelec-startcard-badge-hdr.png</texturenofocus>
+                    <texturefocus border="22">jellyelec-startcard-badge-hdr.png</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[Window(Home).Property(script.jellyelec.startcard_badge_4)]</label>
-                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_4)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_4),dv)</visible>
+                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_4)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_4),hdr)</visible>
                     <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="1060"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="1060" tween="cubic" easing="out"/>
@@ -351,11 +351,11 @@
                     <font>JE_Kicker</font>
                     <textcolor>FFF2F2F5</textcolor>
                     <disabledcolor>FFF2F2F5</disabledcolor>
-                    <texturenofocus border="22">jellyelec-startcard-badge-dv.png</texturenofocus>
-                    <texturefocus border="22">jellyelec-startcard-badge-dv.png</texturefocus>
+                    <texturenofocus border="22">jellyelec-startcard-badge-hdr.png</texturenofocus>
+                    <texturefocus border="22">jellyelec-startcard-badge-hdr.png</texturefocus>
                     <enable>false</enable>
                     <label>$INFO[Window(Home).Property(script.jellyelec.startcard_badge_5)]</label>
-                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_5)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_5),dv)</visible>
+                    <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.startcard_badge_5)) + String.IsEqual(Window(Home).Property(script.jellyelec.startcard_kind_5),hdr)</visible>
                     <animation type="WindowOpen">
                         <effect type="fade" start="0" end="100" time="300" delay="1200"/>
                         <effect type="slide" start="-28,0" end="0,0" time="400" delay="1200" tween="cubic" easing="out"/>

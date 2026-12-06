@@ -54,8 +54,7 @@ BADGE_EXTRA_WIDTH = 36
 CARD_PADDING = 76
 
 # Badge kinds, which the skin colours.
-DOLBY_VISION = "dv"
-HDR = "hdr"
+HDR = "hdr"  # Dolby Vision and every HDR format
 IMMERSIVE_AUDIO = "immersive"
 PLAIN = ""
 
@@ -210,7 +209,7 @@ class StartCard:
         if resolution:
             badges.append((resolution, PLAIN))
         if dynamic_range == "Dolby Vision":
-            badges.append((_dolby_vision_text(video), DOLBY_VISION))
+            badges.append((_dolby_vision_text(video), HDR))
         elif dynamic_range:
             badges.append((dynamic_range, HDR))
         else:

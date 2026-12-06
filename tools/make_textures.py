@@ -415,7 +415,7 @@ def start_card():
     save(bar, "jellyelec-startcard-accent.png")
     # Badges, stretched with border="22": plain, and tinted with a soft glow behind.
     save(start_badge(None), "jellyelec-startcard-badge.png")
-    save(start_badge(PURPLE), "jellyelec-startcard-badge-dv.png")
+    save(start_badge(PURPLE), "jellyelec-startcard-badge-hdr.png")
     save(start_badge(BLUE), "jellyelec-startcard-badge-immersive.png")
 
 

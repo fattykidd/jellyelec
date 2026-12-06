@@ -107,10 +107,10 @@ SECTIONS = (
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
-    ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, APPLIANCE_MODE, REMOTE_CONTROL, COPY_LOGS)),
+    ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
     ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, BROWSE_ADDONS_ROW, INSTALL_ZIP)),
-    ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, EXIT_TO_KODI_ROW)),
+    ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, APPLIANCE_MODE, EXIT_TO_KODI_ROW)),
 )
 
 
@@ -302,10 +302,11 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(WEATHER, "Weather", device_options.weather_place(),
                  "The weather for your location, from the Open-Meteo add-on. Choose the place by "
                  "searching for your town."),
-            _row(APPLIANCE_MODE, "Open JellyELEC when the box starts",
+            _row(APPLIANCE_MODE, "Start JellyELEC with the box",
                  "On" if appliance.is_enabled() else "Off",
-                 "Starts JellyELEC with the box and reopens it if it ever closes, so the box always "
-                 "shows JellyELEC."),
+                 "On: JellyELEC opens when the box starts and reopens if it ever closes, so the box "
+                 "always shows JellyELEC. Off: the box starts in Kodi, and JellyELEC opens from "
+                 "Kodi's add-ons when you want it."),
             _row(RUN_SETUP_ROW, "Run setup again", "",
                  "Go through the first-run screens again: Dolby Vision, connection and remote control."),
             _row(SIGN_OUT_ROW, "Sign out",
@@ -528,7 +529,12 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         self.close()
 
     def _exit_to_kodi(self):
-        if popups.yesno(ADDON_NAME, "Exit to Kodi? JellyELEC opens again at the next restart."):
+        if appliance.is_enabled():
+            question = ("Exit to Kodi? JellyELEC opens again at the next restart (turn off Start "
+                        "JellyELEC with the box to stay in Kodi).")
+        else:
+            question = "Exit to Kodi?"
+        if popups.yesno(ADDON_NAME, question):
             self.next_step = EXIT_TO_KODI
             self.close()
 

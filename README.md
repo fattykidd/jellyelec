@@ -106,7 +106,8 @@ tour and how to get started.
 
 ### Appliance
 - Opens when the box starts and reopens if it ever closes. JellyELEC's splash covers every gap,
-  so Kodi's own home screen is never seen.
+  so Kodi's own home screen is never seen. Turn off **Start JellyELEC with the box** (Account
+  and Power) to have the box start in Kodi instead.
 - The box's name is kept across system updates, including on the network (Samba).
 - **Check for updates** installs new add-on releases, and downloads system updates (new p3i
   bases) to install at the next restart, with no reflashing.
