@@ -241,6 +241,7 @@ def person_layout(row_id, focused):
                             <font>JE_Heading</font>
                             <textcolor>FF8D90A0</textcolor>
                             <label>$INFO[ListItem.Property(initials)]</label>
+                            <visible>String.IsEmpty(ListItem.Art(thumb))</visible>
                         </control>
                         <control type="image">
                             <left>20</left>

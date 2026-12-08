@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.49
+- Cast and crew (on details pages and in Search): a person's initials showed faintly through
+  their photo, as photos are drawn slightly see-through. The initials now only show when
+  there's no photo.
+
 ## 0.1.48
 - The chapter list said "This title has no chapters" when Jellyfin had none stored, even though
   the file has them (Kodi's OSD showed "Chapter 12 of 19"). It now asks Jellyfin again rather
