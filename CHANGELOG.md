@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.48
+- The chapter list said "This title has no chapters" when Jellyfin had none stored, even though
+  the file has them (Kodi's OSD showed "Chapter 12 of 19"). It now asks Jellyfin again rather
+  than trusting details that may be out of date, and if Jellyfin still has none, lists Kodi's
+  own chapters: numbered, without names, times or pictures, with the one playing marked.
+  Picking one steps Kodi's player to it. (Refreshing the title's metadata in Jellyfin brings
+  its own chapters back.)
+
 ## 0.1.47
 - The badge card's HDR10, HDR10+ and HLG badges didn't show: the skin only knew Dolby Vision's
   colour. They now show in the same purple.

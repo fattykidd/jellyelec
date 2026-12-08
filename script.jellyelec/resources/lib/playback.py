@@ -13,7 +13,7 @@ from resources.lib import osd_info, player_tracks, popups, track_choice, version
 from resources.lib.start_card import StartCard
 from resources.lib.up_next import EpisodeExtras
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
-from resources.lib.chapters import STOP, choose_chapter
+from resources.lib.chapters import STOP, KodiChapter, choose_chapter, jump_to_kodi_chapter
 from resources.lib.formatting import format_time
 from resources.lib.jsonrpc import JsonRpcError
 from resources.lib.key_requests import (
@@ -230,6 +230,9 @@ class PlaybackSession:
         if choice == STOP:
             log("Stopped from the chapter list.")
             self._player.stop()
+        elif isinstance(choice, KodiChapter):
+            log(f"Jumping to Kodi's chapter {choice.number}.")
+            jump_to_kodi_chapter(choice.number, self._monitor)
         elif choice is not None:
             log(f"Jumping to the chapter at {format_time(choice)}.")
             self._player.seekTime(choice)

@@ -2,8 +2,16 @@
 
 Picking a chapter jumps to it; Stop ends playback; Back closes the list and the video
 carries on. Chapter names, times and pictures come from Jellyfin.
+
+If Jellyfin has no chapters for the title (its scan missed them, or the file changed since)
+but the file has some, Kodi's own chapters are listed instead: numbered, without names, times
+or pictures, as Kodi only gives how many there are and which one is playing. Picking one steps
+Kodi's player through the chapters to it.
 """
 
+from collections import namedtuple
+
+import xbmc
 import xbmcgui
 
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
@@ -16,6 +24,11 @@ STOP_BUTTON = 1110
 
 # Returned when the user chooses Stop.
 STOP = "stop"
+# Returned when the user picks one of Kodi's own chapters: its number, counting from 1.
+KodiChapter = namedtuple("KodiChapter", "number")
+# Stepping through Kodi's chapters: how long to wait for each step to land, and the most steps.
+CHAPTER_STEP_SECONDS = 2
+MAX_CHAPTER_STEPS = 200
 
 CHAPTER_IMAGE_WIDTH = 768
 # The blue that marks the chapter playing.
@@ -24,14 +37,19 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 
 def choose_chapter(client, data, position_seconds):
-    """Show the chapter list. Returns a chapter's start in seconds, STOP, or None to carry on."""
+    """Show the chapter list. Returns a chapter's start in seconds, a KodiChapter, STOP, or None
+    to carry on."""
     window = ChapterWindow("jellyelec-chapters.xml", ADDON_PATH, "Default", "1080i")
     chapters = _chapters(client, data)
-    window.items = [_chapter_item(client, data, index, chapter) for index, chapter in enumerate(chapters)]
-    window.current = _current_chapter(window.items, position_seconds)
+    if chapters:
+        window.items = [_chapter_item(client, data, index, chapter) for index, chapter in enumerate(chapters)]
+        window.current = _current_chapter(window.items, position_seconds)
+    else:
+        window.items, window.current = _kodi_chapter_items()
     if window.items:
         playing = window.items[window.current]
-        playing.setLabel2(f"{playing.getLabel2()}  ·  [COLOR {NOW_PLAYING_COLOR}]Playing now[/COLOR]")
+        now_playing = f"[COLOR {NOW_PLAYING_COLOR}]Playing now[/COLOR]"
+        playing.setLabel2(f"{playing.getLabel2()}  ·  {now_playing}" if playing.getLabel2() else now_playing)
     window.title = data.get("Name", "")
     window.doModal()
     choice = window.choice
@@ -67,18 +85,39 @@ class ChapterWindow(xbmcgui.WindowXMLDialog):
         if control_id == STOP_BUTTON:
             self.choice = STOP
         elif control_id == CHAPTER_LIST:
-            self.choice = float(self.getControl(CHAPTER_LIST).getSelectedItem().getProperty("start"))
+            item = self.getControl(CHAPTER_LIST).getSelectedItem()
+            kodi_chapter = item.getProperty("kodi_chapter")
+            self.choice = KodiChapter(int(kodi_chapter)) if kodi_chapter else float(item.getProperty("start"))
         else:
             return
         self.close()
 
 
+def jump_to_kodi_chapter(number, monitor):
+    """Step Kodi's player chapter by chapter until the given one (counting from 1) is playing."""
+    for _step in range(MAX_CHAPTER_STEPS):
+        current = _info_number("Player.Chapter")
+        if not current or current == number:
+            return
+        xbmc.executebuiltin("Action(SkipNext)" if number > current else "Action(SkipPrevious)")
+        # Wait for the step to land before the next one.
+        for _wait in range(CHAPTER_STEP_SECONDS * 10):
+            if monitor.waitForAbort(0.1):
+                return
+            if _info_number("Player.Chapter") != current:
+                break
+        else:
+            log(f"Kodi didn't move on from chapter {current}; stopping at it.", xbmc.LOGWARNING)
+            return
+
+
 # Helpers ----------------------------------------------------------------------------
 
 def _chapters(client, data):
-    """The item's chapters. Fetched if the details we were given don't include them."""
-    if "Chapters" in data:
-        return data["Chapters"] or []
+    """The item's chapters. Asks Jellyfin again if the details we were given have none, as
+    they may be out of date."""
+    if data.get("Chapters"):
+        return data["Chapters"]
     try:
         return client.get_item(data["Id"]).get("Chapters") or []
     except JellyfinError as error:
@@ -97,6 +136,29 @@ def _chapter_item(client, data, index, chapter):
     if tag:
         item.setArt({"thumb": client.image_url(data["Id"], f"Chapter/{index}", tag, max_width=CHAPTER_IMAGE_WIDTH)})
     return item
+
+
+def _kodi_chapter_items():
+    """Kodi's own chapters, numbered, and the index of the one playing; none if it has none."""
+    count = _info_number("Player.ChapterCount")
+    if count < 2:
+        return [], 0
+    items = []
+    for number in range(1, count + 1):
+        item = xbmcgui.ListItem(label=f"Chapter {number}", offscreen=True)
+        item.setProperty("number", str(number))
+        item.setProperty("kodi_chapter", str(number))
+        items.append(item)
+    playing = min(max(_info_number("Player.Chapter"), 1), count)
+    log(f"Jellyfin has no chapters for this title; listing Kodi's {count}.")
+    return items, playing - 1
+
+
+def _info_number(info_label):
+    try:
+        return int(xbmc.getInfoLabel(info_label) or 0)
+    except ValueError:
+        return 0
 
 
 def _current_chapter(items, position_seconds):
