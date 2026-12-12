@@ -3,9 +3,10 @@
     JellyELEC's OSD, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
     Opened with OK during full-screen video; the seek bar (DialogSeekBar.xml) shows above it.
     Buttons, left to right: Chapters (when the file has them), back 10 seconds, Play/Pause,
-    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
+    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info), Sound (the
+    Sound view, when it's on in Settings) and Stop.
     For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
-    Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
+    Chapters, Audio, Subtitles, Sound and Return to live ask JellyELEC to do it (key_requests.py).
     Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
     info over the OSD, and OK hides it again.
     While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
@@ -235,6 +236,24 @@
                 <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onclick>
                 <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + !Window.IsVisible(playerprocessinfo)">ActivateWindow(playerprocessinfo)</onclick>
             </control>
+            <control type="radiobutton" id="111">
+                <width>80</width>
+                <height>80</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-button-focus.png</texturefocus>
+                <texturenofocus>jellyelec-osd-button.png</texturenofocus>
+                <radioposx>20</radioposx>
+                <radioposy>20</radioposy>
+                <radiowidth>40</radiowidth>
+                <radioheight>40</radioheight>
+                <textureradioonfocus>jellyelec-osd-sound.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-sound.png</textureradioonnofocus>
+                <textureradioofffocus>jellyelec-osd-sound.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-sound.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.request,sound,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+                <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))</visible>
+            </control>
             <control type="radiobutton" id="108">
                 <width>80</width>
                 <height>80</height>
@@ -349,6 +368,18 @@
             <textcolor>FFF2F2F5</textcolor>
             <label>Player info</label>
             <visible>Control.HasFocus(107) + !Window.IsVisible(playerprocessinfo)</visible>
+        </control>
+        <control type="label">
+            <left>560</left>
+            <top>1018</top>
+            <width>800</width>
+            <height>40</height>
+            <align>center</align>
+            <font>JE_Label</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>Sound</label>
+            <visible>Control.HasFocus(111) + !Window.IsVisible(playerprocessinfo)</visible>
         </control>
         <control type="label">
             <left>560</left>

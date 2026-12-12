@@ -108,6 +108,15 @@ def set_skip_intro(shown):
         window.clearProperty(PREFIX + "skip_intro")
 
 
+def set_sound_enabled(enabled):
+    """The OSD's Sound button: shown while something plays with the Sound view on."""
+    window = xbmcgui.Window(HOME_WINDOW_ID)
+    if enabled:
+        window.setProperty(f"{ADDON_ID}.sound_enabled", "true")
+    else:
+        window.clearProperty(f"{ADDON_ID}.sound_enabled")
+
+
 def clear():
     home = xbmcgui.Window(HOME_WINDOW_ID)
     for name in NAMES:

@@ -12,6 +12,7 @@ Needs Pillow (pip install pillow).
 """
 
 import math
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -225,6 +226,14 @@ def osd_icons():
         draw.ellipse((10.7 * u, 6.6 * u, 13.3 * u, 9.2 * u), fill=WHITE)
         draw.rounded_rectangle((10.9 * u, 10.6 * u, 13.1 * u, 17.4 * u), radius=1 * u, fill=WHITE)
 
+    def sound(draw, u):
+        # The Sound view: a dot with sound spreading out to either side.
+        draw.ellipse((9.6 * u, 9.6 * u, 14.4 * u, 14.4 * u), fill=WHITE)
+        for radius in (5.5, 9):
+            box = ((12 - radius) * u, (12 - radius) * u, (12 + radius) * u, (12 + radius) * u)
+            draw.arc(box, start=-40, end=40, fill=WHITE, width=stroke(u))
+            draw.arc(box, start=140, end=220, fill=WHITE, width=stroke(u))
+
     def live(draw, u):
         # Skip to the end: a play arrow up against a bar.
         draw.polygon([(5 * u, 5.5 * u), (15.5 * u, 12 * u), (5 * u, 18.5 * u)], fill=WHITE)
@@ -233,7 +242,7 @@ def osd_icons():
     icons = {
         "play": play, "pause": pause, "stop": stop, "back": skip(10, False), "forward": skip(30, True),
         "back30": skip(30, False), "live": live,
-        "chapters": chapters, "audio": audio, "subtitles": subtitles, "info": info,
+        "chapters": chapters, "audio": audio, "subtitles": subtitles, "info": info, "sound": sound,
     }
     for name, draw_icon in icons.items():
         def paint(draw, s, draw_icon=draw_icon):
@@ -383,6 +392,7 @@ def main():
     save(heart_icon(96, filled=False), "jellyelec-icon-heart.png")
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
     start_card()
+    sound_view()
     weather_icons()
     osd_icons()
     spinner()
@@ -436,6 +446,73 @@ def start_badge(colour):
     ImageDraw.Draw(badge).rounded_rectangle(box, radius=8 * SCALE, fill=(*fill, 225), outline=outline, width=2 * SCALE)
     image = Image.alpha_composite(image, badge)
     return image.resize((width, height), Image.LANCZOS)
+
+
+# The Sound view during playback (sound_view.py) ----------------------------------------
+
+def sound_view():
+    # The room's lines, drawn with the view's own projection (sound_room.py), so the dots
+    # sound_view.py places line up with them. One texture per layout, at the room's size.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "script.jellyelec" / "resources" / "lib"))
+    import sound_room
+
+    colours = {
+        "grid": ((140, 170, 255, 20), 1),
+        "wall": ((170, 190, 255, 30), 1),
+        "floor": ((170, 190, 255, 70), 1.4),
+        "screen": ((190, 210, 255, 90), 1.4),
+    }
+    for layout, places in sound_room.LAYOUTS.items():
+        left, top, width, height = places["room"]
+        room = sound_room.Projection(0, 0, width * SCALE, height * SCALE)
+        image = Image.new("RGBA", (width * SCALE, height * SCALE), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        # The screen, faintly filled.
+        corners = [room.point(x, 1, z)[:2] for x, z in ((-0.62, 0.12), (0.62, 0.12), (0.62, 0.78), (-0.62, 0.78))]
+        draw.polygon(corners, fill=(160, 190, 255, 14))
+        # The seat.
+        sx, sy, _ = room.point(0, -0.25, 0)
+        rx, ry = 0.035 * width * SCALE / 1.5, 0.012 * width * SCALE / 1.5
+        draw.ellipse((sx - rx, sy - ry, sx + rx, sy + ry), fill=(255, 255, 255, 26))
+        for kind in ("grid", "wall", "floor", "screen"):
+            colour, line_width = colours[kind]
+            for (x1, y1), (x2, y2), line_kind in room.lines():
+                if line_kind == kind:
+                    draw.line((x1, y1, x2, y2), fill=colour, width=max(1, round(line_width * SCALE)))
+        save(image.resize((width, height), Image.LANCZOS), f"jellyelec-sound-room-{layout}.png")
+
+    # The panel: dark and see-through, with a faint edge, as the badge card's. Stretched with
+    # border="28".
+    save(smooth(112, 112, lambda draw, s: draw.rounded_rectangle(
+        (0, 0, 112 * s - 1, 112 * s - 1), radius=26 * s, fill=(*BACKGROUND, 200),
+        outline=(255, 255, 255, 30), width=2 * s)), "jellyelec-sound-panel.png")
+
+    # A speaker's glow: white, fading out, coloured and dimmed by its colour diffuse.
+    size = 128
+    glow = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    for y in range(size):
+        for x in range(size):
+            distance = math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2)
+            alpha = max(0.0, 1 - distance) ** 2
+            glow.putpixel((x, y), (255, 255, 255, round(alpha * 255)))
+    save(glow, "jellyelec-sound-glow.png")
+    # A speaker: a small rounded square.
+    save(smooth(16, 16, lambda draw, s: draw.rounded_rectangle(
+        (1 * s, 1 * s, 15 * s - 1, 15 * s - 1), radius=3 * s, fill=WHITE)), "jellyelec-sound-speaker.png")
+
+    # An object: a bright core in a purple ring, in a soft purple glow.
+    size = 96
+    purple = (170, 92, 195)
+    halo = Image.new("RGBA", (size * SCALE, size * SCALE), (*purple, 0))
+    ImageDraw.Draw(halo).ellipse((22 * SCALE, 22 * SCALE, 74 * SCALE, 74 * SCALE), fill=(214, 150, 240, 150))
+    halo = halo.filter(ImageFilter.GaussianBlur(9 * SCALE))
+    dot = Image.new("RGBA", halo.size, (0, 0, 0, 0))
+    ImageDraw.Draw(dot).ellipse((36 * SCALE, 36 * SCALE, 60 * SCALE, 60 * SCALE), fill=(246, 233, 251, 255),
+                                outline=(*purple, 235), width=3 * SCALE)
+    save(Image.alpha_composite(halo, dot).resize((size, size), Image.LANCZOS), "jellyelec-sound-object.png")
+    # Its shadow on the floor, under an object in the air.
+    save(smooth(48, 16, lambda draw, s: draw.ellipse(
+        (1 * s, 1 * s, 47 * s - 1, 15 * s - 1), fill=(*purple, 70))), "jellyelec-sound-shadow.png")
 
 
 if __name__ == "__main__":

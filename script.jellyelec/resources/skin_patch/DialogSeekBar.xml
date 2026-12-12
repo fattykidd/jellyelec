@@ -8,12 +8,978 @@
     far behind live a rewind has left you.
     Hidden while one of JellyELEC's panels (chapters, audio, subtitles) is open, and while
     Kodi's player process info (the OSD's Player info) is showing, which sits in the same place.
+    The window also holds the Sound view (sound_view.py, tools/sound_xml.py), and stays open
+    while it's on: keys pressed while it shows still reach the player.
 -->
 <window>
-    <visible>Window.IsActive(fullscreenvideo) + [Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)</visible>
+    <visible>Window.IsActive(fullscreenvideo) + [[[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)] | !String.IsEmpty(Window(Home).Property(script.jellyelec.sound_mode))]</visible>
     <animation effect="fade" time="200">WindowOpen</animation>
     <animation effect="fade" time="200">WindowClose</animation>
     <controls>
+
+        <!-- The Sound view (sound_view.py, from tools/sound_xml.py): a room seen from behind the
+             seat, its speakers lit by how loud they are and its Atmos or DTS:X objects where the
+             mix puts them, read by Soundstage on the server. Shown while
+             script.jellyelec.sound_mode is set (corner or full), except under the OSD. -->
+        <control type="group">
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_mode)) + !Window.IsVisible(videoosd)</visible>
+            <animation effect="fade" time="200">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
+        <!-- The corner layout -->
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.sound_mode),corner)</visible>
+            <control type="image">
+                <left>1236</left>
+                <top>56</top>
+                <width>628</width>
+                <height>500</height>
+                <texture border="28">jellyelec-sound-panel.png</texture>
+            </control>
+            <control type="image">
+                <left>1252</left>
+                <top>112</top>
+                <width>596</width>
+                <height>372</height>
+                <texture>jellyelec-sound-room-corner.png</texture>
+            </control>
+            <control type="label">
+                <left>1260</left>
+                <top>70</top>
+                <width>200</width>
+                <height>40</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFF2F2F5</textcolor>
+                <label>Sound</label>
+            </control>
+            <control type="label">
+                <left>1346</left>
+                <top>70</top>
+                <width>494</width>
+                <height>40</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Small</font>
+                <textcolor>FF8BE0FF</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_format)]</label>
+            </control>
+            <control type="label">
+                <left>1260</left>
+                <top>504</top>
+                <width>580</width>
+                <height>36</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Small</font>
+                <textcolor>FFA6A8B5</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_summary)]</label>
+            </control>
+            <control type="label">
+                <left>1260</left>
+                <top>504</top>
+                <width>580</width>
+                <height>36</height>
+                <align>right</align>
+                <aligny>center</aligny>
+                <font>JE_Small</font>
+                <textcolor>FFA6A8B5</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_note)]</label>
+            </control>
+        </control>
+        <!-- The full layout -->
+        <control type="group">
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.sound_mode),full)</visible>
+            <control type="image">
+                <left>160</left>
+                <top>40</top>
+                <width>1600</width>
+                <height>1000</height>
+                <texture border="28">jellyelec-sound-panel.png</texture>
+            </control>
+            <control type="image">
+                <left>200</left>
+                <top>112</top>
+                <width>1520</width>
+                <height>818</height>
+                <texture>jellyelec-sound-room-full.png</texture>
+            </control>
+            <control type="label">
+                <left>184</left>
+                <top>54</top>
+                <width>260</width>
+                <height>40</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Heading</font>
+                <textcolor>FFF2F2F5</textcolor>
+                <label>Sound</label>
+            </control>
+            <control type="label">
+                <left>310</left>
+                <top>54</top>
+                <width>1426</width>
+                <height>40</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Label</font>
+                <textcolor>FF8BE0FF</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_format)]</label>
+            </control>
+            <control type="label">
+                <left>184</left>
+                <top>988</top>
+                <width>1552</width>
+                <height>36</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Label</font>
+                <textcolor>FFA6A8B5</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_summary)]</label>
+            </control>
+            <control type="label">
+                <left>184</left>
+                <top>988</top>
+                <width>1552</width>
+                <height>36</height>
+                <align>right</align>
+                <aligny>center</aligny>
+                <font>JE_Label</font>
+                <textcolor>FFA6A8B5</textcolor>
+                <label>$INFO[Window(Home).Property(script.jellyelec.sound_note)]</label>
+            </control>
+        </control>
+        <!-- Speakers: glow, then the speaker, then its name (sound_view.py) -->
+        <control type="image" id="2001">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2002">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2003">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2004">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2005">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2006">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2007">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2008">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2009">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2010">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2011">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2012">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2013">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2014">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2015">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2016">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2017">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2018">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2019">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2020">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2021">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2022">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2023">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2024">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2025">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2026">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-glow.png</texture>
+        </control>
+        <control type="image" id="2101">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2102">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2103">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2104">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2105">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2106">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2107">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2108">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2109">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2110">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2111">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2112">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2113">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2114">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2115">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2116">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2117">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2118">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2119">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2120">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2121">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2122">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2123">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2124">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2125">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="image" id="2126">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-speaker.png</texture>
+        </control>
+        <control type="label" id="2201">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2202">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2203">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2204">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2205">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2206">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2207">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2208">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2209">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2210">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2211">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2212">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2213">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2214">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2215">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2216">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2217">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2218">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2219">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2220">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2221">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2222">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2223">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2224">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2225">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <control type="label" id="2226">
+            <left>-200</left>
+            <top>-200</top>
+            <width>80</width>
+            <height>26</height>
+            <align>center</align>
+            <font>JE_Small</font>
+            <textcolor>99C8D2E6</textcolor>
+        </control>
+        <!-- Objects: a shadow on the floor under each, then the object (sound_view.py) -->
+        <control type="image" id="3101">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3102">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3103">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3104">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3105">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3106">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3107">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3108">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3109">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3110">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3111">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3112">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3113">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3114">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3115">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3116">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-shadow.png</texture>
+        </control>
+        <control type="image" id="3001">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3002">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3003">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3004">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3005">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3006">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3007">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3008">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3009">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3010">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3011">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3012">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3013">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3014">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3015">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        <control type="image" id="3016">
+            <left>-200</left>
+            <top>-200</top>
+            <width>1</width>
+            <height>1</height>
+            <texture>jellyelec-sound-object.png</texture>
+        </control>
+        </control>
+
+        <!-- The seek bar itself -->
+        <control type="group">
+            <visible>[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)</visible>
+            <animation effect="fade" time="200">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
 
         <!-- Darkens the bottom of the picture: a fade down to the logo, then nearly solid behind
              the progress and the times, so they read over bright scenes. It stops above the
@@ -652,5 +1618,6 @@
             <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
         </control>
 
+        </control>
     </controls>
 </window>

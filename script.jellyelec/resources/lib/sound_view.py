@@ -1,0 +1,501 @@
+"""The Sound view: the film's sound, drawn over the picture while it plays.
+
+A room seen from behind the seat, with every speaker of the playing track lit by how loud it
+is, and Atmos or DTS:X objects where the mix puts them. The reading is done by Soundstage
+(https://github.com/fattykidd/soundstage), on the server: it reads the film's own file a few
+seconds ahead and hands over its speakers' levels and its objects' places. This draws them,
+timed by Kodi's own playback clock, so they keep step with the picture.
+
+The Sound key (blue, or as set in Settings), F9, the OSD's Sound button, or
+RunScript(script.jellyelec,soundstage) opens it as a corner panel, then full screen, then
+closes it. Back closes it too.
+
+The drawing lives in JellyELEC's seek bar window (DialogSeekBar.xml; its part comes from
+tools/sound_xml.py), which stays open while script.jellyelec.sound_mode is set. Kodi passes
+keys pressed while the seek bar shows on to the player, so seeking, pausing and the rest work
+as usual. This moves and lights its pool of images: two threads, one fetching from
+Soundstage ahead of the playhead and one drawing about 12 times a second.
+"""
+
+import json
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+
+from resources.lib import picker, sound_room
+from resources.lib.key_requests import HOME_WINDOW_ID
+from resources.lib.kodi import ADDON_ID, ADDON_VERSION, log
+from resources.lib.start_card import playing_audio
+
+PREFIX = f"{ADDON_ID}.sound_"
+CORNER = "corner"
+FULL = "full"
+
+# Settings (resources/settings.xml).
+ENABLED_SETTING = "sound_view"
+ADDRESS_SETTING = "soundstage_address"
+KEY_SETTING = "sound_view_key"
+SYNC_SETTING = "sound_view_sync_ms"
+SOUNDSTAGE_PORT = 8098
+KEYS = ("blue", "red", "green", "yellow", "none")
+KEY_NAMES = {"blue": "Blue", "red": "Red", "green": "Green", "yellow": "Yellow", "none": "None (F9 only)"}
+SYNC_CHOICES = tuple(range(-100, 501, 25))
+
+# The seek bar window that holds the view, and its pools of images (tools/sound_xml.py has
+# the same).
+SEEK_BAR_WINDOW = 10115
+SPEAKERS = 26
+OBJECTS = 16
+SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME = 2000, 2100, 2200
+OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
+
+FRAMES_PER_SECOND = 12
+AHEAD_SECONDS = 8
+REFILL_BELOW = 4
+REQUEST_TIMEOUT_SECONDS = 20
+# Sizes at the room's middle, in the full layout; the corner's are smaller.
+SIZES = {FULL: 1.0, CORNER: 0.62}
+SPEAKER_SIZE = 14
+GLOW_SIZE = 110
+OBJECT_SIZE = 84
+SHADOW_SIZE = (34, 11)
+BLUE = "00A4DC"
+PURPLE = "AA5CC3"
+
+
+# Settings ---------------------------------------------------------------------------------
+
+def _setting(name):
+    return xbmcaddon.Addon().getSetting(name)
+
+
+def enabled():
+    return _setting(ENABLED_SETTING) == "true"
+
+
+def key():
+    value = _setting(KEY_SETTING)
+    return value if value in KEYS else "blue"
+
+
+def sync_ms():
+    try:
+        return int(_setting(SYNC_SETTING) or 0)
+    except ValueError:
+        return 0
+
+
+def address(server_url):
+    """Soundstage's address: the one set, or else Jellyfin's server on Soundstage's port."""
+    value = _setting(ADDRESS_SETTING).strip().rstrip("/")
+    if value:
+        return value if "://" in value else f"http://{value}"
+    host = urllib.parse.urlparse(server_url).hostname or "localhost"
+    return f"http://{host}:{SOUNDSTAGE_PORT}"
+
+
+def summary(server_url=""):
+    """For Settings: Off, or where Soundstage is looked for."""
+    if not enabled():
+        return "Off"
+    if not server_url:
+        return "On"
+    return "On · " + address(server_url).split("://", 1)[-1]
+
+
+def change(server_url):
+    """Settings' Sound view row: off, on with Soundstage on the Jellyfin server, or on with an
+    address typed in."""
+    from resources.lib import keyboard
+
+    automatic = f"{urllib.parse.urlparse(server_url).hostname or 'localhost'}:{SOUNDSTAGE_PORT}"
+    options = [
+        ("Off", ""),
+        ("On", f"Soundstage on the Jellyfin server ({automatic})"),
+        ("On, with another address", "Where Soundstage runs, such as 192.168.1.10:8098"),
+    ]
+    current = 0 if not enabled() else (2 if _setting(ADDRESS_SETTING).strip() else 1)
+    choice = picker.choose("Sound view", options, current)
+    addon = xbmcaddon.Addon()
+    if choice == 0:
+        addon.setSetting(ENABLED_SETTING, "false")
+    elif choice == 1:
+        addon.setSetting(ENABLED_SETTING, "true")
+        addon.setSetting(ADDRESS_SETTING, "")
+    elif choice == 2:
+        typed = (keyboard.type_text("Soundstage's address", _setting(ADDRESS_SETTING) or automatic) or "").strip()
+        if typed:
+            addon.setSetting(ADDRESS_SETTING, typed)
+            addon.setSetting(ENABLED_SETTING, "true")
+    else:
+        return
+    _install_keymap()
+
+
+def change_key():
+    options = [(KEY_NAMES[k], "") for k in KEYS]
+    choice = picker.choose("Sound view key", options, KEYS.index(key()))
+    if choice is not None:
+        xbmcaddon.Addon().setSetting(KEY_SETTING, KEYS[choice])
+        _install_keymap()
+
+
+def change_sync():
+    values = [str(v) for v in SYNC_CHOICES]
+    options = [(f"{v:+d} ms" if v else "0 ms", "Later" if v > 0 else ("Earlier" if v < 0 else "")) for v in SYNC_CHOICES]
+    current = values.index(str(sync_ms())) if str(sync_ms()) in values else values.index("0")
+    choice = picker.choose("Sound view sync", options, current)
+    if choice is not None:
+        xbmcaddon.Addon().setSetting(SYNC_SETTING, values[choice])
+
+
+def _install_keymap():
+    from resources.lib.keymap import install_keymap
+
+    install_keymap()
+
+
+# The view ---------------------------------------------------------------------------------
+
+class SoundView:
+    """The Sound view for one playback. cycle() opens and resizes it; close() closes it."""
+
+    def __init__(self, client, data, source):
+        self._data = data
+        self._source = source or {}
+        self._base = address(client.server_url)
+        self._mode = None
+        self._stop = threading.Event()
+        self._threads = []
+        self._windows = []
+        self._lock = threading.Lock()
+        self._stream = None
+        self._seek_to = None
+        self._error = ""
+        self._controls = {}
+        self._shown = {}
+        self._speakers = None
+        self._object_count = 0
+
+    @property
+    def is_open(self):
+        return self._mode is not None
+
+    def cycle(self):
+        """Closed → corner panel → full screen → closed."""
+        if self._mode is None:
+            self._open(CORNER)
+        elif self._mode == CORNER:
+            self._set_mode(FULL)
+        else:
+            self.close()
+
+    def close(self):
+        if self._mode is None:
+            return
+        self._mode = None
+        self._stop.set()
+        for thread in self._threads:
+            thread.join(timeout=2)
+        self._threads = []
+        home = xbmcgui.Window(HOME_WINDOW_ID)
+        for name in ("mode", "format", "summary", "note"):
+            home.clearProperty(PREFIX + name)
+        log("Sound view closed.")
+
+    # Opening ------------------------------------------------------------------------------
+
+    def _open(self, mode):
+        self._stream = self._playing_stream()
+        try:
+            track = self._get("/api/track", {})
+        except (OSError, ValueError) as error:
+            log(f"Soundstage at {self._base} didn't answer: {error}", xbmc.LOGWARNING)
+            xbmcgui.Dialog().notification(
+                "Sound view", f"Soundstage didn't answer at {self._base.split('://', 1)[-1]}",
+                xbmcgui.NOTIFICATION_WARNING, 5000)
+            return
+        home = xbmcgui.Window(HOME_WINDOW_ID)
+        home.setProperty(PREFIX + "format", "  ·  ".join(track.get("badges") or [track.get("format", "")]))
+        note = "Layout worked out from testing" if track.get("experimental") else ""
+        home.setProperty(PREFIX + "note", note)
+        home.setProperty(PREFIX + "summary", "Reading the sound…")
+        self._stop = threading.Event()
+        self._windows = []
+        self._speakers = None
+        self._shown = {}
+        self._set_mode(mode)
+        self._threads = [threading.Thread(target=self._fetch, daemon=True), threading.Thread(target=self._draw, daemon=True)]
+        for thread in self._threads:
+            thread.start()
+        log(f"Sound view opened: {track.get('format')}, from {self._base}.")
+
+    def _set_mode(self, mode):
+        self._mode = mode
+        self._speakers = None  # placed again for the new size
+        self._shown = {}
+        xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "mode", mode)
+
+    def _playing_stream(self):
+        """The Jellyfin index of the audio stream playing."""
+        streams = self._source.get("MediaStreams") or []
+        audio = playing_audio(streams)
+        return audio.get("Index") if audio else None
+
+    # Soundstage -----------------------------------------------------------------------------
+
+    def _get(self, path, params):
+        query = {"item": self._data.get("Id", ""), **params}
+        if self._source.get("Id"):
+            query["source"] = self._source["Id"]
+        if self._stream is not None:
+            query["stream"] = self._stream
+        url = f"{self._base}{path}?{urllib.parse.urlencode(query)}"
+        request = urllib.request.Request(url, headers={"User-Agent": f"JellyELEC/{ADDON_VERSION}"})
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    def _fetch(self):
+        """Keeps the next few seconds of sound fetched, ahead of where the film is."""
+        monitor = xbmc.Monitor()
+        while not self._stop.is_set() and not monitor.abortRequested():
+            heard = self._heard()
+            if heard is None:
+                self._stop.wait(0.25)
+                continue
+            with self._lock:
+                covered = [w for w in self._windows if w["to"] > heard]
+                if covered and covered[0]["from"] > heard + 0.5:
+                    # A seek back: what's fetched is all ahead. Start again from here.
+                    covered = self._windows = []
+                end = covered[-1]["to"] if covered else heard
+            if end - heard > REFILL_BELOW:
+                self._stop.wait(0.25)
+                continue
+            try:
+                window = self._get("/api/window", {"from": f"{max(end, 0):.3f}", "seconds": AHEAD_SECONDS})
+                self._error = ""
+            except (OSError, ValueError) as error:
+                if not self._error:
+                    log(f"Soundstage didn't send the sound: {error}", xbmc.LOGWARNING)
+                self._error = "Soundstage isn't answering"
+                self._stop.wait(2)
+                continue
+            with self._lock:
+                self._windows = [w for w in self._windows if w["to"] > heard - 2] + [window]
+                self._windows.sort(key=lambda w: w["from"])
+
+    def _heard(self):
+        """The moment of the film being heard now: Kodi's position, less the sync."""
+        try:
+            return xbmc.Player().getTime() - sync_ms() / 1000.0
+        except RuntimeError:
+            return None
+
+    # Drawing --------------------------------------------------------------------------------
+
+    def _draw(self):
+        window = self._window()
+        if window is None:
+            log("The Sound view isn't in the seek bar window: restart Kodi to add it.", xbmc.LOGWARNING)
+            return
+        # Every pool image starts hidden, whatever the last time left.
+        self._hide_all(window)
+        frame = 1.0 / FRAMES_PER_SECOND
+        last_words = 0.0
+        while not self._stop.is_set():
+            started = time.monotonic()
+            mode = self._mode
+            heard = self._heard()
+            if mode and heard is not None:
+                with self._lock:
+                    current = next((w for w in self._windows if w["from"] <= heard < w["to"]), None)
+                try:
+                    counts = self._draw_frame(window, mode, current, heard)
+                except RuntimeError:
+                    counts = None  # the window closed under us; next frame
+                if time.monotonic() - last_words > 0.5:
+                    self._words(current, counts)
+                    last_words = time.monotonic()
+            self._stop.wait(max(0.0, frame - (time.monotonic() - started)))
+        self._hide_all(window)
+
+    def _window(self):
+        """The seek bar window, once it has opened with the view's part in it."""
+        monitor = xbmc.Monitor()
+        for _attempt in range(20):
+            try:
+                window = xbmcgui.Window(SEEK_BAR_WINDOW)
+                window.getControl(SPEAKER_GLOW + 1)
+                return window
+            except (RuntimeError, TypeError):
+                if monitor.waitForAbort(0.25) or self._stop.is_set():
+                    return None
+        return None
+
+    def _control(self, window, control_id):
+        control = self._controls.get(control_id)
+        if control is None:
+            control = window.getControl(control_id)
+            self._controls[control_id] = control
+        return control
+
+    def _set(self, window, control_id, visible=True, rect=None, diffuse=None, label=None):
+        """Changes a pool image or label, only where something differs from last time."""
+        shown = self._shown.setdefault(control_id, {})
+        control = self._control(window, control_id)
+        if rect is not None:
+            rect = tuple(round(v) for v in rect)
+            if shown.get("rect") != rect:
+                x, y, width, height = rect
+                control.setPosition(x, y)
+                control.setWidth(max(width, 1))
+                control.setHeight(max(height, 1))
+                shown["rect"] = rect
+        if diffuse is not None and shown.get("diffuse") != diffuse:
+            control.setColorDiffuse(diffuse)
+            shown["diffuse"] = diffuse
+        if label is not None and shown.get("label") != label:
+            control.setLabel(label)
+            shown["label"] = label
+        if shown.get("visible") != visible:
+            control.setVisible(visible)
+            shown["visible"] = visible
+
+    def _hide(self, window, control_id):
+        if self._shown.get(control_id, {}).get("visible", True):
+            self._set(window, control_id, visible=False)
+
+    def _hide_all(self, window):
+        for i in range(1, SPEAKERS + 1):
+            for base in (SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME):
+                try:
+                    self._hide(window, base + i)
+                except RuntimeError:
+                    pass
+        for i in range(1, OBJECTS + 1):
+            for base in (OBJECT_DOT, OBJECT_SHADOW):
+                try:
+                    self._hide(window, base + i)
+                except RuntimeError:
+                    pass
+
+    def _draw_frame(self, window, mode, current, heard):
+        """One frame. Returns (sounding objects, speakers) for the words below."""
+        room = sound_room.projection(mode)
+        size = SIZES[mode]
+        levels = current.get("levels") if current else None
+        speakers = levels["speakers"] if levels else []
+
+        # The speakers: placed when the layout or size changes, lit every frame.
+        layout = (mode, tuple(s["name"] for s in speakers))
+        if layout != self._speakers:
+            self._speakers = layout
+            for i in range(SPEAKERS):
+                if i < len(speakers):
+                    x, y, nearness = room.point(*speakers[i]["at"])
+                    dot = SPEAKER_SIZE * nearness * size
+                    glow = GLOW_SIZE * nearness * size
+                    self._set(window, SPEAKER_DOT + 1 + i, rect=(x - dot / 2, y - dot / 2, dot, dot))
+                    self._set(window, SPEAKER_GLOW + 1 + i, visible=False, rect=(x - glow / 2, y - glow / 2, glow, glow))
+                    if mode == FULL and speakers[i]["name"]:
+                        self._set(window, SPEAKER_NAME + 1 + i, rect=(x - 40, y + dot / 2 + 2, 80, 26),
+                                  label=speakers[i]["name"])
+                    else:
+                        self._hide(window, SPEAKER_NAME + 1 + i)
+                else:
+                    for base in (SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME):
+                        self._hide(window, base + 1 + i)
+        row = None
+        if levels and levels["levels"]:
+            index = int((heard - current["from"]) * levels["rate"])
+            row = levels["levels"][min(max(index, 0), len(levels["levels"]) - 1)]
+        for i, speaker in enumerate(speakers[:SPEAKERS]):
+            glow = _loudness(row[i]) if row else 0.0
+            # Levels change in small steps, so the diffuse isn't changed every frame for nothing.
+            glow = round(glow * 20) / 20
+            colour = PURPLE if speaker["name"].startswith("LFE") else BLUE
+            self._set(window, SPEAKER_GLOW + 1 + i, visible=glow > 0.04, diffuse=f"{round(230 * glow):02X}{colour}")
+            self._set(window, SPEAKER_DOT + 1 + i, diffuse=f"{round(70 + 170 * glow):02X}E6F0FF")
+
+        # The objects.
+        places = _objects_at(current.get("objects") if current else None, heard)
+        sounding = 0
+        for k in range(OBJECTS):
+            place = places[k] if k < len(places) else None
+            if place is None:
+                self._hide(window, OBJECT_DOT + 1 + k)
+                self._hide(window, OBJECT_SHADOW + 1 + k)
+                continue
+            sounding += 1
+            x, y, z = place[0], place[1], place[2]
+            sx, sy, nearness = room.point(x, y, z)
+            dot = OBJECT_SIZE * nearness * size
+            self._set(window, OBJECT_DOT + 1 + k, rect=(sx - dot / 2, sy - dot / 2, dot, dot))
+            if z > 0.02:
+                gx, gy, ground = room.point(x, y, 0)
+                width, height = SHADOW_SIZE[0] * ground * size, SHADOW_SIZE[1] * ground * size
+                self._set(window, OBJECT_SHADOW + 1 + k, rect=(gx - width / 2, gy - height / 2, width, height))
+            else:
+                self._hide(window, OBJECT_SHADOW + 1 + k)
+        objects = current.get("objects") if current else None
+        if objects and objects.get("objects"):
+            self._object_count = objects["objects"]
+        return sounding, speakers
+
+    def _words(self, current, counts):
+        """The line under the room: how many objects and speakers, or what's wrong."""
+        home = xbmcgui.Window(HOME_WINDOW_ID)
+        if self._error:
+            text = self._error
+        elif current is None or counts is None:
+            text = "Reading the sound…"
+        else:
+            sounding, speakers = counts
+            overhead = sum(1 for s in speakers if s["at"][2] > 0.5)
+            channels = f"{len(speakers) - overhead} channels" + (f" and {overhead} overhead" if overhead else "")
+            if self._object_count:
+                noun = "object" if self._object_count == 1 else "objects"
+                text = f"{self._object_count} {noun}, {channels}  ·  {sounding} sounding now"
+            else:
+                text = channels
+        home.setProperty(PREFIX + "summary", text)
+
+
+def _loudness(db):
+    """A level in dB as 0 (quiet) to 1 (loud), as Soundstage's page shows it."""
+    return max(0.0, min(1.0, (db + 56) / 36))
+
+
+def _objects_at(objects, t):
+    """Each object's [x, y, z, level] at time t (None while silent), between the moments
+    around t, as Soundstage's page does."""
+    if not objects or not objects.get("moments"):
+        return []
+    moments = objects["moments"]
+    if t <= moments[0]["t"]:
+        return moments[0]["p"]
+    low, high = 0, len(moments) - 1
+    while high - low > 1:
+        middle = (low + high) // 2
+        if moments[middle]["t"] <= t:
+            low = middle
+        else:
+            high = middle
+    a, b = moments[low], moments[high]
+    if t >= b["t"]:
+        return b["p"]
+    share = (t - a["t"]) / max(b["t"] - a["t"], 1e-6)
+    places = []
+    for pa, pb in zip(a["p"], b["p"]):
+        if pa is None or pb is None:
+            places.append(pa)
+        else:
+            places.append([v + (w - v) * share for v, w in zip(pa, pb)])
+    return places

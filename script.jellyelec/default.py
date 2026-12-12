@@ -1,6 +1,8 @@
 """JellyELEC entry point. Kodi runs this file when the add-on starts.
 
 The add-on settings' "Run setup again" button runs it with the argument reset_setup.
+RunScript(script.jellyelec,soundstage) opens, resizes or closes the Sound view of what's
+playing (sound_view.py): a command any remote or home automation can send.
 """
 
 import sys
@@ -8,7 +10,12 @@ import sys
 from resources.lib import appliance
 from resources.lib.splash import open_splash, start_new_version
 
-if "reset_setup" in sys.argv[1:]:
+if "soundstage" in sys.argv[1:]:
+    # Ask the running player, as the Sound key does; JellyELEC itself is already open.
+    from resources.lib.key_requests import SOUND_REQUEST, request
+
+    request(SOUND_REQUEST)
+elif "reset_setup" in sys.argv[1:]:
     from resources.lib.setup import reset
 
     reset()

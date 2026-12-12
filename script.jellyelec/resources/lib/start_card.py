@@ -215,7 +215,7 @@ class StartCard:
         else:
             badges.append(("SDR", PLAIN))
 
-        audio = _playing_audio(streams)
+        audio = playing_audio(streams)
         if audio is not None:
             audio_name, layout = media_parts({}, {"MediaStreams": [audio]})[2:]
             text = f"{audio_name} {layout}".strip()
@@ -248,7 +248,7 @@ def _dolby_vision_text(video):
     return f"Dolby Vision · Profile {profile}" + (f".{compatibility}" if compatibility else "")
 
 
-def _playing_audio(streams):
+def playing_audio(streams):
     """The Jellyfin audio stream Kodi is playing: the nth of the file's own audio tracks, as Kodi
     and Jellyfin list them in the same order. Jellyfin's default if that can't be told."""
     audio = [stream for stream in streams if stream.get("Type") == "Audio" and not stream.get("IsExternal")]

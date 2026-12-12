@@ -26,6 +26,7 @@ from resources.lib import (
     remote_control,
     restart,
     signde_ppi,
+    sound_view,
     start_card,
     track_choice,
     up_next,
@@ -75,6 +76,9 @@ START_BADGES = "start_badges"
 START_BADGES_DELAY = "start_badges_delay"
 START_BADGES_DURATION = "start_badges_duration"
 SIGNDE_PPI = "signde_ppi"
+SOUND_VIEW = "sound_view"
+SOUND_KEY = "sound_view_key"
+SOUND_SYNC = "sound_view_sync"
 BROWSE_ADDONS_ROW = "browse_addons_row"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
@@ -104,7 +108,8 @@ COPY_LOGS = "copy_logs"
 # regional settings.
 SECTIONS = (
     ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES,
-                           START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI)),
+                           START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
+                           SOUND_VIEW, SOUND_KEY, SOUND_SYNC)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
@@ -173,6 +178,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             START_BADGES_DELAY: start_card.change_delay,
             START_BADGES_DURATION: start_card.change_duration,
             SIGNDE_PPI: signde_ppi.open_or_install,
+            SOUND_VIEW: lambda: sound_view.change(self.connection.server_url),
+            SOUND_KEY: sound_view.change_key,
+            SOUND_SYNC: sound_view.change_sync,
             BROWSE_ADDONS_ROW: self._browse_addons,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
@@ -257,6 +265,18 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "info (the OSD's Player info button opens it) and, if chosen above, when playback "
                  "starts. Installed: press OK for its settings. Not installed: press OK to install it "
                  "from signde's repository."),
+            _row(SOUND_VIEW, "Sound view", sound_view.summary(self.connection.server_url),
+                 "During a film, the Sound key shows its sound: a room with each speaker lit by how loud it "
+                 "is, and Atmos and DTS:X objects where the mix puts them. Press it again for full "
+                 "screen, a third time (or Back) to close. Needs Soundstage on the server "
+                 "(github.com/fattykidd/soundstage); On looks for it on the Jellyfin server."),
+            _row(SOUND_KEY, "Sound view key", sound_view.KEY_NAMES[sound_view.key()],
+                 "The remote key that opens the Sound view during playback. F9 on a keyboard always "
+                 "does, as does RunScript(script.jellyelec,soundstage) from a remote's custom commands, "
+                 "and the OSD's Sound button."),
+            _row(SOUND_SYNC, "Sound view sync", f"{sound_view.sync_ms():+d} ms" if sound_view.sync_ms() else "0 ms",
+                 "If the Sound view runs ahead of what you hear (a receiver takes a moment to process "
+                 "the sound), move it later. Watch for a sharp sound, such as a door slam, and match its flash."),
             _row(SUBTITLES, "Subtitles", device_options.subtitles_summary(),
                  "Whether subtitles come on when a video starts. Forced only shows just the lines a "
                  "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "

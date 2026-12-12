@@ -34,6 +34,8 @@ SKIN_TEXTURES = ("jellyelec-pill.png", "jellyelec-white.png", "jellyelec-fade-bo
                  "jellyelec-startcard.png", "jellyelec-startcard-accent.png", "jellyelec-startcard-badge.png",
                  "jellyelec-startcard-badge-hdr.png", "jellyelec-startcard-badge-immersive.png")
 OSD_ICON_PREFIX = "jellyelec-osd-"
+# The Sound view's textures (sound_view.py), copied by their prefix like the OSD's icons.
+SOUND_PREFIX = "jellyelec-sound-"
 FONT_DEFINITIONS = os.path.join(PATCH_DIR, "jellyelec-fonts.xml")
 FONTS_DIR = os.path.join(PATCH_DIR, "fonts")
 FONT_FILE_ENDINGS = (".ttf", ".otf")
@@ -68,7 +70,8 @@ def _patch_windows(skin_dir):
     changed = False
     for name in SKIN_WINDOWS:
         changed = _copy_if_changed(os.path.join(PATCH_DIR, name), os.path.join(skin_dir, "xml", name)) or changed
-    textures = list(SKIN_TEXTURES) + [name for name in os.listdir(MEDIA_DIR) if name.startswith(OSD_ICON_PREFIX)]
+    textures = list(SKIN_TEXTURES) + [name for name in os.listdir(MEDIA_DIR)
+                                      if name.startswith((OSD_ICON_PREFIX, SOUND_PREFIX))]
     media = os.path.join(skin_dir, "media")
     os.makedirs(media, exist_ok=True)
     for name in textures:

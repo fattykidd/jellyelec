@@ -9,8 +9,9 @@ import uuid
 
 import xbmc
 
-from resources.lib import osd_info, player_tracks, popups, track_choice, versions
+from resources.lib import osd_info, player_tracks, popups, sound_view, track_choice, versions
 from resources.lib.start_card import StartCard
+from resources.lib.sound_view import SoundView
 from resources.lib.up_next import EpisodeExtras
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.chapters import STOP, KodiChapter, choose_chapter, jump_to_kodi_chapter
@@ -20,6 +21,7 @@ from resources.lib.key_requests import (
     AUDIO_REQUEST,
     CHAPTERS_REQUEST,
     SKIP_INTRO_REQUEST,
+    SOUND_REQUEST,
     SUBTITLES_REQUEST,
     clear_requests,
     take_request,
@@ -125,6 +127,7 @@ class PlaybackSession:
         self._monitor = xbmc.Monitor()
         self.extras = None  # Up Next and Skip intro, once playing
         self.start_card = None  # the media badge card, once playing
+        self.sound = None  # the Sound view, once playing
         self.tracks = None  # the tracks playing, as last noted (track_choice.playing_tracks())
 
     def run(self, item, url, start_seconds, carried=None):
@@ -144,6 +147,9 @@ class PlaybackSession:
                 track_choice.apply(self.item_id, self.source)
             self.extras = EpisodeExtras(self.client, self.data, self._player)
             self.start_card = StartCard(self.data, self.source)
+            self.sound = SoundView(self.client, self.data, self.source)
+            # The OSD's Sound button shows with the Sound view on.
+            osd_info.set_sound_enabled(sound_view.enabled())
             position, total = self._watch(position)
             if total and position >= total - END_SECONDS:
                 self.extras.ended()
@@ -154,6 +160,9 @@ class PlaybackSession:
                 self.extras.close()
             if self.start_card is not None:
                 self.start_card.close()
+            if self.sound is not None:
+                self.sound.close()
+            osd_info.set_sound_enabled(False)
             osd_info.clear()
             clear_requests()
 
@@ -171,7 +180,12 @@ class PlaybackSession:
                 break
 
             if self._back_pressed():
-                self._show_chapters(position)
+                if self.sound is not None and self.sound.is_open:
+                    # Back closes the Sound view first; the chapters come with the next Back.
+                    self.sound.close()
+                    go_fullscreen(self._monitor)
+                else:
+                    self._show_chapters(position)
                 continue
             self._handle_request(position)
 
@@ -193,8 +207,14 @@ class PlaybackSession:
     # The OSD's buttons, Back and the chapter list ---------------------------------------
 
     def _handle_request(self, position):
-        """Chapters, Audio or Subtitles, picked on the OSD."""
+        """Chapters, Audio, Subtitles or Sound, picked on the OSD or with their keys."""
         request = take_request()
+        if request == SOUND_REQUEST:
+            self._toggle_sound()
+            return
+        if request and self.sound is not None:
+            # A panel over the picture: the Sound view gives way.
+            self.sound.close()
         try:
             if request == CHAPTERS_REQUEST:
                 self._show_chapters(position)
@@ -208,6 +228,14 @@ class PlaybackSession:
                 self.extras.skip_intro()
         except JsonRpcError as error:
             log(f"Couldn't list the tracks: {error}", xbmc.LOGWARNING)
+
+    def _toggle_sound(self):
+        """The Sound view: opened as a corner panel, then full screen, then closed."""
+        if not sound_view.enabled():
+            notify("The Sound view is off: Settings › Picture and Sound › Sound view.")
+            return
+        if self.sound is not None:
+            self.sound.cycle()
 
     def _back_pressed(self):
         """True if Back took Kodi out of full-screen while the video is still playing.

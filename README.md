@@ -56,7 +56,12 @@ tour and how to get started.
 - JellyELEC's own OSD and seek bar: clear logo, badges, progress, chapter name and Ends at, with
   buttons for Chapters, back 10 seconds, Play/Pause, forward 30 seconds, Audio, Subtitles,
   Player info (Kodi's player process info, or signde PPI's overlay when that add-on is
-  installed) and Stop.
+  installed), Sound (with the Sound view on) and Stop.
+- A **Sound view** during playback, with [Soundstage](https://github.com/fattykidd/soundstage)
+  on the server: a room seen from behind the seat, each speaker of the track lit by how loud it
+  is, and Atmos and DTS:X objects where the mix puts them, in step with the picture. The blue
+  key (or F9, the OSD's Sound button, or `RunScript(script.jellyelec,soundstage)`) opens it as a
+  corner panel, then full screen, then closes it. Off until it's turned on in Settings.
 - A **media badge card** when a movie or episode starts: the clear logo, then badges for the
   picture and sound (Dolby Vision and HDR in purple, Atmos and DTS:X in blue) and Ends at, once
   the picture has settled. Settings choose how long it waits and how long it stays, or switch

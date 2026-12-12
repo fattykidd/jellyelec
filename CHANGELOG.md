@@ -2,6 +2,26 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.51
+- The Sound view showed its room and words but no speakers or objects: the skin hid them with
+  a fixed condition, which Kodi keeps over the add-on's own requests to show them. They now
+  start off screen, and the view shows, places and hides them itself.
+
+## 0.1.50
+- The Sound view: during a film, the film's sound drawn over the picture, read by Soundstage
+  on the server (github.com/fattykidd/soundstage). A room seen from behind the seat, with each
+  speaker of the playing track lit by how loud it is, and Atmos and DTS:X objects where the mix
+  puts them, a shadow on the floor under those in the air. Timed by Kodi's own clock, so it
+  keeps step with the picture.
+  - Opens with the blue key (or another set in Settings), F9 on a keyboard, the OSD's new Sound
+    button, or `RunScript(script.jellyelec,soundstage)` from a remote's custom command or home
+    automation. Press again for full screen, again (or Back) to close.
+  - It's drawn in the seek bar's window, so seeking, pausing and every other key work as usual
+    while it's open. It steps aside for the OSD and JellyELEC's panels.
+  - Settings › Picture and Sound: Sound view (Off; On, with Soundstage on the Jellyfin server;
+    or On at another address), Sound view key, and Sound view sync, to move it later to match
+    a receiver's processing.
+
 ## 0.1.49
 - Cast and crew (on details pages and in Search): a person's initials showed faintly through
   their photo, as photos are drawn slightly see-through. The initials now only show when

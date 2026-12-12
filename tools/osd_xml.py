@@ -1,11 +1,14 @@
 """Generates the player windows JellyELEC copies into the skin (skin_patch/): the seek bar
-(DialogSeekBar.xml), the OSD (VideoOSD.xml), the full-screen video window
-(VideoFullScreen.xml) and an empty top bar (Custom_1109_TopBarOverlay.xml).
+(DialogSeekBar.xml, which also holds the Sound view, from sound_xml.py), the OSD
+(VideoOSD.xml), the full-screen video window (VideoFullScreen.xml) and the top bar overlay
+(Custom_1109_TopBarOverlay.xml, the badge card).
 
 Run from anywhere:  python3 tools/osd_xml.py
 """
 
 import pathlib
+
+import sound_xml
 
 SKIN_PATCH = pathlib.Path(__file__).resolve().parent.parent / "script.jellyelec" / "resources" / "skin_patch"
 
@@ -71,6 +74,12 @@ no_title = f"String.IsEmpty({P.format('title')})"
 has_logo = f"!String.IsEmpty({P.format('logo')})"
 no_logo = f"String.IsEmpty({P.format('logo')})"
 
+# When the seek bar itself shows: while seeking or paused, just after a skip, and under the OSD,
+# but not while one of JellyELEC's panels or Kodi's player process info is up.
+SEEK_BAR_SHOWN = (f"[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding"
+                  f" | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty({P.format('panel')})"
+                  f" + !Window.IsVisible(playerprocessinfo)")
+
 seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!--
     JellyELEC's seek bar, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
@@ -81,12 +90,21 @@ seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
     far behind live a rewind has left you.
     Hidden while one of JellyELEC's panels (chapters, audio, subtitles) is open, and while
     Kodi's player process info (the OSD's Player info) is showing, which sits in the same place.
+    The window also holds the Sound view (sound_view.py, tools/sound_xml.py), and stays open
+    while it's on: keys pressed while it shows still reach the player.
 -->
 <window>
-    <visible>Window.IsActive(fullscreenvideo) + [Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty({P.format("panel")}) + !Window.IsVisible(playerprocessinfo)</visible>
+    <visible>Window.IsActive(fullscreenvideo) + [[{SEEK_BAR_SHOWN}] | {sound_xml.SOUND_ON}]</visible>
     <animation effect="fade" time="200">WindowOpen</animation>
     <animation effect="fade" time="200">WindowClose</animation>
     <controls>
+
+{sound_xml.controls()}
+        <!-- The seek bar itself -->
+        <control type="group">
+            <visible>{SEEK_BAR_SHOWN}</visible>
+            <animation effect="fade" time="200">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
 
         <!-- Darkens the bottom of the picture: a fade down to the logo, then nearly solid behind
              the progress and the times, so they read over bright scenes. It stops above the
@@ -190,6 +208,7 @@ seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 {label(560, 852, 800, f"$INFO[{P.format('behind')}]", "JE_LabelBold", "FF00A4DC", LIVE, align="center")}
 {label(1024, 852, 800, f"$INFO[{P.format('live_right')}]", "JE_Label", "FFD5D6DE", LIVE, align="right")}
 
+        </control>
     </controls>
 </window>
 '''
@@ -205,6 +224,9 @@ BUTTONS = [
     (105, "Audio", "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
     (106, "Subtitles", "subtitles", [REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
     (107, "Player info", "info", None, None),
+    # The Sound view (sound_view.py), with it on in Settings.
+    (111, "Sound", "sound", [REQ.format("sound"), "Dialog.Close(videoosd)"],
+     "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))"),
     (108, "Stop", "stop", ["PlayerControl(Stop)"], None),
 ]
 
@@ -256,7 +278,7 @@ for cid, name, icon, actions, visible in BUTTONS:
 
 names = [(101, "Chapters"), (102, "Back 10 seconds"), (109, "Back 30 seconds"), (104, "Forward 30 seconds"),
          (110, "Return to live"), (105, "Audio"),
-         (106, "Subtitles"), (107, "Player info"), (108, "Stop")]
+         (106, "Subtitles"), (107, "Player info"), (111, "Sound"), (108, "Stop")]
 name_labels = "\n".join(label(560, 1018, 800, text, "JE_Label", "FFF2F2F5",
                               f"Control.HasFocus({cid}) + !Window.IsVisible(playerprocessinfo)", align="center", height=40)
                         for cid, text in names)
@@ -268,9 +290,10 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
     JellyELEC's OSD, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
     Opened with OK during full-screen video; the seek bar (DialogSeekBar.xml) shows above it.
     Buttons, left to right: Chapters (when the file has them), back 10 seconds, Play/Pause,
-    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info) and Stop.
+    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info), Sound (the
+    Sound view, when it's on in Settings) and Stop.
     For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
-    Chapters, Audio, Subtitles and Return to live ask JellyELEC to do it (key_requests.py).
+    Chapters, Audio, Subtitles, Sound and Return to live ask JellyELEC to do it (key_requests.py).
     Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
     info over the OSD, and OK hides it again.
     While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).

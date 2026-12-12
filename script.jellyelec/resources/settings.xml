@@ -13,6 +13,14 @@
                  label="Media badges when playback starts (signde PPI needs that add-on)"/>
         <setting id="playback_badges_delay" type="select" values="3|5|8|10|15" default="3"
                  label="Badge card: seconds to wait once the video is playing"/>
+        <setting id="sound_view" type="bool" default="false"
+                 label="Sound view during playback (needs Soundstage on the server)"/>
+        <setting id="soundstage_address" type="text" default=""
+                 label="Soundstage's address (empty: the Jellyfin server, port 8098)"/>
+        <setting id="sound_view_key" type="select" values="blue|red|green|yellow|none" default="blue"
+                 label="Sound view key"/>
+        <setting id="sound_view_sync_ms" type="text" default="0"
+                 label="Sound view sync, in milliseconds (later is positive)"/>
         <setting id="playback_badges_duration" type="select" values="5|10|15|20" default="5"
                  label="Badge card: seconds on screen"/>
     </category>

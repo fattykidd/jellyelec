@@ -9,7 +9,8 @@ IR and CEC remotes, and to remotes that send keyboard keys over Kodi's network c
 There are two:
   - The main key map is always installed. Guide and the page keys do nothing during
     movies and episodes, since nothing is listening then. It also makes OK close the
-    player process info that the OSD's Player info button opens.
+    player process info that the OSD's Player info button opens. With the Sound view on
+    (sound_view.py), its key (blue by default) and F9 open and resize it during playback.
   - The Live TV key map is only installed while a channel is playing, because it takes
     over Up and Down, which skip forward and back in movies.
 """
@@ -24,6 +25,7 @@ from resources.lib.key_requests import (
     CHANNEL_UP_REQUEST,
     GUIDE_REQUEST,
     REQUEST_PROPERTY,
+    SOUND_REQUEST,
 )
 from resources.lib.kodi import log
 
@@ -35,19 +37,33 @@ def _request(value):
     return f"SetProperty({REQUEST_PROPERTY},{value},home)"
 
 
-KEYMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
+def _sound_keys():
+    """The Sound view's keys, with it on: F9, and its remote key unless that's none."""
+    from resources.lib import sound_view
+
+    if not sound_view.enabled():
+        return "", ""
+    keyboard = f"\n            <f9>{_request(SOUND_REQUEST)}</f9>"
+    colour = sound_view.key()
+    remote = f"\n            <{colour}>{_request(SOUND_REQUEST)}</{colour}>" if colour != "none" else ""
+    return keyboard, remote
+
+
+def _keymap():
+    sound_keyboard, sound_remote = _sound_keys()
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!-- Installed by JellyELEC. Changes here are replaced the next time JellyELEC starts. -->
 <keymap>
     <FullscreenVideo>
         <keyboard>
             <g>{_request(GUIDE_REQUEST)}</g>
             <pageup>{_request(CHANNEL_UP_REQUEST)}</pageup>
-            <pagedown>{_request(CHANNEL_DOWN_REQUEST)}</pagedown>
+            <pagedown>{_request(CHANNEL_DOWN_REQUEST)}</pagedown>{sound_keyboard}
         </keyboard>
         <remote>
             <guide>{_request(GUIDE_REQUEST)}</guide>
             <pageplus>{_request(CHANNEL_UP_REQUEST)}</pageplus>
-            <pageminus>{_request(CHANNEL_DOWN_REQUEST)}</pageminus>
+            <pageminus>{_request(CHANNEL_DOWN_REQUEST)}</pageminus>{sound_remote}
         </remote>
     </FullscreenVideo>
     <!-- The OSD's Player info shows Kodi's player process info, which then takes the keys but
@@ -63,6 +79,7 @@ KEYMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
     </playerprocessinfo>
 </keymap>
 """
+
 
 LIVE_TV_KEYMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!-- Installed by JellyELEC while Live TV plays, and removed when it stops. -->
@@ -82,8 +99,9 @@ LIVE_TV_KEYMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
 
 
 def install_keymap():
-    """Write the main key map if it's missing or out of date."""
-    _write(KEYMAP_PATH, KEYMAP)
+    """Write the main key map if it's missing or out of date (as after the Sound view's
+    settings change)."""
+    _write(KEYMAP_PATH, _keymap())
 
 
 def install_live_tv_keymap():
