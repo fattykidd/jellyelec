@@ -65,6 +65,10 @@ SPEAKER_SIZE = 14
 GLOW_SIZE = 110
 OBJECT_SIZE = 84
 SHADOW_SIZE = (34, 11)
+SIZE_STEP = 6  # pixels
+MOVE_PIXELS = 2
+GLOW_STEPS = 8
+TIMING_LOG_SECONDS = 20
 BLUE = "00A4DC"
 PURPLE = "AA5CC3"
 
@@ -179,6 +183,8 @@ class SoundView:
         self._seek_to = None
         self._error = ""
         self._controls = {}
+        self._changes = 0  # calls that changed a control, for the timing in the log
+        self._timing = _Timing()
         self._shown = {}
         self._speakers = None
         self._object_count = 0
@@ -303,9 +309,12 @@ class SoundView:
     def _draw(self):
         """Draws about FRAMES_PER_SECOND times a second, while the seek bar window is open.
 
-        Kodi's controls are only ever used while their window is open, and looked up again each
-        frame: a control kept from before its window closed points at nothing, and using it
-        brings Kodi down."""
+        Kodi's controls are only used while their window is open, and looked up again each time
+        it opens.
+
+        Every change to a control waits its turn with Kodi's own drawing, so a frame changes as
+        little as it can: objects move only when they've moved a couple of pixels, sizes change
+        in steps, and a speaker's glow has a few brightness steps."""
         frame = 1.0 / FRAMES_PER_SECOND
         last_words = 0.0
         missing_since = time.monotonic()
@@ -313,12 +322,14 @@ class SoundView:
         window = None
         while not self._stop.is_set():
             started = time.monotonic()
-            self._controls = {}
             if not xbmc.getCondVisibility(f"Window.IsVisible({SEEK_BAR_WINDOW})"):
                 window = None
             elif window is None:
                 window = self._open_window()
                 if window is not None:
+                    # Controls are only good for this opening of the window: a control kept
+                    # from before it closed points at nothing, and using it brings Kodi down.
+                    self._controls = {}
                     # Every pool image starts hidden and is placed again, whatever was left.
                     self._shown = {}
                     self._speakers = None
@@ -335,8 +346,10 @@ class SoundView:
                 if mode and heard is not None:
                     with self._lock:
                         current = next((w for w in self._windows if w["from"] <= heard < w["to"]), None)
+                    changes_before = self._changes
                     try:
                         counts = self._draw_frame(window, mode, current, heard)
+                        self._timing.add(time.monotonic() - started, self._changes - changes_before)
                     except RuntimeError:
                         counts = None
                         window = None  # gone under us: looked up again next frame
@@ -366,22 +379,34 @@ class SoundView:
         shown = self._shown.setdefault(control_id, {})
         control = self._control(window, control_id)
         if rect is not None:
-            rect = tuple(round(v) for v in rect)
-            if shown.get("rect") != rect:
-                x, y, width, height = rect
-                control.setPosition(x, y)
-                control.setWidth(max(width, 1))
-                control.setHeight(max(height, 1))
-                shown["rect"] = rect
+            x, y, width, height = rect
+            # Sizes change in steps; placed by its centre, so a size step keeps it in place.
+            size = (max(SIZE_STEP, round(width / SIZE_STEP) * SIZE_STEP),
+                    max(SIZE_STEP, round(height / SIZE_STEP) * SIZE_STEP))
+            resized = shown.get("size") != size
+            if resized:
+                control.setWidth(size[0])
+                control.setHeight(size[1])
+                shown["size"] = size
+                self._changes += 2
+            centre = (x + width / 2, y + height / 2)
+            last = shown.get("centre")
+            if resized or last is None or max(abs(centre[0] - last[0]), abs(centre[1] - last[1])) >= MOVE_PIXELS:
+                control.setPosition(round(centre[0] - size[0] / 2), round(centre[1] - size[1] / 2))
+                shown["centre"] = centre
+                self._changes += 1
         if diffuse is not None and shown.get("diffuse") != diffuse:
             control.setColorDiffuse(diffuse)
             shown["diffuse"] = diffuse
+            self._changes += 1
         if label is not None and shown.get("label") != label:
             control.setLabel(label)
             shown["label"] = label
+            self._changes += 1
         if shown.get("visible") != visible:
             control.setVisible(visible)
             shown["visible"] = visible
+            self._changes += 1
 
     def _hide(self, window, control_id):
         if self._shown.get(control_id, {}).get("visible", True):
@@ -433,11 +458,11 @@ class SoundView:
             row = levels["levels"][min(max(index, 0), len(levels["levels"]) - 1)]
         for i, speaker in enumerate(speakers[:SPEAKERS]):
             glow = _loudness(row[i]) if row else 0.0
-            # Levels change in small steps, so the diffuse isn't changed every frame for nothing.
-            glow = round(glow * 20) / 20
+            # A few brightness steps: each change waits its turn with Kodi's drawing.
+            glow = round(glow * GLOW_STEPS) / GLOW_STEPS
             colour = PURPLE if speaker["name"].startswith("LFE") else BLUE
-            self._set(window, SPEAKER_GLOW + 1 + i, visible=glow > 0.04, diffuse=f"{round(230 * glow):02X}{colour}")
-            self._set(window, SPEAKER_DOT + 1 + i, diffuse=f"{round(70 + 170 * glow):02X}E6F0FF")
+            self._set(window, SPEAKER_GLOW + 1 + i, visible=glow > 0, diffuse=f"{round(230 * glow):02X}{colour}")
+            self._set(window, SPEAKER_DOT + 1 + i, diffuse="F0E6F0FF" if glow > 0.5 else "5AE6F0FF")
 
         # The objects.
         places = _objects_at(current.get("objects") if current else None, heard)
@@ -514,3 +539,28 @@ def _objects_at(objects, t):
         else:
             places.append([v + (w - v) * share for v, w in zip(pa, pb)])
     return places
+
+
+class _Timing:
+    """How long frames take to draw, logged now and then: the Sound view is only as lively as
+    Kodi lets it be, and this is how to tell."""
+
+    def __init__(self):
+        self._since = time.monotonic()
+        self._frames = 0
+        self._seconds = 0.0
+        self._slowest = 0.0
+        self._changes = 0
+
+    def add(self, seconds, changes):
+        self._frames += 1
+        self._seconds += seconds
+        self._slowest = max(self._slowest, seconds)
+        self._changes += changes
+        elapsed = time.monotonic() - self._since
+        if elapsed >= TIMING_LOG_SECONDS:
+            log(f"Sound view: {self._frames / elapsed:.1f} frames a second, "
+                f"{1000 * self._seconds / self._frames:.0f} ms a frame on average "
+                f"(slowest {1000 * self._slowest:.0f} ms), "
+                f"{self._changes / self._frames:.0f} changes a frame.")
+            self.__init__()

@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.54
+- The Sound view keeps up with the sound. Each change to the picture waits its turn with
+  Kodi's own drawing, and a frame made around a hundred of them, so the view fell behind and
+  only moved now and then. It now makes a handful: controls are looked up once each time the
+  seek bar opens, objects move only once they've moved a couple of pixels, sizes change in
+  steps, and a speaker's glow has a few brightness steps.
+- How fast the Sound view draws is written to the log every 20 seconds.
+
 ## 0.1.53
 - If Kodi goes down mid-film, Jellyfin is told the playback stopped the next time JellyELEC
   starts, at the last position reported. Before, the server showed the box still playing.
