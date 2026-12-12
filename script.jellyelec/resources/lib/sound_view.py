@@ -55,7 +55,7 @@ OBJECTS = 16
 SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME = 2000, 2100, 2200
 OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
 
-FRAMES_PER_SECOND = 12
+FRAMES_PER_SECOND = 20  # at most: a slow frame just makes the next one later
 AHEAD_SECONDS = 8
 REFILL_BELOW = 4
 REQUEST_TIMEOUT_SECONDS = 20
@@ -69,6 +69,7 @@ SIZE_STEP = 6  # pixels
 MOVE_PIXELS = 2
 GLOW_STEPS = 8
 TIMING_LOG_SECONDS = 20
+MAX_LEAD_SECONDS = 0.25
 BLUE = "00A4DC"
 PURPLE = "AA5CC3"
 
@@ -185,6 +186,7 @@ class SoundView:
         self._controls = {}
         self._changes = 0  # calls that changed a control, for the timing in the log
         self._timing = _Timing()
+        self._last_heard = None
         self._shown = {}
         self._speakers = None
         self._object_count = 0
@@ -333,6 +335,7 @@ class SoundView:
                     # Every pool image starts hidden and is placed again, whatever was left.
                     self._shown = {}
                     self._speakers = None
+                    self._last_heard = None
                     self._hide_all(window)
             if window is None:
                 if not warned and time.monotonic() - missing_since > 5:
@@ -343,6 +346,10 @@ class SoundView:
                 missing_since = time.monotonic()
                 mode = self._mode
                 heard = self._heard()
+                if heard is not None:
+                    # A frame's changes reach the screen over the time it takes to make them, so
+                    # it's drawn for a moment that far ahead.
+                    heard += self._timing.lead()
                 if mode and heard is not None:
                     with self._lock:
                         current = next((w for w in self._windows if w["from"] <= heard < w["to"]), None)
@@ -454,8 +461,16 @@ class SoundView:
                         self._hide(window, base + 1 + i)
         row = None
         if levels and levels["levels"]:
-            index = int((heard - current["from"]) * levels["rate"])
-            row = levels["levels"][min(max(index, 0), len(levels["levels"]) - 1)]
+            # The loudest moment since the last frame, so a short hit between frames still shows.
+            rows = levels["levels"]
+            last = len(rows) - 1
+            index = min(max(int((heard - current["from"]) * levels["rate"]), 0), last)
+            since = self._last_heard if self._last_heard is not None else heard
+            first = min(max(int((since - current["from"]) * levels["rate"]) + 1, 0), index)
+            if index - first > levels["rate"]:
+                first = index  # a seek or a stall: just now
+            row = [max(r[i] for r in rows[first:index + 1]) for i in range(len(rows[index]))]
+        self._last_heard = heard
         for i, speaker in enumerate(speakers[:SPEAKERS]):
             glow = _loudness(row[i]) if row else 0.0
             # A few brightness steps: each change waits its turn with Kodi's drawing.
@@ -545,6 +560,8 @@ class _Timing:
     """How long frames take to draw, logged now and then: the Sound view is only as lively as
     Kodi lets it be, and this is how to tell."""
 
+    _recent = 0.0  # kept across the log lines
+
     def __init__(self):
         self._since = time.monotonic()
         self._frames = 0
@@ -552,7 +569,12 @@ class _Timing:
         self._slowest = 0.0
         self._changes = 0
 
+    def lead(self):
+        """How far ahead to draw: the recent average time a frame takes, within reason."""
+        return min(self._recent, MAX_LEAD_SECONDS)
+
     def add(self, seconds, changes):
+        self._recent = 0.8 * self._recent + 0.2 * seconds
         self._frames += 1
         self._seconds += seconds
         self._slowest = max(self._slowest, seconds)

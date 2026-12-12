@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.55
+- The Sound view draws up to 20 times a second (was 12); a slow frame just makes the next
+  one later.
+- Each frame is drawn for the moment it reaches the screen, ahead by the time frames have
+  been taking to draw.
+- A speaker glows with the loudest moment since the last frame, so short hits between frames
+  still show.
+
 ## 0.1.54
 - The Sound view keeps up with the sound. Each change to the picture waits its turn with
   Kodi's own drawing, and a frame made around a hundred of them, so the view fell behind and
