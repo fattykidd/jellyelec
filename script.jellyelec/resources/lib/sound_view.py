@@ -187,6 +187,7 @@ class SoundView:
         self._changes = 0  # calls that changed a control, for the timing in the log
         self._timing = _Timing()
         self._last_heard = None
+        self._glow = None  # the glow property as last set
         self._shown = {}
         self._speakers = None
         self._object_count = 0
@@ -213,7 +214,7 @@ class SoundView:
             thread.join(timeout=2)
         self._threads = []
         home = xbmcgui.Window(HOME_WINDOW_ID)
-        for name in ("mode", "format", "summary", "note"):
+        for name in ("mode", "format", "summary", "note", "glow"):
             home.clearProperty(PREFIX + name)
         log("Sound view closed.")
 
@@ -237,7 +238,6 @@ class SoundView:
         self._stop = threading.Event()
         self._windows = []
         self._speakers = None
-        self._shown = {}
         self._set_mode(mode)
         self._threads = [threading.Thread(target=self._fetch, daemon=True), threading.Thread(target=self._draw, daemon=True)]
         for thread in self._threads:
@@ -247,7 +247,6 @@ class SoundView:
     def _set_mode(self, mode):
         self._mode = mode
         self._speakers = None  # placed again for the new size
-        self._shown = {}
         xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "mode", mode)
 
     def _playing_stream(self):
@@ -333,10 +332,10 @@ class SoundView:
                     # from before it closed points at nothing, and using it brings Kodi down.
                     self._controls = {}
                     # Every pool image starts hidden and is placed again, whatever was left.
-                    self._shown = {}
                     self._speakers = None
                     self._last_heard = None
-                    self._hide_all(window)
+                    self._glow = None
+                    self._hide_shown(window)
             if window is None:
                 if not warned and time.monotonic() - missing_since > 5:
                     log("The Sound view's part of the seek bar isn't showing (after an update, "
@@ -410,7 +409,7 @@ class SoundView:
             control.setLabel(label)
             shown["label"] = label
             self._changes += 1
-        if shown.get("visible") != visible:
+        if visible is not None and shown.get("visible") != visible:
             control.setVisible(visible)
             shown["visible"] = visible
             self._changes += 1
@@ -419,19 +418,18 @@ class SoundView:
         if self._shown.get(control_id, {}).get("visible", True):
             self._set(window, control_id, visible=False)
 
-    def _hide_all(self, window):
-        for i in range(1, SPEAKERS + 1):
-            for base in (SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME):
-                try:
-                    self._hide(window, base + i)
-                except RuntimeError:
-                    pass
-        for i in range(1, OBJECTS + 1):
-            for base in (OBJECT_DOT, OBJECT_SHADOW):
-                try:
-                    self._hide(window, base + i)
-                except RuntimeError:
-                    pass
+    def _hide_shown(self, window):
+        """Hides what the last opening showed, and forgets where everything was.
+
+        Only what was shown: every change waits its turn with Kodi's drawing, and the rest are
+        hidden already, or still off screen where the skin starts them."""
+        shown = [control_id for control_id, state in self._shown.items() if state.get("visible")]
+        self._shown = {}
+        for control_id in shown:
+            try:
+                self._set(window, control_id, visible=False)
+            except RuntimeError:
+                pass
 
     def _draw_frame(self, window, mode, current, heard):
         """One frame. Returns (sounding objects, speakers) for the words below."""
@@ -450,14 +448,17 @@ class SoundView:
                     dot = SPEAKER_SIZE * nearness * size
                     glow = GLOW_SIZE * nearness * size
                     self._set(window, SPEAKER_DOT + 1 + i, rect=(x - dot / 2, y - dot / 2, dot, dot))
-                    self._set(window, SPEAKER_GLOW + 1 + i, visible=False, rect=(x - glow / 2, y - glow / 2, glow, glow))
+                    # Lit by the skin, from the glow property: never shown or hidden here.
+                    colour = PURPLE if speakers[i]["name"].startswith("LFE") else BLUE
+                    self._set(window, SPEAKER_GLOW + 1 + i, visible=None,
+                              rect=(x - glow / 2, y - glow / 2, glow, glow), diffuse=f"FF{colour}")
                     if mode == FULL and speakers[i]["name"]:
                         self._set(window, SPEAKER_NAME + 1 + i, rect=(x - 40, y + dot / 2 + 2, 80, 26),
                                   label=speakers[i]["name"])
                     else:
                         self._hide(window, SPEAKER_NAME + 1 + i)
                 else:
-                    for base in (SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME):
+                    for base in (SPEAKER_DOT, SPEAKER_NAME):
                         self._hide(window, base + 1 + i)
         row = None
         if levels and levels["levels"]:
@@ -471,13 +472,15 @@ class SoundView:
                 first = index  # a seek or a stall: just now
             row = [max(r[i] for r in rows[first:index + 1]) for i in range(len(rows[index]))]
         self._last_heard = heard
-        for i, speaker in enumerate(speakers[:SPEAKERS]):
-            glow = _loudness(row[i]) if row else 0.0
-            # A few brightness steps: each change waits its turn with Kodi's drawing.
-            glow = round(glow * GLOW_STEPS) / GLOW_STEPS
-            colour = PURPLE if speaker["name"].startswith("LFE") else BLUE
-            self._set(window, SPEAKER_GLOW + 1 + i, visible=glow > 0, diffuse=f"{round(230 * glow):02X}{colour}")
-            self._set(window, SPEAKER_DOT + 1 + i, diffuse="F0E6F0FF" if glow > 0.5 else "5AE6F0FF")
+        # Every speaker's glow in one change: "|3:5|" is speaker 3 at step 5, and the skin
+        # (tools/sound_xml.py) lights each from it. One change rather than one a speaker, as
+        # Kodi only takes one in each gap between its frames.
+        steps = (round(_loudness(row[i]) * GLOW_STEPS) if row else 0 for i in range(len(speakers[:SPEAKERS])))
+        glow = "".join(f"|{i}:{step}|" for i, step in enumerate(steps, start=1) if step)
+        if glow != self._glow:
+            xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "glow", glow)
+            self._glow = glow
+            self._changes += 1
 
         # The objects.
         places = _objects_at(current.get("objects") if current else None, heard)

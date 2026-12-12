@@ -30,9 +30,39 @@ SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME = 2000, 2100, 2200
 OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
 
 
-# The pool's controls start off screen and are shown, placed and hidden by sound_view.py. They
-# have no <visible> of their own: a skin condition would override the add-on's setVisible.
+# The pool's controls start off screen and are placed by sound_view.py. Objects, speakers and
+# names are shown and hidden by it too, so they have no <visible> of their own: a skin
+# condition would override the add-on's setVisible.
 OFF_SCREEN = -200
+
+# How loud each speaker is, as one property for them all: "|3:5|" is speaker 3 at step 5 of
+# GLOW_STEPS (sound_view.py has the same), and a speaker not in it is quiet. Kodi only lets an
+# add-on change one thing on screen in each gap between frames, so the skin lights every
+# speaker from this one change, rather than the add-on changing each glow.
+GLOW = P.format("glow")
+GLOW_STEPS = 8
+GLOW_MOST = 90  # percent, at the loudest
+BRIGHT_FROM = 5  # the speaker itself brightens from this step
+
+
+def glow_image(i):
+    """Speaker i's glow: shown while it sounds, at its step's strength."""
+    fades = "".join(
+        f'\n            <animation effect="fade" start="100" end="{round(GLOW_MOST * step / GLOW_STEPS)}" time="0" '
+        f'condition="String.Contains({GLOW},|{i}:{step}|)">Conditional</animation>'
+        for step in range(1, GLOW_STEPS + 1)
+    )
+    return image(SPEAKER_GLOW + i, "jellyelec-sound-glow.png",
+                 f"\n            <visible>String.Contains({GLOW},|{i}:)</visible>{fades}")
+
+
+def speaker_image(i):
+    """Speaker i itself: dim, and bright while it's loud."""
+    loud = " | ".join(f"String.Contains({GLOW},|{i}:{step}|)" for step in range(BRIGHT_FROM, GLOW_STEPS + 1))
+    return image(SPEAKER_DOT + i, "jellyelec-sound-speaker.png",
+                 f'\n            <colordiffuse>F0E6F0FF</colordiffuse>'
+                 f'\n            <animation effect="fade" start="100" end="37" time="0" '
+                 f'condition="!({loud})">Conditional</animation>')
 
 
 def image(control_id, texture, extra=""):
@@ -93,8 +123,8 @@ def controls():
     """The view's controls, for the seek bar window: hidden unless the view is on, and while
     the OSD is up."""
     groups = "\n".join(layout_group(name, places, name == "full") for name, places in sound_room.LAYOUTS.items())
-    glows = "\n".join(image(SPEAKER_GLOW + i, "jellyelec-sound-glow.png") for i in range(1, SPEAKERS + 1))
-    dots = "\n".join(image(SPEAKER_DOT + i, "jellyelec-sound-speaker.png") for i in range(1, SPEAKERS + 1))
+    glows = "\n".join(glow_image(i) for i in range(1, SPEAKERS + 1))
+    dots = "\n".join(speaker_image(i) for i in range(1, SPEAKERS + 1))
     names = "\n".join(f'''        <control type="label" id="{SPEAKER_NAME + i}">
             <left>{OFF_SCREEN}</left>
             <top>{OFF_SCREEN}</top>

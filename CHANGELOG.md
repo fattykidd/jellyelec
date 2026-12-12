@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.56
+- The skin lights the Sound view's speakers. Kodi only takes one change from an add-on in each
+  gap between its frames, so lighting each speaker took a frame each. Now every speaker's
+  level goes in one property, and the seek bar's skin shows each glow at its strength and
+  brightens a loud speaker by itself: one change a frame for all of them.
+- Opening the Sound view only hides what was shown last time, rather than every image in the
+  pool one by one, so it starts drawing straight away.
+
 ## 0.1.55
 - The Sound view draws up to 20 times a second (was 12); a slow frame just makes the next
   one later.
