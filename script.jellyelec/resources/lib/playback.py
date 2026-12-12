@@ -9,7 +9,9 @@ import uuid
 
 import xbmc
 
-from resources.lib import osd_info, player_tracks, popups, sound_view, track_choice, versions
+from resources.lib import (
+    osd_info, player_tracks, popups, sound_view, track_choice, unfinished_playback, versions,
+)
 from resources.lib.start_card import StartCard
 from resources.lib.sound_view import SoundView
 from resources.lib.up_next import EpisodeExtras
@@ -269,6 +271,11 @@ class PlaybackSession:
         """Tell the server. A failed report is logged but never interrupts playback."""
         ticks = position_seconds * TICKS_PER_SECOND
         ids = (self.item_id, self.media_source_id, self.play_session_id)
+        # Kept on the box too, so a crash mid-film can still be reported next time.
+        if event == "stopped":
+            unfinished_playback.clear()
+        else:
+            unfinished_playback.note(*ids, ticks)
         try:
             if event == "start":
                 self.client.report_playback_start(*ids, ticks)

@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.53
+- If Kodi goes down mid-film, Jellyfin is told the playback stopped the next time JellyELEC
+  starts, at the last position reported. Before, the server showed the box still playing.
+
+## 0.1.52
+- Opening the Sound view a second time could crash Kodi: it held on to the seek bar's controls
+  from before the window closed, and using them brought Kodi down. Controls are now looked up
+  afresh each frame, and only while the seek bar window is open.
+
 ## 0.1.51
 - The Sound view showed its room and words but no speakers or objects: the skin hid them with
   a fixed condition, which Kodi keeps over the add-on's own requests to show them. They now

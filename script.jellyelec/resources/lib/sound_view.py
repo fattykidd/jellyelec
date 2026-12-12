@@ -301,43 +301,58 @@ class SoundView:
     # Drawing --------------------------------------------------------------------------------
 
     def _draw(self):
-        window = self._window()
-        if window is None:
-            log("The Sound view isn't in the seek bar window: restart Kodi to add it.", xbmc.LOGWARNING)
-            return
-        # Every pool image starts hidden, whatever the last time left.
-        self._hide_all(window)
+        """Draws about FRAMES_PER_SECOND times a second, while the seek bar window is open.
+
+        Kodi's controls are only ever used while their window is open, and looked up again each
+        frame: a control kept from before its window closed points at nothing, and using it
+        brings Kodi down."""
         frame = 1.0 / FRAMES_PER_SECOND
         last_words = 0.0
+        missing_since = time.monotonic()
+        warned = False
+        window = None
         while not self._stop.is_set():
             started = time.monotonic()
-            mode = self._mode
-            heard = self._heard()
-            if mode and heard is not None:
-                with self._lock:
-                    current = next((w for w in self._windows if w["from"] <= heard < w["to"]), None)
-                try:
-                    counts = self._draw_frame(window, mode, current, heard)
-                except RuntimeError:
-                    counts = None  # the window closed under us; next frame
-                if time.monotonic() - last_words > 0.5:
-                    self._words(current, counts)
-                    last_words = time.monotonic()
+            self._controls = {}
+            if not xbmc.getCondVisibility(f"Window.IsVisible({SEEK_BAR_WINDOW})"):
+                window = None
+            elif window is None:
+                window = self._open_window()
+                if window is not None:
+                    # Every pool image starts hidden and is placed again, whatever was left.
+                    self._shown = {}
+                    self._speakers = None
+                    self._hide_all(window)
+            if window is None:
+                if not warned and time.monotonic() - missing_since > 5:
+                    log("The Sound view's part of the seek bar isn't showing (after an update, "
+                        "restart Kodi to add it).", xbmc.LOGWARNING)
+                    warned = True
+            else:
+                missing_since = time.monotonic()
+                mode = self._mode
+                heard = self._heard()
+                if mode and heard is not None:
+                    with self._lock:
+                        current = next((w for w in self._windows if w["from"] <= heard < w["to"]), None)
+                    try:
+                        counts = self._draw_frame(window, mode, current, heard)
+                    except RuntimeError:
+                        counts = None
+                        window = None  # gone under us: looked up again next frame
+                    if time.monotonic() - last_words > 0.5:
+                        self._words(current, counts)
+                        last_words = time.monotonic()
             self._stop.wait(max(0.0, frame - (time.monotonic() - started)))
-        self._hide_all(window)
 
-    def _window(self):
-        """The seek bar window, once it has opened with the view's part in it."""
-        monitor = xbmc.Monitor()
-        for _attempt in range(20):
-            try:
-                window = xbmcgui.Window(SEEK_BAR_WINDOW)
-                window.getControl(SPEAKER_GLOW + 1)
-                return window
-            except (RuntimeError, TypeError):
-                if monitor.waitForAbort(0.25) or self._stop.is_set():
-                    return None
-        return None
+    def _open_window(self):
+        """The seek bar window, if the view's part is in it."""
+        try:
+            window = xbmcgui.Window(SEEK_BAR_WINDOW)
+            window.getControl(SPEAKER_GLOW + 1)
+            return window
+        except (RuntimeError, TypeError):
+            return None
 
     def _control(self, window, control_id):
         control = self._controls.get(control_id)

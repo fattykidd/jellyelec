@@ -14,6 +14,7 @@ from resources.lib import (
     setup,
     skin_patch,
     storage,
+    unfinished_playback,
     updater,
 )
 from resources.lib.home import HomeWindow
@@ -54,6 +55,7 @@ def run(splash):
         splash.set_status("")
         if client is None:
             return
+        unfinished_playback.finish(client)
         if closing_steps_due:
             setup.run_after_sign_in()
             closing_steps_due = False
