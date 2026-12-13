@@ -63,7 +63,7 @@ def speaker_image(i):
     return image(SPEAKER_DOT + i, "jellyelec-sound-speaker.png",
                  f'\n            <colordiffuse>F0E6F0FF</colordiffuse>'
                  f'\n            <animation effect="fade" start="100" end="37" time="0" '
-                 f'condition="!({loud})">Conditional</animation>')
+                 f'condition="![{loud}]">Conditional</animation>')
 
 
 def image(control_id, texture, extra=""):

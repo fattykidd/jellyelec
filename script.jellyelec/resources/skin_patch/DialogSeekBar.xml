@@ -573,7 +573,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s1g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2102">
             <left>-200</left>
@@ -582,7 +582,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s2g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2103">
             <left>-200</left>
@@ -591,7 +591,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s3g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2104">
             <left>-200</left>
@@ -600,7 +600,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s4g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2105">
             <left>-200</left>
@@ -609,7 +609,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s5g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2106">
             <left>-200</left>
@@ -618,7 +618,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s6g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2107">
             <left>-200</left>
@@ -627,7 +627,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s7g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2108">
             <left>-200</left>
@@ -636,7 +636,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s8g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2109">
             <left>-200</left>
@@ -645,7 +645,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s9g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2110">
             <left>-200</left>
@@ -654,7 +654,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s10g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2111">
             <left>-200</left>
@@ -663,7 +663,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s11g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2112">
             <left>-200</left>
@@ -672,7 +672,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s12g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2113">
             <left>-200</left>
@@ -681,7 +681,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s13g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2114">
             <left>-200</left>
@@ -690,7 +690,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s14g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2115">
             <left>-200</left>
@@ -699,7 +699,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s15g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2116">
             <left>-200</left>
@@ -708,7 +708,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s16g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2117">
             <left>-200</left>
@@ -717,7 +717,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s17g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2118">
             <left>-200</left>
@@ -726,7 +726,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s18g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2119">
             <left>-200</left>
@@ -735,7 +735,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s19g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2120">
             <left>-200</left>
@@ -744,7 +744,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s20g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2121">
             <left>-200</left>
@@ -753,7 +753,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s21g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2122">
             <left>-200</left>
@@ -762,7 +762,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s22g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2123">
             <left>-200</left>
@@ -771,7 +771,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s23g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2124">
             <left>-200</left>
@@ -780,7 +780,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s24g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2125">
             <left>-200</left>
@@ -789,7 +789,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s25g8.)]">Conditional</animation>
         </control>
         <control type="image" id="2126">
             <left>-200</left>
@@ -798,7 +798,7 @@
             <height>1</height>
             <texture>jellyelec-sound-speaker.png</texture>
             <colordiffuse>F0E6F0FF</colordiffuse>
-            <animation effect="fade" start="100" end="37" time="0" condition="!(String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g8.))">Conditional</animation>
+            <animation effect="fade" start="100" end="37" time="0" condition="![String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g5.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g6.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g7.) | String.Contains(Window(Home).Property(script.jellyelec.sound_glow),s26g8.)]">Conditional</animation>
         </control>
         <control type="label" id="2201">
             <left>-200</left>

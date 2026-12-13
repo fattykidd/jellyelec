@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.59
+- A loud speaker brightens in the Sound view: the skin condition for it grouped with "( )",
+  which Kodi doesn't read (it groups with "[ ]"), and logged an error for every speaker at
+  start.
+
 ## 0.1.58
 - The Sound view's timing in the log says which size it was measuring (corner or full),
   starts a new line when the size changes, and gives how often Kodi itself is drawing the
