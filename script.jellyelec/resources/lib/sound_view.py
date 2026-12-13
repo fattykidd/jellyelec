@@ -68,7 +68,7 @@ SHADOW_SIZE = (34, 11)
 SIZE_STEP = 6  # pixels
 MOVE_PIXELS = 2
 GLOW_STEPS = 8
-TIMING_LOG_SECONDS = 20
+TIMING_LOG_SECONDS = 10
 MAX_LEAD_SECONDS = 0.25
 BLUE = "00A4DC"
 PURPLE = "AA5CC3"
@@ -355,7 +355,7 @@ class SoundView:
                     changes_before = self._changes
                     try:
                         counts = self._draw_frame(window, mode, current, heard)
-                        self._timing.add(time.monotonic() - started, self._changes - changes_before)
+                        self._timing.add(time.monotonic() - started, self._changes - changes_before, mode)
                     except RuntimeError:
                         counts = None
                         window = None  # gone under us: looked up again next frame
@@ -565,7 +565,8 @@ class _Timing:
 
     _recent = 0.0  # kept across the log lines
 
-    def __init__(self):
+    def __init__(self, mode=None):
+        self._mode = mode
         self._since = time.monotonic()
         self._frames = 0
         self._seconds = 0.0
@@ -576,16 +577,27 @@ class _Timing:
         """How far ahead to draw: the recent average time a frame takes, within reason."""
         return min(self._recent, MAX_LEAD_SECONDS)
 
-    def add(self, seconds, changes):
+    def add(self, seconds, changes, mode):
+        """Counts a frame drawn in mode ("corner" or "full"); each size is measured apart."""
+        if mode != self._mode:
+            self._write()
+            self.__init__(mode)
         self._recent = 0.8 * self._recent + 0.2 * seconds
         self._frames += 1
         self._seconds += seconds
         self._slowest = max(self._slowest, seconds)
         self._changes += changes
+        if time.monotonic() - self._since >= TIMING_LOG_SECONDS:
+            self._write()
+            self.__init__(mode)
+
+    def _write(self):
         elapsed = time.monotonic() - self._since
-        if elapsed >= TIMING_LOG_SECONDS:
-            log(f"Sound view: {self._frames / elapsed:.1f} frames a second, "
-                f"{1000 * self._seconds / self._frames:.0f} ms a frame on average "
-                f"(slowest {1000 * self._slowest:.0f} ms), "
-                f"{self._changes / self._frames:.0f} changes a frame.")
-            self.__init__()
+        if self._frames < 2 or elapsed <= 0:
+            return
+        # How often Kodi itself draws the screen: what the skin-lit glows move at.
+        kodi = xbmc.getInfoLabel("System.FPS") or "?"
+        log(f"Sound view ({self._mode}): {self._frames / elapsed:.1f} frames a second, "
+            f"{1000 * self._seconds / self._frames:.0f} ms a frame on average "
+            f"(slowest {1000 * self._slowest:.0f} ms), "
+            f"{self._changes / self._frames:.0f} changes a frame; Kodi drawing at {kodi} fps.")

@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.58
+- The Sound view's timing in the log says which size it was measuring (corner or full),
+  starts a new line when the size changes, and gives how often Kodi itself is drawing the
+  screen. Logged every 10 seconds (was 20).
+
 ## 0.1.57
 - The Sound view's speakers glow again. 0.1.56 marked each speaker's level with "|", which
   a skin condition reads as "or", so no glow ever showed; levels are now marked "s3g5.".
