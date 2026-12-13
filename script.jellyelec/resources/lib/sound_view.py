@@ -53,7 +53,6 @@ SEEK_BAR_WINDOW = 10115
 SPEAKERS = 26
 OBJECTS = 16
 SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME = 2000, 2100, 2200
-OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
 
 FRAMES_PER_SECOND = 20  # at most: a slow frame just makes the next one later
 AHEAD_SECONDS = 8
@@ -63,12 +62,13 @@ REQUEST_TIMEOUT_SECONDS = 20
 SIZES = {FULL: 1.0, CORNER: 0.62}
 SPEAKER_SIZE = 14
 GLOW_SIZE = 110
-OBJECT_SIZE = 84
-SHADOW_SIZE = (34, 11)
 SIZE_STEP = 6  # pixels
 MOVE_PIXELS = 2
-SHADOW_MOVE_PIXELS = 6
-MOVES_PER_FRAME = 3
+# The frame property's places: in steps of PLACE_STEP pixels, PLACE_BITS bits a coordinate,
+# and the skin glides each change over SLIDE_SECONDS. tools/sound_xml.py has the same.
+PLACE_STEP = 2
+PLACE_BITS = 10
+SLIDE_SECONDS = 0.06
 GLOW_STEPS = 8
 TIMING_LOG_SECONDS = 10
 MAX_LEAD_SECONDS = 0.25
@@ -189,7 +189,8 @@ class SoundView:
         self._changes = 0  # calls that changed a control, for the timing in the log
         self._timing = _Timing()
         self._last_heard = None
-        self._glow = None  # the glow property as last set
+        self._frame = None  # the frame property as last set
+        self._places = {}  # each object's last place on screen, and its shadow's
         self._shown = {}
         self._speakers = None
         self._object_count = 0
@@ -216,7 +217,7 @@ class SoundView:
             thread.join(timeout=2)
         self._threads = []
         home = xbmcgui.Window(HOME_WINDOW_ID)
-        for name in ("mode", "format", "summary", "note", "glow"):
+        for name in ("mode", "format", "summary", "note", "frame"):
             home.clearProperty(PREFIX + name)
         log("Sound view closed.")
 
@@ -336,7 +337,7 @@ class SoundView:
                     # Every pool image starts hidden and is placed again, whatever was left.
                     self._speakers = None
                     self._last_heard = None
-                    self._glow = None
+                    self._frame = None
                     self._hide_shown(window)
             if window is None:
                 if not warned and time.monotonic() - missing_since > 5:
@@ -474,52 +475,36 @@ class SoundView:
                 first = index  # a seek or a stall: just now
             row = [max(r[i] for r in rows[first:index + 1]) for i in range(len(rows[index]))]
         self._last_heard = heard
-        # Every speaker's glow in one change: "s3g5." is speaker 3 at step 5, and the skin
-        # (tools/sound_xml.py) lights each from it. One change rather than one a speaker, as
-        # Kodi only takes one in each gap between its frames.
-        steps = (round(_loudness(row[i]) * GLOW_STEPS) if row else 0 for i in range(len(speakers[:SPEAKERS])))
-        glow = "".join(f"s{i}g{step}." for i, step in enumerate(steps, start=1) if step)
-        if glow != self._glow:
-            xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "glow", glow)
-            self._glow = glow
-            self._changes += 1
-
-        # The objects. Each move waits its turn with Kodi's drawing, so a frame makes at most
-        # MOVES_PER_FRAME of them, those furthest from where they should be first: in a busy
-        # scene every object still moves a few times a second, and the frames keep coming.
-        # Sizes stay the same for the view's size, so moving is all there is to do.
+        # Everything that changes, in one change: the frame property, which the skin
+        # (tools/sound_xml.py) lights the speakers and moves the objects from. Kodi only takes
+        # one change from an add-on in each gap between its frames.
+        marks = []
+        for i in range(min(len(speakers), SPEAKERS)):
+            step = round(_loudness(row[i]) * GLOW_STEPS) if row else 0
+            if step:
+                marks.append(f"s{i + 1}g{step}.")
         places = _objects_at(current.get("objects") if current else None, heard)
         sounding = 0
-        dot = OBJECT_SIZE * size
-        shadow = (SHADOW_SIZE[0] * size, SHADOW_SIZE[1] * size)
-        wanted = []  # (control, centre, size, the least move worth making)
         for k in range(OBJECTS):
             place = places[k] if k < len(places) else None
-            if place is None:
-                self._hide(window, OBJECT_DOT + 1 + k)
-                self._hide(window, OBJECT_SHADOW + 1 + k)
-                continue
-            sounding += 1
-            x, y, z = place[0], place[1], place[2]
-            sx, sy, _ = room.point(x, y, z)
-            wanted.append((OBJECT_DOT + 1 + k, (sx, sy), (dot, dot), MOVE_PIXELS))
-            if z > 0.02:
-                gx, gy, _ = room.point(x, y, 0)
-                wanted.append((OBJECT_SHADOW + 1 + k, (gx, gy), shadow, SHADOW_MOVE_PIXELS))
-            else:
-                self._hide(window, OBJECT_SHADOW + 1 + k)
-        moves = []
-        for control_id, (cx, cy), (width, height), least in wanted:
-            shown = self._shown.get(control_id, {})
-            last = shown.get("centre")
-            # Not yet showing: first, whatever else is waiting.
-            distance = float("inf") if last is None or not shown.get("visible") else \
-                max(abs(cx - last[0]), abs(cy - last[1]))
-            if distance >= least:
-                moves.append((distance, control_id, (cx - width / 2, cy - height / 2, width, height)))
-        moves.sort(key=lambda move: move[0], reverse=True)
-        for _, control_id, rect in moves[:MOVES_PER_FRAME]:
-            self._set(window, control_id, rect=rect)
+            # A quiet object keeps its last place, hidden, so it doesn't glide in from elsewhere.
+            last = self._places.setdefault(k, {})
+            if place is not None:
+                sounding += 1
+                x, y, z = place[0], place[1], place[2]
+                last["o"] = room.point(x, y, z)[:2]
+                last["h"] = room.point(x, y, 0)[:2] if z > 0.02 else last.get("h")
+                marks.append(f"o{k + 1}v.")
+                if z > 0.02:
+                    marks.append(f"h{k + 1}v.")
+            for mark in ("o", "h"):
+                if last.get(mark):
+                    marks.append(_place_marks(mark, k + 1, *last[mark]))
+        frame = "".join(marks)
+        if frame != self._frame:
+            xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "frame", frame)
+            self._frame = frame
+            self._changes += 1
         objects = current.get("objects") if current else None
         if objects and objects.get("objects"):
             self._object_count = objects["objects"]
@@ -592,8 +577,9 @@ class _Timing:
         self._changes = 0
 
     def lead(self):
-        """How far ahead to draw: the recent average time a frame takes, within reason."""
-        return min(self._recent, MAX_LEAD_SECONDS)
+        """How far ahead to draw: the recent average time a frame takes, and half the skin's
+        glide between places, within reason."""
+        return min(self._recent + SLIDE_SECONDS / 2, MAX_LEAD_SECONDS)
 
     def add(self, seconds, changes, mode):
         """Counts a frame drawn in mode ("corner" or "full"); each size is measured apart."""
@@ -619,3 +605,12 @@ class _Timing:
             f"{1000 * self._seconds / self._frames:.0f} ms a frame on average "
             f"(slowest {1000 * self._slowest:.0f} ms), "
             f"{self._changes / self._frames:.0f} changes a frame; Kodi drawing at {kodi} fps.")
+
+
+def _place_marks(mark, number, x, y):
+    """A place on screen as the frame property's marks: a mark for each bit set."""
+    out = []
+    for axis, value in (("x", x), ("y", y)):
+        steps = min(max(round(value / PLACE_STEP), 0), (1 << PLACE_BITS) - 1)
+        out.extend(f"{mark}{number}{axis}{bit}." for bit in range(PLACE_BITS) if steps >> bit & 1)
+    return "".join(out)

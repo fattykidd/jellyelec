@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.61
+- The skin moves the Sound view's objects too. Each move from the add-on waited its turn
+  with Kodi's drawing (about 25 ms each), so busy scenes still slowed the full-size view to
+  about 10 frames a second. Now one property a frame carries every speaker's glow and every
+  object's place (as bits, one slide each), and the skin glides objects between places at
+  Kodi's own frame rate: one change a frame, however busy the scene.
+
 ## 0.1.60
 - The full-size Sound view keeps up in busy scenes. Moving objects made 4–6 changes a frame
   there (objects cross more pixels at that size, and their sizes changed as they moved), so

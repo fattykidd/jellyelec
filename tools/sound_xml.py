@@ -27,20 +27,32 @@ SOUND_ON = f"!String.IsEmpty({P.format('mode')})"
 SPEAKERS = 26
 OBJECTS = 16
 SPEAKER_GLOW, SPEAKER_DOT, SPEAKER_NAME = 2000, 2100, 2200
-OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
+# Object sizes, and how big each of the view's sizes draws them. sound_view.py has the same.
+OBJECT_SIZE = 84
+SHADOW_SIZE = (34, 11)
+SIZES = {"full": 1.0, "corner": 0.62}
 
 
-# The pool's controls start off screen and are placed by sound_view.py. Objects, speakers and
-# names are shown and hidden by it too, so they have no <visible> of their own: a skin
-# condition would override the add-on's setVisible.
+# The speakers start off screen and are placed by sound_view.py when the view opens or changes
+# size; it shows and hides speakers and names too, so they have no <visible> of their own (a
+# skin condition would override the add-on's setVisible).
 OFF_SCREEN = -200
 
-# How loud each speaker is, as one property for them all: "s3g5." is speaker 3 at step 5 of
-# GLOW_STEPS (sound_view.py has the same), and a speaker not in it is quiet. ("|" can't mark
-# them: in a skin condition it means "or".) Kodi only lets an add-on change one thing on
-# screen in each gap between frames, so the skin lights every speaker from this one change,
-# rather than the add-on changing each glow.
-GLOW = P.format("glow")
+# Everything that changes while the view is on, as one property, set once a frame. Kodi only
+# lets an add-on change one thing on screen in each gap between its frames, so the skin lights
+# and moves everything from this one change. Marks end in "." ("|" can't: in a skin condition
+# it means "or"), and sound_view.py writes the same:
+#   "s3g5."   speaker 3 glows at step 5 of GLOW_STEPS (a speaker not in it is quiet)
+#   "o3v."    object 3 is sounding; "o3x4." and "o3y4." add bit 4 of its place on screen
+#   "h3v."    object 3's shadow shows; "h3x4.", "h3y4." its place
+# A place is in steps of PLACE_STEP pixels from the screen's top left, one slide per bit, so
+# PLACE_BITS slides take it anywhere; each slide glides over SLIDE_MS, so between frames the
+# objects move smoothly at Kodi's own rate.
+FRAME = P.format("frame")
+GLOW = FRAME
+PLACE_STEP = 2
+PLACE_BITS = 10
+SLIDE_MS = 60
 GLOW_STEPS = 8
 GLOW_MOST = 90  # percent, at the loudest
 BRIGHT_FROM = 5  # the speaker itself brightens from this step
@@ -64,6 +76,45 @@ def speaker_image(i):
                  f'\n            <colordiffuse>F0E6F0FF</colordiffuse>'
                  f'\n            <animation effect="fade" start="100" end="37" time="0" '
                  f'condition="![{loud}]">Conditional</animation>')
+
+
+def mover(mark, i, inside):
+    """A group at the screen's top left that the frame property slides to object i's place."""
+    slides = "".join(
+        f'\n            <animation effect="slide" start="0,0" end="{PLACE_STEP << bit},0" time="{SLIDE_MS}" '
+        f'condition="String.Contains({FRAME},{mark}{i}x{bit}.)">Conditional</animation>'
+        f'\n            <animation effect="slide" start="0,0" end="0,{PLACE_STEP << bit}" time="{SLIDE_MS}" '
+        f'condition="String.Contains({FRAME},{mark}{i}y{bit}.)">Conditional</animation>'
+        for bit in range(PLACE_BITS)
+    )
+    return f'''        <control type="group">
+            <visible>String.Contains({FRAME},{mark}{i}v.)</visible>{slides}
+{inside}
+        </control>'''
+
+
+def centred(texture, width, height, mode):
+    """An image centred on its group's place, for one of the view's sizes."""
+    return f'''            <control type="image">
+                <left>{-round(width / 2)}</left>
+                <top>{-round(height / 2)}</top>
+                <width>{round(width)}</width>
+                <height>{round(height)}</height>
+                <texture>{texture}</texture>
+                <visible>String.IsEqual({P.format("mode")},{mode})</visible>
+            </control>'''
+
+
+def object_group(i):
+    return mover("o", i, "\n".join(
+        centred("jellyelec-sound-object.png", OBJECT_SIZE * scale, OBJECT_SIZE * scale, mode)
+        for mode, scale in SIZES.items()))
+
+
+def shadow_group(i):
+    return mover("h", i, "\n".join(
+        centred("jellyelec-sound-shadow.png", SHADOW_SIZE[0] * scale, SHADOW_SIZE[1] * scale, mode)
+        for mode, scale in SIZES.items()))
 
 
 def image(control_id, texture, extra=""):
@@ -135,8 +186,8 @@ def controls():
             <font>JE_Small</font>
             <textcolor>99C8D2E6</textcolor>
         </control>''' for i in range(1, SPEAKERS + 1))
-    shadows = "\n".join(image(OBJECT_SHADOW + i, "jellyelec-sound-shadow.png") for i in range(1, OBJECTS + 1))
-    objects = "\n".join(image(OBJECT_DOT + i, "jellyelec-sound-object.png") for i in range(1, OBJECTS + 1))
+    shadows = "\n".join(shadow_group(i) for i in range(1, OBJECTS + 1))
+    objects = "\n".join(object_group(i) for i in range(1, OBJECTS + 1))
     return f'''        <!-- The Sound view (sound_view.py, from tools/sound_xml.py): a room seen from behind the
              seat, its speakers lit by how loud they are and its Atmos or DTS:X objects where the
              mix puts them, read by Soundstage on the server. Shown while
@@ -150,7 +201,8 @@ def controls():
 {glows}
 {dots}
 {names}
-        <!-- Objects: a shadow on the floor under each, then the object (sound_view.py) -->
+        <!-- Objects: a shadow on the floor under each, then the object, moved by the frame
+             property (sound_view.py) -->
 {shadows}
 {objects}
         </control>
