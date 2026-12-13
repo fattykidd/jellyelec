@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.60
+- The full-size Sound view keeps up in busy scenes. Moving objects made 4–6 changes a frame
+  there (objects cross more pixels at that size, and their sizes changed as they moved), so
+  frames slowed to 8–10 a second. A frame now makes at most 3 moves, those furthest behind
+  first; objects keep one size for the view's size; and shadows only move once they've moved
+  6 pixels.
+
 ## 0.1.59
 - A loud speaker brightens in the Sound view: the skin condition for it grouped with "( )",
   which Kodi doesn't read (it groups with "[ ]"), and logged an error for every speaker at

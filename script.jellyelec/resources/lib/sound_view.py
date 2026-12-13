@@ -67,6 +67,8 @@ OBJECT_SIZE = 84
 SHADOW_SIZE = (34, 11)
 SIZE_STEP = 6  # pixels
 MOVE_PIXELS = 2
+SHADOW_MOVE_PIXELS = 6
+MOVES_PER_FRAME = 3
 GLOW_STEPS = 8
 TIMING_LOG_SECONDS = 10
 MAX_LEAD_SECONDS = 0.25
@@ -482,9 +484,15 @@ class SoundView:
             self._glow = glow
             self._changes += 1
 
-        # The objects.
+        # The objects. Each move waits its turn with Kodi's drawing, so a frame makes at most
+        # MOVES_PER_FRAME of them, those furthest from where they should be first: in a busy
+        # scene every object still moves a few times a second, and the frames keep coming.
+        # Sizes stay the same for the view's size, so moving is all there is to do.
         places = _objects_at(current.get("objects") if current else None, heard)
         sounding = 0
+        dot = OBJECT_SIZE * size
+        shadow = (SHADOW_SIZE[0] * size, SHADOW_SIZE[1] * size)
+        wanted = []  # (control, centre, size, the least move worth making)
         for k in range(OBJECTS):
             place = places[k] if k < len(places) else None
             if place is None:
@@ -493,15 +501,25 @@ class SoundView:
                 continue
             sounding += 1
             x, y, z = place[0], place[1], place[2]
-            sx, sy, nearness = room.point(x, y, z)
-            dot = OBJECT_SIZE * nearness * size
-            self._set(window, OBJECT_DOT + 1 + k, rect=(sx - dot / 2, sy - dot / 2, dot, dot))
+            sx, sy, _ = room.point(x, y, z)
+            wanted.append((OBJECT_DOT + 1 + k, (sx, sy), (dot, dot), MOVE_PIXELS))
             if z > 0.02:
-                gx, gy, ground = room.point(x, y, 0)
-                width, height = SHADOW_SIZE[0] * ground * size, SHADOW_SIZE[1] * ground * size
-                self._set(window, OBJECT_SHADOW + 1 + k, rect=(gx - width / 2, gy - height / 2, width, height))
+                gx, gy, _ = room.point(x, y, 0)
+                wanted.append((OBJECT_SHADOW + 1 + k, (gx, gy), shadow, SHADOW_MOVE_PIXELS))
             else:
                 self._hide(window, OBJECT_SHADOW + 1 + k)
+        moves = []
+        for control_id, (cx, cy), (width, height), least in wanted:
+            shown = self._shown.get(control_id, {})
+            last = shown.get("centre")
+            # Not yet showing: first, whatever else is waiting.
+            distance = float("inf") if last is None or not shown.get("visible") else \
+                max(abs(cx - last[0]), abs(cy - last[1]))
+            if distance >= least:
+                moves.append((distance, control_id, (cx - width / 2, cy - height / 2, width, height)))
+        moves.sort(key=lambda move: move[0], reverse=True)
+        for _, control_id, rect in moves[:MOVES_PER_FRAME]:
+            self._set(window, control_id, rect=rect)
         objects = current.get("objects") if current else None
         if objects and objects.get("objects"):
             self._object_count = objects["objects"]
