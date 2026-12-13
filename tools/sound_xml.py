@@ -35,10 +35,11 @@ OBJECT_DOT, OBJECT_SHADOW = 3000, 3100
 # condition would override the add-on's setVisible.
 OFF_SCREEN = -200
 
-# How loud each speaker is, as one property for them all: "|3:5|" is speaker 3 at step 5 of
-# GLOW_STEPS (sound_view.py has the same), and a speaker not in it is quiet. Kodi only lets an
-# add-on change one thing on screen in each gap between frames, so the skin lights every
-# speaker from this one change, rather than the add-on changing each glow.
+# How loud each speaker is, as one property for them all: "s3g5." is speaker 3 at step 5 of
+# GLOW_STEPS (sound_view.py has the same), and a speaker not in it is quiet. ("|" can't mark
+# them: in a skin condition it means "or".) Kodi only lets an add-on change one thing on
+# screen in each gap between frames, so the skin lights every speaker from this one change,
+# rather than the add-on changing each glow.
 GLOW = P.format("glow")
 GLOW_STEPS = 8
 GLOW_MOST = 90  # percent, at the loudest
@@ -49,16 +50,16 @@ def glow_image(i):
     """Speaker i's glow: shown while it sounds, at its step's strength."""
     fades = "".join(
         f'\n            <animation effect="fade" start="100" end="{round(GLOW_MOST * step / GLOW_STEPS)}" time="0" '
-        f'condition="String.Contains({GLOW},|{i}:{step}|)">Conditional</animation>'
+        f'condition="String.Contains({GLOW},s{i}g{step}.)">Conditional</animation>'
         for step in range(1, GLOW_STEPS + 1)
     )
     return image(SPEAKER_GLOW + i, "jellyelec-sound-glow.png",
-                 f"\n            <visible>String.Contains({GLOW},|{i}:)</visible>{fades}")
+                 f"\n            <visible>String.Contains({GLOW},s{i}g)</visible>{fades}")
 
 
 def speaker_image(i):
     """Speaker i itself: dim, and bright while it's loud."""
-    loud = " | ".join(f"String.Contains({GLOW},|{i}:{step}|)" for step in range(BRIGHT_FROM, GLOW_STEPS + 1))
+    loud = " | ".join(f"String.Contains({GLOW},s{i}g{step}.)" for step in range(BRIGHT_FROM, GLOW_STEPS + 1))
     return image(SPEAKER_DOT + i, "jellyelec-sound-speaker.png",
                  f'\n            <colordiffuse>F0E6F0FF</colordiffuse>'
                  f'\n            <animation effect="fade" start="100" end="37" time="0" '

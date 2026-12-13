@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.57
+- The Sound view's speakers glow again. 0.1.56 marked each speaker's level with "|", which
+  a skin condition reads as "or", so no glow ever showed; levels are now marked "s3g5.".
+
 ## 0.1.56
 - The skin lights the Sound view's speakers. Kodi only takes one change from an add-on in each
   gap between its frames, so lighting each speaker took a frame each. Now every speaker's

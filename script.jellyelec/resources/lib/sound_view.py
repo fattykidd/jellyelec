@@ -472,11 +472,11 @@ class SoundView:
                 first = index  # a seek or a stall: just now
             row = [max(r[i] for r in rows[first:index + 1]) for i in range(len(rows[index]))]
         self._last_heard = heard
-        # Every speaker's glow in one change: "|3:5|" is speaker 3 at step 5, and the skin
+        # Every speaker's glow in one change: "s3g5." is speaker 3 at step 5, and the skin
         # (tools/sound_xml.py) lights each from it. One change rather than one a speaker, as
         # Kodi only takes one in each gap between its frames.
         steps = (round(_loudness(row[i]) * GLOW_STEPS) if row else 0 for i in range(len(speakers[:SPEAKERS])))
-        glow = "".join(f"|{i}:{step}|" for i, step in enumerate(steps, start=1) if step)
+        glow = "".join(f"s{i}g{step}." for i, step in enumerate(steps, start=1) if step)
         if glow != self._glow:
             xbmcgui.Window(HOME_WINDOW_ID).setProperty(PREFIX + "glow", glow)
             self._glow = glow
