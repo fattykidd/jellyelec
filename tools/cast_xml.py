@@ -135,11 +135,12 @@ def qr(left, top, size, caption, note, visible):
                 <textcolor>{TEXT}</textcolor>
                 <label>{caption[1]}</label>
             </control>
+            <!-- Room for two lines: a note that wraps keeps its second line -->
             <control type="textbox">
-                <left>-40</left>
-                <top>{size + 48}</top>
-                <width>{size + 80}</width>
-                <height>60</height>
+                <left>-30</left>
+                <top>{size + 50}</top>
+                <width>{size + 60}</width>
+                <height>96</height>
                 <align>center</align>
                 <font>JE_Small</font>
                 <textcolor>{MUTED}</textcolor>

@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.63
+- The note under a QR code (on the person card, a title's page and the TMDB key screen) had
+  room for one line, so a note that wrapped lost its second; it now has room for two.
+
 ## 0.1.62
 - **Person card.** Selecting someone in Cast and crew (or a person in search) opens their card:
   photo, their part in the title, born (and died) and where, a short biography, a QR code

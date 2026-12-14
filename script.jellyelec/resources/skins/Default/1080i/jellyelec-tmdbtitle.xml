@@ -458,11 +458,12 @@
                 <textcolor>FFF2F2F5</textcolor>
                 <label>Scan for its TMDB page</label>
             </control>
+            <!-- Room for two lines: a note that wraps keeps its second line -->
             <control type="textbox">
-                <left>-40</left>
-                <top>288</top>
-                <width>320</width>
-                <height>60</height>
+                <left>-30</left>
+                <top>290</top>
+                <width>300</width>
+                <height>96</height>
                 <align>center</align>
                 <font>JE_Small</font>
                 <textcolor>FF8D90A0</textcolor>
