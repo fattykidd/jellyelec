@@ -45,10 +45,26 @@ tour and how to get started.
   subtitle files included); a dot on the button shows something other than the defaults is
   picked.
 - Rows: Seasons, Cast and crew (round headshots), More like this, and Special features.
-- Selecting a studio, genre, director or cast member opens every title in your libraries that
-  shares it, as in Jellyfin's web app.
+- Selecting a studio, genre or director opens every title in your libraries that shares it, as
+  in Jellyfin's web app. Selecting someone in **Cast and crew** opens their person card (below).
 - **Media info** shows the file and every video, audio and subtitle track, including the Dolby
   Vision profile. **Artwork** browses every poster, backdrop, logo and disc Jellyfin has.
+
+### Person card
+- Someone from a title's Cast and crew, or from search: their photo, their part in the title
+  you came from, when and where they were born, a short biography, and a row of their titles in
+  your library (each opens its page, with Play).
+- A QR code for their IMDb page, to read more on your phone.
+- **Look up details again** asks Jellyfin to look the person up with its metadata providers,
+  for people it has little on (it needs an administrator's account). JellyELEC also asks
+  quietly when Jellyfin has nothing at all.
+- Where it comes from: Jellyfin first; then TMDB, with your own key (see
+  [Cast info and TMDB](#cast-info-and-tmdb)); then Wikipedia for a biography. The card says
+  which.
+- **Full filmography** (with a TMDB key): everything they've been in, newest first, filtered by
+  All, Films, Series or In your library. Titles you have are ticked and open their page, ready
+  to play. The rest open a page about them with **Available on**: the streaming services, and
+  places to rent or buy, in your country.
 
 ### Player
 - Direct play only: the original file, streamed from the server with no transcoding. Progress,
@@ -97,8 +113,8 @@ tour and how to get started.
 - Sound and picture are set for the connection: audio passthrough, Dolby Vision mode, LLDV for
   video processors, and p3i's "DV Output Signal Type for Video Processor" (HDR10 4:2:2 12-bit).
 - Setup goes one step at a time, with progress dots and "step 3 of 5".
-- **Settings** is in sections (Picture and Sound, Library, Live TV, This Box, Network and
-  Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it.
+- **Settings** is in sections (Picture and Sound, Library, Cast Info, Live TV, This Box,
+  Network and Sharing, Add-ons and Updates, Account and Power), with the focused setting explained below it.
   It covers all of setup, plus installing add-ons (from a zip, or Kodi's repository browser),
   movie collections, how media details show (badges or text), Live
   TV guide options, remote control from other devices (for the Unfolded Circle Kodi
@@ -116,6 +132,49 @@ tour and how to get started.
 - The box's name is kept across system updates, including on the network (Samba).
 - **Check for updates** installs new add-on releases, and downloads system updates (new p3i
   bases) to install at the next restart, with no reflashing.
+
+## Cast info and TMDB
+
+The person card works with what your Jellyfin server knows, plus Wikipedia. Adding your own
+key from [The Movie Database (TMDB)](https://www.themoviedb.org) adds:
+
+- a **full filmography** for anyone, with what's in your library ticked;
+- biographies, birth details and photos for everyone, including people Jellyfin knows little about;
+- **where to watch** titles you don't have, from JustWatch through TMDB.
+
+**It's free for personal use.** TMDB's API is free for personal, non-commercial use, as long
+as TMDB is credited (JellyELEC does that wherever TMDB's data shows). Each household uses its
+own key: JellyELEC doesn't come with one, so no one else's use can get it switched off. It's
+for watching your own collection at home; using it for a business needs TMDB's commercial
+terms.
+
+### Getting a key
+
+1. Sign up at [themoviedb.org](https://www.themoviedb.org/signup). It's free.
+2. In your account's **Settings**, open **API**, ask for a **Developer** key, and accept the
+   terms. For the application details, saying it's for JellyELEC, a personal media player,
+   is enough.
+3. Copy the **API Read Access Token** (the long one) or the **API Key** (32 characters).
+
+### Putting it in
+
+In JellyELEC, go to **Settings › Cast Info › TMDB key**. The screen shows two QR codes:
+
+- the first opens TMDB's sign-up page on your phone, for steps 1 to 3;
+- the second opens a small page that the box serves on your home network. Paste the key there
+  and press **Send to the TV**.
+
+Or choose **Type it instead** and type it with the remote (the shorter API Key is easier).
+Either way, JellyELEC checks the key with TMDB before keeping it. The phone page only works
+while that screen is open, and its address has a random part, so only someone who can see
+your TV can use it. **Remove the key** takes it out again.
+
+### The other Cast Info settings
+
+- **Biographies from Wikipedia** (on by default): when neither Jellyfin nor TMDB has a
+  biography, the card shows the opening of the person's Wikipedia article, credited.
+- **Where to watch**: the country for **Available on**. Automatic follows the box's Region
+  (This Box › Region).
 
 ## Running on other boxes
 
@@ -166,6 +225,13 @@ and the logs (Settings › This Box › Copy logs to USB).
 - [Inter](https://rsms.me/inter/) and [Outfit](https://github.com/Outfitio/Outfit-Fonts), under
   the SIL Open Font License (licences in `script.jellyelec/resources/skin_patch/fonts/`).
 - Weather from [Open-Meteo](https://open-meteo.com) through Kodi's Open-Meteo weather add-on.
+- Cast info from [TMDB](https://www.themoviedb.org), with each user's own key. This product
+  uses the TMDB API but is not endorsed or certified by TMDB. Where to watch is from
+  [JustWatch](https://www.justwatch.com), through TMDB.
+- Biographies from [Wikipedia](https://www.wikipedia.org), under
+  [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
+- JellyELEC's QR codes follow the layout of Project Nayuki's
+  [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) (MIT).
 
 ## License
 

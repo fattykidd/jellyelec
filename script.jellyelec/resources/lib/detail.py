@@ -1,10 +1,11 @@
 """The detail page for a movie, episode or show.
 
 The top half: clear logo (or title), details with Ends at, resolution and audio badges,
-studio, genre and director chips, and the plot. Picking a chip, or someone in Cast and crew,
-opens every title in your libraries that shares it, as in Jellyfin's web app. Under that, a row of pill buttons: Play or Resume, From start,
-Trailer, Version, Media info and Artwork, then Watched and Favourite toggles, which are saved
-to Jellyfin.
+studio, genre and director chips, and the plot. Picking a chip opens every title in your
+libraries that shares it, as in Jellyfin's web app; someone in Cast and crew opens their person
+card (person_card.py). Under that, a row of pill buttons: Play or Resume, From start, Trailer,
+Version, Media info and Artwork, then Watched and Favourite toggles, which are saved to
+Jellyfin.
 
 The bottom half: rows of Seasons (shows), Cast and crew, More like this and Special features.
 Rows without anything in them hide themselves.
@@ -479,9 +480,21 @@ class DetailWindow(xbmcgui.WindowXML):
         show_titles(self.client, name, lambda: self.client.get_titles_with(**{kind: jellyfin_id}))
 
     def _open_selected_person(self):
+        """The person card: who they are, and their titles in your library."""
         selected = self.getControl(CAST_ROW).getSelectedItem()
-        if selected is not None and selected.getProperty("id"):
-            self._open_titles_with(PERSON, selected.getProperty("id"), selected.getLabel())
+        if selected is None or not selected.getProperty("id"):
+            return
+        from resources.lib.person_card import show_person  # the person card opens detail pages
+
+        person = {
+            "Id": selected.getProperty("id"),
+            "Name": selected.getLabel(),
+            "Type": selected.getProperty("type"),
+            "Role": selected.getProperty("role") if selected.getProperty("type") in ("Actor", "GuestStar") else "",
+            "PrimaryImageTag": selected.getProperty("image_tag"),
+        }
+        title_name = self._item.get("SeriesName") or self._item.get("Name", "")
+        show_person(self.client, person, title_name, backdrop_url(self.client, self._item) or "")
 
     def _open_selected_similar(self):
         selected = self.getControl(SIMILAR_ROW).getSelectedItem()

@@ -15,6 +15,7 @@ from resources.lib import (
     bluetooth_screen,
     box_name,
     build_info,
+    cast_info,
     device_options,
     file_browser,
     log_copy,
@@ -28,6 +29,7 @@ from resources.lib import (
     signde_ppi,
     sound_view,
     start_card,
+    tmdb_key,
     track_choice,
     up_next,
     updater,
@@ -80,6 +82,9 @@ SOUND_VIEW = "sound_view"
 SOUND_KEY = "sound_view_key"
 SOUND_SYNC = "sound_view_sync"
 BROWSE_ADDONS_ROW = "browse_addons_row"
+TMDB_KEY = "tmdb_key"
+WIKIPEDIA = "cast_wikipedia"
+WATCH_REGION = "watch_region"
 SUBTITLES = "subtitles"
 DOLBY_VISION = "dolby_vision"
 GUIDE_CORNER = "guide_corner"
@@ -111,6 +116,7 @@ SECTIONS = (
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
                            SOUND_VIEW, SOUND_KEY, SOUND_SYNC)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
+    ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
@@ -182,6 +188,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             SOUND_KEY: sound_view.change_key,
             SOUND_SYNC: sound_view.change_sync,
             BROWSE_ADDONS_ROW: self._browse_addons,
+            TMDB_KEY: tmdb_key.show_tmdb_key,
+            WIKIPEDIA: cast_info.toggle_wikipedia,
+            WATCH_REGION: self._change_watch_region,
             SUBTITLES: device_options.change_subtitles,
             GUIDE_CORNER: self._change_guide_corner,
             GUIDE_OK: self._change_guide_ok,
@@ -281,6 +290,17 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Whether subtitles come on when a video starts. Forced only shows just the lines a "
                  "film forces on, such as foreign-language dialogue. The OSD's Subtitles button "
                  "changes them for what's playing."),
+            _row(TMDB_KEY, "TMDB key", tmdb_key.summary(),
+                 "Your own free key from The Movie Database adds full filmographies, and bios and "
+                 "photos for everyone, to the person card (select someone in Cast and crew). TMDB's "
+                 "API is free for personal, non-commercial use. Press OK for how to get one: it "
+                 "takes a few minutes, and you can send it from your phone."),
+            _row(WIKIPEDIA, "Biographies from Wikipedia", "On" if cast_info.wikipedia_enabled() else "Off",
+                 "When neither Jellyfin nor TMDB has a biography for someone, the person card shows "
+                 "the opening of their Wikipedia article, credited."),
+            _row(WATCH_REGION, "Where to watch", cast_info.region_summary(),
+                 "The country whose streaming services, and places to rent or buy, are shown for "
+                 "titles you don't have (with a TMDB key). Automatic follows the box's Region."),
             _row(GUIDE_CORNER, "Live TV guide: live picture", xbmcaddon.Addon().getSetting(GUIDE_CORNER_SETTING),
                  "Which top corner the live picture sits in while the guide is open."),
             _row(NEXT_EPISODE, "Play next episode", up_next.countdown_summary(),
@@ -406,6 +426,20 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
 
     def _change_guide_ok(self):
         _toggle_setting(GUIDE_OK_SETTING, GUIDE_OK_ACTIONS)
+
+    def _change_watch_region(self):
+        countries = cast_info.countries()
+        if not countries:
+            popups.ok("Where to watch", "Where to watch needs a TMDB key (the row above), and a "
+                      "connection to TMDB.")
+            return
+        labels = ["Automatic (the box's Region)"] + [name for _code, name in countries]
+        current = xbmcaddon.Addon().getSetting(cast_info.REGION_SETTING).strip().upper()
+        codes = [code for code, _name in countries]
+        preselect = codes.index(current) + 1 if current in codes else 0
+        choice = popups.select("Where to watch", labels, preselect=preselect)
+        if choice >= 0:
+            cast_info.set_region("" if choice == 0 else codes[choice - 1])
 
     def _toggle_remote_control(self):
         if not remote_control.set_enabled(not remote_control.is_enabled()):

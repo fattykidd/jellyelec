@@ -2,6 +2,19 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.62
+- **Person card.** Selecting someone in Cast and crew (or a person in search) opens their card:
+  photo, their part in the title, born (and died) and where, a short biography, a QR code
+  for their IMDb page, and their titles in your library. Look up details again asks Jellyfin
+  to look them up (with an administrator's account).
+- **Full filmography and where to watch,** with your own free TMDB key: everything someone has
+  been in, with what you have ticked (it opens the title's page, ready to play), and for the
+  rest, a page with the streaming services and places to rent or buy in your country.
+- **Settings › Cast Info:** TMDB key (a screen explaining how to get a free key, with QR codes
+  to sign up and to send the key from a phone), Biographies from Wikipedia, and Where to watch.
+- README: a Cast info and TMDB section, on getting and adding a key, and that TMDB is free for
+  personal use.
+
 ## 0.1.61
 - The skin moves the Sound view's objects too. Each move from the add-on waited its turn
   with Kodi's drawing (about 25 ms each), so busy scenes still slowed the full-size view to

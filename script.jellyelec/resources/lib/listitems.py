@@ -105,6 +105,8 @@ def person_item(client, person):
     item = xbmcgui.ListItem(label=name, offscreen=True)
     item.setProperty("id", person.get("Id", ""))
     item.setProperty("initials", initials(name))
+    item.setProperty("type", person.get("Type", ""))
+    item.setProperty("image_tag", person.get("PrimaryImageTag") or "")
     if person.get("Type") in ("Actor", "GuestStar"):
         item.setProperty("role", person.get("Role") or "")
     else:

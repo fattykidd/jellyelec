@@ -19,6 +19,10 @@ class JellyfinError(Exception):
     """Something went wrong talking to the server."""
 
 
+class NotAllowed(JellyfinError):
+    """The signed-in user isn't allowed to do that (it needs an administrator)."""
+
+
 class ServerUnreachable(JellyfinError):
     """The server could not be reached at all."""
 
@@ -145,15 +149,15 @@ class JellyfinClient:
         extra = {"CollapseBoxSetItems": "true" if group_collections else "false"}
         return self._get_items(library_id, item_type, sort_by="SortName", extra=extra)
 
-    def get_titles_with(self, genre_id=None, studio_id=None, person_id=None):
+    def get_titles_with(self, genre_id=None, studio_id=None, person_id=None, newest_first=False):
         """Every movie and show, across all libraries, with a genre, from a studio, or with a
-        person in its cast or crew, A to Z. Give one of the three."""
+        person in its cast or crew, A to Z (or newest first). Give one of the three."""
         params = {
             "Recursive": "true",
             "IncludeItemTypes": "Movie,Series",
-            "SortBy": "SortName",
-            "SortOrder": "Ascending",
-            "Fields": "Overview",
+            "SortBy": "PremiereDate,SortName" if newest_first else "SortName",
+            "SortOrder": "Descending" if newest_first else "Ascending",
+            "Fields": "Overview,ProviderIds",
             "ImageTypeLimit": 1,
             "EnableImageTypes": "Primary,Backdrop,Logo,Thumb",
         }
@@ -283,6 +287,18 @@ class JellyfinClient:
     def get_item(self, item_id):
         """Full details of one item, including its files and their audio and video tracks."""
         return self._request("GET", f"/Users/{self.user_id}/Items/{item_id}")
+
+    def refresh_item(self, item_id):
+        """Ask Jellyfin to look an item (or person) up again with its metadata providers, such
+        as TMDB, filling in what's missing. It happens in the background on the server.
+        Needs an administrator's account."""
+        query = urllib.parse.urlencode({
+            "metadataRefreshMode": "FullRefresh",
+            "imageRefreshMode": "FullRefresh",
+            "replaceAllMetadata": "false",
+            "replaceAllImages": "false",
+        })
+        self._request("POST", f"/Items/{item_id}/Refresh?{query}")
 
     def get_special_features(self, item_id):
         """The item's extras: behind the scenes, deleted scenes, featurettes and so on."""
@@ -500,6 +516,8 @@ class JellyfinClient:
         except urllib.error.HTTPError as error:
             if error.code == 401:
                 raise AuthenticationFailed("The server rejected the sign-in.") from error
+            if error.code == 403:
+                raise NotAllowed(f"The server doesn't allow this user to do {path}.") from error
             raise JellyfinError(f"The server returned HTTP {error.code} for {path}.") from error
         except (urllib.error.URLError, OSError) as error:
             raise ServerUnreachable(f"Could not reach {self.server_url}.") from error

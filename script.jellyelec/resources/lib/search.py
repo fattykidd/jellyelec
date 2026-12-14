@@ -377,10 +377,10 @@ class SearchWindow(xbmcgui.WindowXML):
                 # Not on yet: open the guide on its channel.
                 show_live_tv(self.client, focus_channel_id=data.get("ChannelId"))
         elif kind == "Person":
-            from resources.lib.library import show_titles
+            from resources.lib.person_card import show_person
 
-            person_id = data["Id"]
-            show_titles(self.client, data.get("Name", ""), lambda: self.client.get_titles_with(person_id=person_id))
+            show_person(self.client, {"Id": data["Id"], "Name": data.get("Name", ""),
+                                      "PrimaryImageTag": (data.get("ImageTags") or {}).get("Primary")})
         else:
             from resources.lib.detail import show_details
 

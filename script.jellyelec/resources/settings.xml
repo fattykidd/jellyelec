@@ -24,6 +24,14 @@
         <setting id="playback_badges_duration" type="select" values="5|10|15|20" default="5"
                  label="Badge card: seconds on screen"/>
     </category>
+    <category label="Cast info">
+        <setting id="tmdb_key" type="text" default="" option="hidden"
+                 label="TMDB key (your own, free for personal use)"/>
+        <setting id="cast_wikipedia" type="bool" default="true"
+                 label="Biographies from Wikipedia, when Jellyfin and TMDB have none"/>
+        <setting id="watch_region" type="text" default=""
+                 label="Where to watch: country code (empty: Kodi's region)"/>
+    </category>
     <category label="Live TV">
         <setting id="guide_video_corner" type="select" values="Top right|Top left" default="Top right"
                  label="Guide: corner for the live picture"/>
