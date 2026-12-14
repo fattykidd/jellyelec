@@ -310,6 +310,7 @@ person = window(
 
 # The full filmography ---------------------------------------------------------------------
 
+TMDB_BADGE = 136  # wide enough for "TMDB" in JE_TitleSmall, with room either side
 COLUMNS = 8
 CELL_W = (1920 - 2 * LEFT + 24) // COLUMNS  # 213
 CELL_H = 388
@@ -457,12 +458,12 @@ filmography = window(
         </control>
 ''' + label(LEFT + 124, 62, 1000, 28, "Full filmography", font="JE_Kicker", colour=LILAC)
     + label(LEFT + 124, 88, 1100, 64, "$INFO[Window.Property(name)]", font="JE_Headline", colour="FFFFFFFF")
-    + label(1100, 84, 1920 - LEFT - 1100 - 104, 32, "Data and images from", font="JE_Small", colour=MUTED,
+    + label(1000, 84, 1920 - LEFT - 1000 - TMDB_BADGE - 14, 32, "Data and images from", font="JE_Small", colour=MUTED,
             extra="            <align>right</align>\n")
     + f'''        <control type="button">
-            <left>{1920 - LEFT - 92}</left>
+            <left>{1920 - LEFT - TMDB_BADGE}</left>
             <top>78</top>
-            <width>92</width>
+            <width>{TMDB_BADGE}</width>
             <height>44</height>
             <align>center</align>
             <aligny>center</aligny>

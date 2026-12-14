@@ -54,9 +54,9 @@
             <label>$INFO[Window.Property(name)]</label>
         </control>
         <control type="label">
-            <left>1100</left>
+            <left>1000</left>
             <top>84</top>
-            <width>596</width>
+            <width>650</width>
             <height>32</height>
             <font>JE_Small</font>
             <textcolor>FF8D90A0</textcolor>
@@ -64,9 +64,9 @@
             <align>right</align>
         </control>
         <control type="button">
-            <left>1708</left>
+            <left>1664</left>
             <top>78</top>
-            <width>92</width>
+            <width>136</width>
             <height>44</height>
             <align>center</align>
             <aligny>center</aligny>

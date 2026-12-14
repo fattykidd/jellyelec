@@ -2,6 +2,9 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.65
+- The TMDB badge at the top of a filmography was too narrow and showed "TM..."; it's wider.
+
 ## 0.1.64
 - Settings › Cast Info › TMDB key opens its screen. It opened as a full window, which Kodi
   put behind Settings (a dialog), so nothing seemed to happen; it's a dialog now, like the
