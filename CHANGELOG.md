@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.64
+- Settings › Cast Info › TMDB key opens its screen. It opened as a full window, which Kodi
+  put behind Settings (a dialog), so nothing seemed to happen; it's a dialog now, like the
+  other screens Settings opens.
+
 ## 0.1.63
 - The note under a QR code (on the person card, a title's page and the TMDB key screen) had
   room for one line, so a note that wrapped lost its second; it now has room for two.

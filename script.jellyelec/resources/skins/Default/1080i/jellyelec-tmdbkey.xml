@@ -9,6 +9,14 @@
     <defaultcontrol always="true">900</defaultcontrol>
     <backgroundcolor>0xFF0B0C11</backgroundcolor>
     <controls>
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF0B0C11</colordiffuse>
+        </control>
         <control type="label">
             <left>120</left>
             <top>72</top>

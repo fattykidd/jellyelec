@@ -49,7 +49,8 @@ def check_key(key):
         return False, "Couldn't reach TMDB to check the key. Check the box's internet connection and try again."
 
 
-class TmdbKeyWindow(xbmcgui.WindowXML):
+class TmdbKeyWindow(xbmcgui.WindowXMLDialog):
+    """A dialog, as it opens over Settings (itself a dialog): a full window would open behind it."""
 
     _form = None
     _loaded = False

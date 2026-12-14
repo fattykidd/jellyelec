@@ -620,7 +620,17 @@ tmdb_key = window(
       900  the buttons: 901 Type it instead, 902 Remove the key, 903 Done
     The status line and QR codes are filled by tmdb_key.py through window properties.''',
     900,
-    label(LEFT, 72, 1400, 72, "TMDB key", font="JE_Headline", colour="FFFFFFFF")
+    # It opens over Settings as a dialog, so it paints its own background.
+    f'''        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>1080</height>
+            <texture>jellyelec-white.png</texture>
+            <colordiffuse>FF0B0C11</colordiffuse>
+        </control>
+'''
+    + label(LEFT, 72, 1400, 72, "TMDB key", font="JE_Headline", colour="FFFFFFFF")
     + label(LEFT, 150, 1400, 34, "$INFO[Window.Property(current)]", font="JE_Label", colour=SOFT)
     + f'''        <control type="textbox">
             <left>{LEFT}</left>
