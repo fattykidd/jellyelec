@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.66
+- The TMDB key screen's explanation lost its last line, and the note under the second QR code
+  its third: the text has room for all its lines now, and the note is shorter.
+
 ## 0.1.65
 - The TMDB badge at the top of a filmography was too narrow and showed "TM..."; it's wider.
 

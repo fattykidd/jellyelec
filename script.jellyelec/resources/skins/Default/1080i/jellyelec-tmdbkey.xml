@@ -38,24 +38,24 @@
         <control type="textbox">
             <left>120</left>
             <top>216</top>
-            <width>1040</width>
-            <height>110</height>
+            <width>1100</width>
+            <height>172</height>
             <font>JE_Body</font>
             <textcolor>FFD5D6DE</textcolor>
             <label>With a key, the person card adds a full filmography, bios and photos for everyone, and where to watch titles you don't have. TMDB's API is free for personal, non-commercial use, as long as TMDB is credited. Each household uses its own key: JellyELEC doesn't come with one.</label>
         </control>
         <control type="textbox">
             <left>120</left>
-            <top>350</top>
-            <width>1040</width>
-            <height>290</height>
+            <top>408</top>
+            <width>1100</width>
+            <height>336</height>
             <font>JE_Body</font>
             <textcolor>FFF2F2F5</textcolor>
             <label>1.  Scan the first code, or go to themoviedb.org on any device, and sign up (it's free).[CR]2.  In your account's Settings, open API, ask for a Developer key, and accept the terms. For the application, say it's for JellyELEC, a personal media player.[CR]3.  Copy the API Read Access Token (or the shorter API Key).[CR]4.  Scan the second code and paste it there, or choose Type it instead (the shorter API Key is easier to type).</label>
         </control>
         <control type="label">
             <left>120</left>
-            <top>670</top>
+            <top>760</top>
             <width>1400</width>
             <height>34</height>
             <font>JE_LabelBold</font>
@@ -65,7 +65,7 @@
 
         <control type="grouplist" id="900">
             <left>120</left>
-            <top>730</top>
+            <top>818</top>
             <width>1100</width>
             <height>64</height>
             <orientation>horizontal</orientation>
@@ -191,7 +191,7 @@
                 <align>center</align>
                 <font>JE_Small</font>
                 <textcolor>FF8D90A0</textcolor>
-                <label>From a phone on the same network as this box</label>
+                <label>From a phone on your home network</label>
             </control>
         </control>
         <control type="label">

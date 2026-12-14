@@ -612,6 +612,7 @@ title_page = window(
 
 
 # The TMDB key screen ------------------------------------------------------------------------
+# JE_Body lines are about 41 pixels apart, so its text boxes are sized in whole lines of that.
 
 KEY_QR = 240
 
@@ -636,26 +637,26 @@ tmdb_key = window(
     + f'''        <control type="textbox">
             <left>{LEFT}</left>
             <top>216</top>
-            <width>1040</width>
-            <height>110</height>
+            <width>1100</width>
+            <height>172</height>
             <font>JE_Body</font>
             <textcolor>{SOFT}</textcolor>
             <label>With a key, the person card adds a full filmography, bios and photos for everyone, and where to watch titles you don't have. TMDB's API is free for personal, non-commercial use, as long as TMDB is credited. Each household uses its own key: JellyELEC doesn't come with one.</label>
         </control>
         <control type="textbox">
             <left>{LEFT}</left>
-            <top>350</top>
-            <width>1040</width>
-            <height>290</height>
+            <top>408</top>
+            <width>1100</width>
+            <height>336</height>
             <font>JE_Body</font>
             <textcolor>{TEXT}</textcolor>
             <label>1.  Scan the first code, or go to themoviedb.org on any device, and sign up (it's free).[CR]2.  In your account's Settings, open API, ask for a Developer key, and accept the terms. For the application, say it's for JellyELEC, a personal media player.[CR]3.  Copy the API Read Access Token (or the shorter API Key).[CR]4.  Scan the second code and paste it there, or choose Type it instead (the shorter API Key is easier to type).</label>
         </control>
-''' + label(LEFT, 670, 1400, 34, "$INFO[Window.Property(status)]", font="JE_LabelBold", colour=PURPLE)
+''' + label(LEFT, 760, 1400, 34, "$INFO[Window.Property(status)]", font="JE_LabelBold", colour=PURPLE)
     + f'''
         <control type="grouplist" id="900">
             <left>{LEFT}</left>
-            <top>730</top>
+            <top>818</top>
             <width>1100</width>
             <height>64</height>
             <orientation>horizontal</orientation>
@@ -667,7 +668,7 @@ tmdb_key = window(
 ''' + qr(1300, 216, KEY_QR, ("$INFO[Window.Property(signup_qr)]", "1. Sign up at TMDB"), "themoviedb.org",
          "!String.IsEmpty(Window.Property(signup_qr))")
     + qr(1300 + KEY_QR + 60, 216, KEY_QR, ("$INFO[Window.Property(send_qr)]", "2. Send your key"),
-         "From a phone on the same network as this box", "!String.IsEmpty(Window.Property(send_qr))")
+         "From a phone on your home network", "!String.IsEmpty(Window.Property(send_qr))")
     + label(LEFT, 1020, 1680, 30, "This product uses the TMDB API but is not endorsed or certified by TMDB.",
             font="JE_Small", colour=MUTED),
 )
