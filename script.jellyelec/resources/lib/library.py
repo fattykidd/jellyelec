@@ -17,7 +17,7 @@ from resources.lib.detail import show_details
 from resources.lib.formatting import clock_text
 from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
 from resources.lib.listitems import backdrop_url, media_item, poster_url
-from resources.lib import media_details
+from resources.lib import film_collections, media_details
 
 # Control IDs, matching jellyelec-library.xml.
 POSTER_GRID = 500
@@ -138,7 +138,9 @@ class LibraryWindow(xbmcgui.WindowXML):
         if self.fetch is not None:
             return self.fetch()
         if self.item_type == COLLECTION:
-            return self.client.get_collection_items(self.library_id)
+            items = self.client.get_collection_items(self.library_id)
+            film_collections.remember(self.library_id, self.library_name, items)  # for Up Next
+            return items
         group = self.item_type == MOVIE and xbmcaddon.Addon().getSettingBool(GROUP_COLLECTIONS_SETTING)
         return self.client.get_library_items(self.library_id, self.item_type, group_collections=group)
 

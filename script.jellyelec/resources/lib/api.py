@@ -223,6 +223,16 @@ class JellyfinClient:
             collection_id, item_type=None, sort_by="PremiereDate,SortName", recursive=False
         )
 
+    def get_collections(self):
+        """Every movie collection, with the TMDB IDs Jellyfin made them from."""
+        query = urllib.parse.urlencode({
+            "IncludeItemTypes": "BoxSet",
+            "Recursive": "true",
+            "Fields": "ProviderIds",
+            "EnableImages": "false",
+        })
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
     def get_next_up(self, series_id):
         """The next episode to watch in a show, or None if there isn't one."""
         items = self._get_shows_items("/Shows/NextUp", SeriesId=series_id, Limit=1)

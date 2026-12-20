@@ -90,6 +90,14 @@ tour and how to get started.
   has them.
 - The next episode keeps the audio and subtitles the last one played with (same language, and
   forced, hearing impaired or commentary alike), unless that's turned off in Settings.
+- **Up Next for films in a collection:** when the credits of a film in a movie collection start,
+  the card offers the next film in the collection, in release order, with the same countdown,
+  so a marathon carries on by itself. It follows the collection you opened the film from, or
+  else the one Jellyfin made from TMDB's. A film you've started resumes where you left it.
+  The credits start where Intro Skipper marks them (turn on its scanning of movies), or at a
+  chapter named for them; otherwise a set time before the end (Settings › Library › Film
+  credits, when not marked; 6 minutes to start with). Turn it off with **Play next film in a
+  collection**.
 
 ### Live TV
 - Channel list with what's on now and next, from Jellyfin's Live TV.

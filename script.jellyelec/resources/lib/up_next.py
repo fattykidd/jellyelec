@@ -1,10 +1,16 @@
-"""Up Next and Skip intro, for episodes.
+"""Up Next and Skip intro, for episodes, and Up Next for films in a collection.
 
 Up Next is a card over the end of an episode: the next episode, a countdown, Play now and Hide.
 It appears where Intro Skipper says the credits start, or else CARD_FALLBACK_SECONDS before
 the end. When the countdown runs out (Settings > Library > Play next episode, 10 to 30
 seconds, or Off) the next episode starts; Play now starts it at once; Hide, or Back, lets the
 episode play to its end and stop there.
+
+A film in a movie collection gets the same card, for the next film in the collection (with
+Settings > Library > Play next film in a collection on; film_collections.py finds it). It
+appears where Intro Skipper says the credits start, or at a chapter named for the credits, or
+else the minutes set in Settings > Library > Film credits, when not marked before the end. A
+next film that was started before carries on where it was left (Resume now).
 
 Skip intro is a button over Intro Skipper's intro, for SKIP_BUTTON_SECONDS. OK jumps past the
 intro. Back hides it; any other key hides it and opens the OSD, which has its own Skip intro
@@ -21,9 +27,9 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import osd_info
-from resources.lib.api import JellyfinError
-from resources.lib.formatting import episode_heading, runtime_text
+from resources.lib import film_collections, osd_info
+from resources.lib.api import TICKS_PER_SECOND, JellyfinError
+from resources.lib.formatting import episode_heading, format_time, runtime_text
 from resources.lib.kodi import ADDON_PATH, log
 
 # Control IDs, matching jellyelec-upnext.xml and jellyelec-skipintro.xml
@@ -38,14 +44,26 @@ COUNTDOWN_SETTING = "next_episode_countdown"
 COUNTDOWN_CHOICES = ("10", "15", "20", "25", "30", "Off")
 DEFAULT_COUNTDOWN = "15"
 
-# Without Intro Skipper's credits marker, the card shows this long before the end.
+# Without Intro Skipper's credits marker, the card shows this long before an episode's end.
 CARD_FALLBACK_SECONDS = 30
+
+# Add-on settings for films: Up Next for the next film in a collection, on or off; and how many
+# minutes before the end the card shows when nothing marks where the credits start.
+NEXT_FILM_SETTING = "next_film"
+FILM_CREDITS_SETTING = "film_credits_minutes"
+FILM_CREDITS_CHOICES = ("3", "4", "5", "6", "8", "10")
+DEFAULT_FILM_CREDITS = "6"
+# A chapter that starts the credits: its name has one of these in it, and it starts in the
+# last CREDITS_CHAPTER_SHARE of the film (an early "Credits" chapter is the opening titles).
+CREDITS_CHAPTER_WORDS = ("credit", "end titles", "closing titles")
+CREDITS_CHAPTER_SHARE = 0.25
 # Skip intro shows this long, then hides (the OSD keeps a Skip intro button).
 SKIP_BUTTON_SECONDS = 10
 # Neither shows if there's less than this left of the intro.
 MIN_INTRO_LEFT_SECONDS = 2
 
 THUMB_WIDTH = 640
+UP_NEXT_XML = {"Episode": "jellyelec-upnext.xml", "Movie": "jellyelec-upnext-film.xml"}
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 OK_ACTIONS = (xbmcgui.ACTION_SELECT_ITEM,)
 
@@ -62,6 +80,29 @@ def countdown_summary():
     return "Off" if value == "Off" else f"After {value} seconds"
 
 
+def next_film_enabled():
+    return xbmcaddon.Addon().getSettingBool(NEXT_FILM_SETTING)
+
+
+def toggle_next_film():
+    addon = xbmcaddon.Addon()
+    addon.setSettingBool(NEXT_FILM_SETTING, not addon.getSettingBool(NEXT_FILM_SETTING))
+
+
+def film_credits_setting():
+    """Film credits, when not marked: minutes before the end, "3" to "10"."""
+    value = xbmcaddon.Addon().getSetting(FILM_CREDITS_SETTING)
+    return value if value in FILM_CREDITS_CHOICES else DEFAULT_FILM_CREDITS
+
+
+def film_credits_summary():
+    return f"{film_credits_setting()} minutes before the end"
+
+
+def film_credits_labels():
+    return [(f"{value} minutes before the end", "") for value in FILM_CREDITS_CHOICES]
+
+
 def countdown_labels():
     """The setting's choices, as the picker shows them, in COUNTDOWN_CHOICES' order."""
     return [("Off: wait for Play now", "") if value == "Off" else (f"After {value} seconds", "")
@@ -69,15 +110,18 @@ def countdown_labels():
 
 
 class EpisodeExtras:
-    """Up Next and Skip intro for one playing episode. Call update() as it plays, and close()
-    when it ends. play_next is True when the next episode should start."""
+    """Up Next and Skip intro for one playing episode, or Up Next for a film in a collection.
+    Call update() as it plays, and close() when it ends. play_next is True when the next
+    episode (or film) should start, from next_start seconds."""
 
     def __init__(self, client, data, player):
         self.client = client
         self.data = data
         self.player = player
         self.play_next = False
-        self.next_episode = None
+        self.next_episode = None  # the next episode, or film
+        self.next_start = 0  # where to start it, in seconds
+        self.next_film = None  # for a film: film_collections.NextFilm
         self.intro = self.credits = None
         self._card = None
         self._card_done = False  # shown and hidden, or used: not again for this episode
@@ -87,6 +131,9 @@ class EpisodeExtras:
         self._skip = None
         self._skip_shown_at = None
         self._skip_done = False  # shown once already: from then on only the OSD offers it
+        if data.get("Type") == "Movie":
+            self._find_next_film()
+            return
         if data.get("Type") != "Episode":
             return
         try:
@@ -100,12 +147,50 @@ class EpisodeExtras:
         log(f"Episode extras: next {'found' if self.next_episode else 'none'}, "
             f"intro {self.intro}, credits {self.credits}.")
 
+    def _find_next_film(self):
+        if not next_film_enabled():
+            return
+        self.next_film = film_collections.next_film(self.client, self.data)
+        if self.next_film is None:
+            log("Up next: not in a collection, or the last film in it.")
+            return
+        self.next_episode = self.next_film.item
+        try:
+            # Its full details, so it finds its own next film (its collection, its chapters).
+            self.next_episode = self.client.get_item(self.next_episode["Id"]) or self.next_episode
+        except JellyfinError as error:
+            log(f"Couldn't load the next film's details: {error}", xbmc.LOGWARNING)
+        user_data = self.next_episode.get("UserData") or {}
+        if user_data.get("PlaybackPositionTicks") and not user_data.get("Played"):
+            self.next_start = user_data["PlaybackPositionTicks"] / TICKS_PER_SECOND
+        try:
+            _intro, self.credits = self.client.get_intro_and_credits(self.data["Id"])
+        except JellyfinError as error:
+            log(f"Couldn't get the credits marker: {error}", xbmc.LOGWARNING)
+        if self.credits is None:
+            self.credits = self._credits_chapter()
+        log(f"Up next: {self.next_episode.get('Name')} follows in {self.next_film.collection} "
+            f"({self.next_film.number} of {self.next_film.count}); credits {self.credits}.")
+
+    def _credits_chapter(self):
+        """Where a chapter named for the credits starts, near the end, as (start, end)."""
+        total = (self.data.get("RunTimeTicks") or 0) / TICKS_PER_SECOND
+        if not total:
+            return None
+        for chapter in reversed(self.data.get("Chapters") or []):
+            name = (chapter.get("Name") or "").casefold()
+            start = (chapter.get("StartPositionTicks") or 0) / TICKS_PER_SECOND
+            if any(word in name for word in CREDITS_CHAPTER_WORDS) and start >= total * (1 - CREDITS_CHAPTER_SHARE):
+                return start, total
+        return None
+
     # Called by the playback loop -------------------------------------------------------
 
     def update(self, position, total, paused):
-        if self.data.get("Type") != "Episode":
+        if self.data.get("Type") == "Episode":
+            self._update_skip_intro(position)
+        elif self.data.get("Type") != "Movie":
             return
-        self._update_skip_intro(position)
         if self.next_episode is not None:
             self._update_card(position, total, paused)
 
@@ -161,7 +246,8 @@ class EpisodeExtras:
     def _card_due(self, position, total):
         if not total:
             return False
-        start = self.credits[0] if self.credits and self.credits[0] < total else total - CARD_FALLBACK_SECONDS
+        fallback = int(film_credits_setting()) * 60 if self.next_film else CARD_FALLBACK_SECONDS
+        start = self.credits[0] if self.credits and self.credits[0] < total else total - fallback
         return position >= start and total - position > 1
 
     def _update_card(self, position, total, paused):
@@ -186,7 +272,7 @@ class EpisodeExtras:
 
     def _open_card(self, time_left):
         setting = countdown_setting()
-        window = UpNextWindow("jellyelec-upnext.xml", ADDON_PATH, "Default", "1080i")
+        window = UpNextWindow(UP_NEXT_XML[self.data["Type"]], ADDON_PATH, "Default", "1080i")
         window.extras = self
         window.texts = self._card_texts()
         if setting != "Off":
@@ -202,6 +288,8 @@ class EpisodeExtras:
         log("Up next: card shown.")
 
     def _card_texts(self):
+        if self.next_film is not None:
+            return self._film_card_texts()
         episode = self.next_episode
         tags = episode.get("ImageTags") or {}
         if tags.get("Primary"):
@@ -213,6 +301,29 @@ class EpisodeExtras:
         runtime = runtime_text(episode["RunTimeTicks"]) if episode.get("RunTimeTicks") else ""
         subtitle = "  ·  ".join(part for part in (episode.get("SeriesName", ""), runtime) if part)
         return {"thumb": thumb, "title": episode_heading(episode) or episode.get("Name", ""), "subtitle": subtitle}
+
+    def _film_card_texts(self):
+        film = self.next_episode
+        backdrops = film.get("BackdropImageTags") or []
+        tags = film.get("ImageTags") or {}
+        if backdrops:
+            thumb = self.client.image_url(film["Id"], "Backdrop", backdrops[0], max_width=THUMB_WIDTH)
+        elif tags.get("Thumb"):
+            thumb = self.client.image_url(film["Id"], "Thumb", tags["Thumb"], max_width=THUMB_WIDTH)
+        else:
+            thumb = ""
+        parts = [str(film["ProductionYear"])] if film.get("ProductionYear") else []
+        if film.get("RunTimeTicks"):
+            parts.append(runtime_text(film["RunTimeTicks"]))
+        if self.next_start:
+            parts.append(f"resumes at {format_time(self.next_start)}")
+        return {
+            "thumb": thumb,
+            "title": film.get("Name", ""),
+            "collection": f"{self.next_film.collection}  ·  film {self.next_film.number} of {self.next_film.count}",
+            "subtitle": "  ·  ".join(parts),
+            "play_label": "Resume now" if self.next_start else "Play now",
+        }
 
     @staticmethod
     def _kicker(seconds_left):

@@ -2,7 +2,8 @@
 
 Kodi plays the original file streamed from the server (no transcoding), so
 CoreELEC's Dolby Vision, FEL and audio passthrough handling all apply. Episodes get Up Next and
-Skip intro (up_next.py), and the next episode follows on when Up Next says so.
+Skip intro (up_next.py), and films in a collection Up Next; the next episode or film follows on
+when Up Next says so.
 """
 
 import uuid
@@ -44,38 +45,37 @@ CHECKS_PER_SECOND = 4
 
 def play(client, data, start_seconds=None):
     """Play a movie, episode, trailer or extra. Returns once playback has finished, including
-    any next episodes Up Next went on to.
+    any next episodes or films Up Next went on to.
 
     start_seconds: where to start. Leave it out to ask the user whether to resume.
     """
     carried = None  # the tracks of the episode before, for Up Next to carry on
     while data is not None:
-        data, carried = _play_one(client, data, start_seconds, carried)
-        start_seconds = 0  # a next episode starts from the beginning
+        data, carried, start_seconds = _play_one(client, data, start_seconds, carried)
 
 
 def _play_one(client, data, start_seconds, carried=None):
-    """Play one item. Returns the next episode to play, if Up Next started it (or None), and
-    the tracks to carry on to it (or None).
+    """Play one item. Returns the next episode or film to play, if Up Next started it (or
+    None), the tracks to carry on to it (or None), and where to start it.
 
     carried: the tracks the episode before played with (track_choice.playing_tracks()).
     """
     if start_seconds is None:
         start_seconds = _ask_start_position(data)
         if start_seconds is None:
-            return None, None
+            return None, None, 0
 
     try:
         info = client.get_playback_info(data["Id"])
     except JellyfinError as error:
         log(f"Couldn't get playback info for {data['Id']}: {error}", xbmc.LOGWARNING)
         notify("Couldn't get playback details from the server.")
-        return None, None
+        return None, None, 0
 
     sources = info.get("MediaSources") or []
     if not sources:
         notify("The server has no playable file for this item.")
-        return None, None
+        return None, None, 0
     source = _pick_source(sources, data["Id"])
 
     session = PlaybackSession(
@@ -99,11 +99,13 @@ def _play_one(client, data, start_seconds, carried=None):
 
     log(f"Playing {data.get('Name')} ({data['Id']}) from {format_time(start_seconds)}.")
     session.run(item, url, start_seconds, carried)
-    if session.extras is not None and session.extras.play_next:
-        log(f"Up next: {session.extras.next_episode.get('Name')}.")
-        keep = track_choice.keep_for_next_episode()
-        return session.extras.next_episode, session.tracks if keep else None
-    return None, None
+    extras = session.extras
+    if extras is not None and extras.play_next:
+        log(f"Up next: {extras.next_episode.get('Name')}.")
+        # An episode's tracks carry on to the next; each film keeps its own.
+        keep = extras.next_film is None and track_choice.keep_for_next_episode()
+        return extras.next_episode, session.tracks if keep else None, extras.next_start
+    return None, None, 0
 
 
 def _pick_source(sources, item_id):

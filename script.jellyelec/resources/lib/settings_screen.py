@@ -73,6 +73,8 @@ CONNECTION = "connection"
 COLLECTIONS = "collections"
 NEXT_EPISODE = "next_episode"
 KEEP_TRACKS = "keep_tracks"
+NEXT_FILM = "next_film"
+FILM_CREDITS = "film_credits"
 MEDIA_DETAILS = "media_details"
 START_BADGES = "start_badges"
 START_BADGES_DELAY = "start_badges_delay"
@@ -115,7 +117,7 @@ SECTIONS = (
     ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES,
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
                            SOUND_VIEW, SOUND_KEY, SOUND_SYNC)),
-    ("Library", (COLLECTIONS, NEXT_EPISODE, KEEP_TRACKS)),
+    ("Library", (COLLECTIONS, NEXT_EPISODE, NEXT_FILM, FILM_CREDITS, KEEP_TRACKS)),
     ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
@@ -179,6 +181,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             COLLECTIONS: self._toggle_collections,
             NEXT_EPISODE: self._change_next_episode,
             KEEP_TRACKS: track_choice.toggle_keep,
+            NEXT_FILM: up_next.toggle_next_film,
+            FILM_CREDITS: self._change_film_credits,
             MEDIA_DETAILS: self._toggle_media_details,
             START_BADGES: start_card.change,
             START_BADGES_DELAY: start_card.change_delay,
@@ -307,6 +311,14 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "Near the end of an episode, Up Next shows the next one with a countdown; when it "
                  "runs out, the next episode plays. Play now starts it straight away, and Hide lets "
                  "the episode finish and stop. Off: Up Next waits for Play now."),
+            _row(NEXT_FILM, "Play next film in a collection", "On" if up_next.next_film_enabled() else "Off",
+                 "When the credits of a film in a movie collection start, Up Next offers the next "
+                 "film in the collection, in release order, with the same countdown as Play next "
+                 "episode. A film you've started carries on where you left it."),
+            _row(FILM_CREDITS, "Film credits, when not marked", up_next.film_credits_summary(),
+                 "Up Next appears where Intro Skipper marks a film's credits (turn on its scanning "
+                 "of movies), or at a chapter named for the credits. For a film with neither, it "
+                 "appears this long before the end."),
             _row(KEEP_TRACKS, "Next episode's audio and subtitles",
                  "Same as the last" if track_choice.keep_for_next_episode() else "Its own defaults",
                  "When Up Next plays the next episode, it switches to the audio and subtitles the last "
@@ -423,6 +435,12 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
         choice = picker.choose("Play next episode", up_next.countdown_labels(), current)
         if choice is not None:
             xbmcaddon.Addon().setSetting(up_next.COUNTDOWN_SETTING, up_next.COUNTDOWN_CHOICES[choice])
+
+    def _change_film_credits(self):
+        current = up_next.FILM_CREDITS_CHOICES.index(up_next.film_credits_setting())
+        choice = picker.choose("Film credits, when not marked", up_next.film_credits_labels(), current)
+        if choice is not None:
+            xbmcaddon.Addon().setSetting(up_next.FILM_CREDITS_SETTING, up_next.FILM_CREDITS_CHOICES[choice])
 
     def _change_guide_ok(self):
         _toggle_setting(GUIDE_OK_SETTING, GUIDE_OK_ACTIONS)

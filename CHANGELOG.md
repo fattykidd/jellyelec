@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.67
+- **Up Next for films in a collection.** When a film's credits start, a card offers the next
+  film in its movie collection, in release order, with the same countdown as episodes (Play
+  now, or Resume now for a film you've started, and Hide). The collection is the one the film
+  was opened from, or the one Jellyfin made from TMDB's. The credits start where Intro Skipper
+  marks them, at a chapter named for them, or a set time before the end.
+- Settings › Library: **Play next film in a collection** (On or Off) and **Film credits, when
+  not marked** (3 to 10 minutes before the end; 6 to start with).
+
 ## 0.1.66
 - The TMDB key screen's explanation lost its last line, and the note under the second QR code
   its third: the text has room for all its lines now, and the note is shorter.
