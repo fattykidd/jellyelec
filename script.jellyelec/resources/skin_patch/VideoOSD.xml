@@ -20,6 +20,8 @@
     <animation effect="fade" time="200">WindowClose</animation>
     <!-- Player info's stats go when the OSD does -->
     <onunload>Dialog.Close(playerprocessinfo)</onunload>
+    <!-- While Cinema mode plays a trailer, OK opens the OSD on Skip to the feature -->
+    <onload condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">SetFocus(132)</onload>
     <controls>
 
         <!-- Clock, top right, with a little shade behind it -->

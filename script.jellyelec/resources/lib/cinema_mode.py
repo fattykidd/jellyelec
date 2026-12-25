@@ -51,6 +51,10 @@ SKIP_REQUEST = CINEMA_SKIP_REQUEST
 CANDIDATES_PER_TRAILER = 6
 MAX_CANDIDATES = 30
 FEATURE_CARD_SECONDS = 6
+# The notice at the start of each trailer: how long to wait for it to show, and how long it stays.
+ANNOUNCE_WAIT_SECONDS = 15
+ANNOUNCE_SECONDS = 8
+CINEMA_ICON = xbmcgui.NOTIFICATION_INFO
 POSTER_HEIGHT = 600
 # Titles longer than this take two lines on the Coming up card (about what fits at its size).
 TITLE_LINE_CHARACTERS = 16
@@ -154,6 +158,7 @@ def play_cinema(client, film):
             break
         home.setProperty(OSD_PROPERTY, f"Trailer {number} of {len(trailers)}")
         _requests.clear()
+        _announce_when_playing(f"Cinema mode  ·  Trailer {number} of {len(trailers)}")
         try:
             play(client, trailer, start_seconds=0)
         finally:
@@ -179,6 +184,22 @@ def handle_request(request, player):
     _requests.add(request)
     player.stop()
     return True
+
+
+def _announce_when_playing(heading):
+    """Once the trailer is up, a corner notice that the OSD has Next trailer and Skip to the
+    feature: they're easy to miss otherwise. In the background, as play() blocks."""
+    def announce():
+        monitor = xbmc.Monitor()
+        for _check in range(int(ANNOUNCE_WAIT_SECONDS / 0.25)):
+            if xbmc.getCondVisibility("Player.HasVideo + Window.IsActive(fullscreenvideo)"):
+                xbmcgui.Dialog().notification(
+                    heading, "Press OK for Next trailer or Skip to the feature",
+                    CINEMA_ICON, ANNOUNCE_SECONDS * 1000, False)
+                return
+            if monitor.waitForAbort(0.25):
+                return
+    threading.Thread(target=announce, daemon=True).start()
 
 
 def _pick_trailers(client, film, count):

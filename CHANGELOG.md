@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.79
+- Cinema mode: Next trailer and Skip to the feature were easy to miss. Each trailer now starts
+  with a notice in the corner for a few seconds (Cinema mode · Trailer 1 of 2: press OK for
+  Next trailer or Skip to the feature), and in images from the next one, OK during a trailer
+  opens the OSD on Skip to the feature.
+
 ## 0.1.78
 - The filter menu's rows and panel were drawn with the pill shape squeezed to fit, which
   pinched their ends. They're boxes with gently rounded corners now (a new texture,
