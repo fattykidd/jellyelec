@@ -49,6 +49,7 @@ DEFAULTS = {STYLE_SETTING: NOW_SHOWING, START_SETTING: "5", CHANGE_SETTING: "20"
 # Control and window IDs.
 HOME_WINDOW_ID = 10000
 RUNNING_PROPERTY = "script.jellyelec.running"  # set by JellyELEC while it's open (appliance.py)
+SHOWING_PROPERTY = "script.jellyelec.screensaver"  # set while the screensaver is up, from either side
 
 # How many films to fetch at a time, and how long a new picture gets to load before it's shown.
 BATCH = 12
@@ -143,6 +144,8 @@ class Watcher:
         self._hold_off_kodis_screensaver(style != OFF)
         if style == OFF or time.monotonic() < self._quiet_until:
             return
+        if xbmcgui.Window(HOME_WINDOW_ID).getProperty(SHOWING_PROPERTY):
+            return  # already up (Try it now, from Settings)
 
         idle = xbmc.getGlobalIdleTime()
         if xbmc.getCondVisibility("Player.HasVideo + Player.Paused"):
@@ -159,14 +162,7 @@ class Watcher:
         if not paused and client is None:
             return  # not signed in: there's nothing to show
         log("Idle: starting the screensaver" + (" for the paused film." if paused else "."))
-        window = ScreensaverWindow("jellyelec-screensaver.xml", ADDON_PATH, "Default", "1080i")
-        window.client = client
-        window.style = style
-        window.paused = paused
-        window.doModal()
-        woken = window.woken
-        del window
-        if not woken:
+        if not show(client, style, paused):
             # It closed by itself (something started playing, or the film carried on): wait
             # a full spell before showing it again, as nobody has touched the remote.
             self._quiet_until = time.monotonic() + threshold
@@ -175,6 +171,30 @@ class Watcher:
         if hold != self._inhibited:
             xbmc.executebuiltin(f"InhibitScreensaver({'true' if hold else 'false'})")
             self._inhibited = hold
+
+
+def try_now(client):
+    """Settings › Screensaver › Try it now: the films, in the chosen look (Now Showing when
+    it's Off), until a key is pressed."""
+    style = setting(STYLE_SETTING)
+    show(client, NOW_SHOWING if style == OFF else style, paused=False)
+
+
+def show(client, style, paused):
+    """Show the screensaver until it's woken or closes by itself. True if a key woke it."""
+    home = xbmcgui.Window(HOME_WINDOW_ID)
+    home.setProperty(SHOWING_PROPERTY, "true")
+    try:
+        window = ScreensaverWindow("jellyelec-screensaver.xml", ADDON_PATH, "Default", "1080i")
+        window.client = client
+        window.style = style
+        window.paused = paused
+        window.doModal()
+        woken = window.woken
+        del window
+    finally:
+        home.clearProperty(SHOWING_PROPERTY)
+    return woken
 
 
 # The screen ---------------------------------------------------------------------------------

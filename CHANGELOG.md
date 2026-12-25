@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.72
+- Settings › Screensaver › **Try it now** shows the screensaver straight away, in the chosen
+  look (Now Showing when it's Off), so you can see it without waiting. Any key brings you
+  back to Settings.
+
 ## 0.1.71
 - **Screensaver.** When JellyELEC sits idle, it shows films from your whole library, one at
   a time, cross-fading: **Now Showing** (a cinema lobby: the poster, title, details, plot,

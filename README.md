@@ -123,6 +123,7 @@ tour and how to get started.
   nothing stays in one place on the screen.
 - Any key wakes it and does nothing else; it closes by itself if something starts playing or
   the film carries on. While it's on, Kodi's own screensaver is held off.
+- **Try it now** (Settings › Screensaver) shows it straight away, to see how it looks.
 
 ### Live TV
 - Channel list with what's on now and next, from Jellyfin's Live TV.
