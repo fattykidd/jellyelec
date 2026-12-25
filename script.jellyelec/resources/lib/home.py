@@ -67,6 +67,8 @@ PROGRAM_BACKDROP_WIDTH = 1280
 # long it takes to fade out before the next one fades in.
 SPOTLIGHT_TITLES = 10
 SPOTLIGHT_SECONDS = 9
+# How often the weather icon is looked at again, in seconds.
+WEATHER_CHECK_SECONDS = 15
 SPOTLIGHT_FADE_SECONDS = 0.3
 
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
@@ -314,7 +316,15 @@ class HomeWindow(xbmcgui.WindowXML):
         """Background thread: while the library bar has focus and nothing covers this screen,
         move the spotlight on to the next title every SPOTLIGHT_SECONDS."""
         monitor = xbmc.Monitor()
+        seconds = 0
         while self._open and not monitor.waitForAbort(1):
+            seconds += 1
+            if seconds % WEATHER_CHECK_SECONDS == 0:
+                # The weather arrives a while after startup: pick up its icon without waiting
+                # for a key press.
+                icon = weather.icon()
+                if icon != self.getProperty("weather_icon"):
+                    self.setProperty("weather_icon", icon)
             if not self._spotlight_may_change():
                 continue
             if time.monotonic() - self._spot_shown_at < SPOTLIGHT_SECONDS or len(self._spotlight) < 2:

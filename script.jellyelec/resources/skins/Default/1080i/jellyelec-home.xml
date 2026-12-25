@@ -76,7 +76,7 @@
         <control type="grouplist" id="100">
             <left>300</left>
             <top>40</top>
-            <width>924</width>
+            <width>880</width>
             <height>64</height>
             <orientation>horizontal</orientation>
             <itemgap>4</itemgap>
@@ -255,7 +255,8 @@
         </control>
 
         <!-- Weather: JellyELEC's icon for the conditions (weather.py) and the temperature,
-             right-aligned up to the clock. Without an icon, the conditions are written out. -->
+             right-aligned up to the clock. Until the icon is known (or for conditions it has none
+             for), just the temperature: written out, the conditions ran into the library bar. -->
         <control type="grouplist">
             <left>1160</left>
             <top>40</top>
@@ -281,17 +282,6 @@
                 <shadowcolor>B3000000</shadowcolor>
                 <textcolor>FFD5D6DE</textcolor>
                 <label>$INFO[Weather.Temperature]</label>
-                <visible>!String.IsEmpty(Window.Property(weather_icon))</visible>
-            </control>
-            <control type="label">
-                <width>auto</width>
-                <height>64</height>
-                <aligny>center</aligny>
-                <font>JE_Label</font>
-                <shadowcolor>B3000000</shadowcolor>
-                <textcolor>FFD5D6DE</textcolor>
-                <label>$INFO[Weather.Temperature]$INFO[Weather.Conditions,  ·  ]</label>
-                <visible>String.IsEmpty(Window.Property(weather_icon))</visible>
             </control>
         </control>
         <control type="label">

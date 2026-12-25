@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.73
+- Home: just after the box started, before the weather icon was known, the weather was
+  written out (−3°C · Partly Cloudy) and ran into the library bar. It now shows just the
+  temperature until the icon is known, picks the icon up within 15 seconds without waiting
+  for a key press, and the library bar stops a little sooner, clear of it.
+
 ## 0.1.72
 - Settings › Screensaver › **Try it now** shows the screensaver straight away, in the chosen
   look (Now Showing when it's Off), so you can see it without waiting. Any key brings you
