@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.74
+- Settings › Picture and Sound › **Menu sounds**: Kodi's own Play GUI sounds setting, with
+  its choices, so the clicks can be turned off without leaving JellyELEC. Some receivers
+  lose the sound between clicks and take a few to find it again.
+
 ## 0.1.73
 - Home: just after the box started, before the weather icon was known, the weather was
   written out (−3°C · Partly Cloudy) and ran into the library bar. It now shows just the
