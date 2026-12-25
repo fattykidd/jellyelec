@@ -51,7 +51,8 @@ FAVOURITE_BUTTON = 306
 MEDIA_INFO_BUTTON = 307
 ARTWORK_BUTTON = 308
 TRACKS_BUTTON = 309
-CINEMA_BUTTON = 310
+# 330, not 310: the chips' row is 310.
+CINEMA_BUTTON = 330
 
 # Chips: the studio and genres (311-315), and the directors (321-322). Each opens the
 # titles in your libraries that share it.

@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.76
+- A film's page: Cinema mode couldn't be reached; moving along the buttons skipped it. Its ID
+  was the same as the genre chips' row, so Kodi took one for the other. It has its own now.
+
 ## 0.1.75
 - **Cinema mode.** A film's page has a Cinema mode button beside Play: trailers of other films
   in your libraries (their own trailer files; ones you haven't seen first), each after a

@@ -451,7 +451,7 @@
                 <ondown>450</ondown>
                 <visible>!String.IsEmpty(Window.Property(from_start_label))</visible>
             </control>
-            <control type="button" id="310">
+            <control type="button" id="330">
                 <width min="150" max="700">auto</width>
                 <height>64</height>
                 <textoffsetx>34</textoffsetx>
