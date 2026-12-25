@@ -43,6 +43,10 @@ tour and how to get started.
 
 ### Library grid
 - Every movie or show in a library, A to Z, with the same details as the home spotlight.
+- **Left** from the first column opens the filter menu: show all, favourites, continue watching
+  or the movie collections; filter by not watched, genre, decade, resolution, studio or
+  network, and age rating; sort A to Z, by date added, release date, rating, runtime or at
+  random, either way round. The choices show after the library's name.
 - Movie collections can be shown once in place of their movies, with artwork borrowed from a
   movie in the collection when Jellyfin has none.
 

@@ -38,7 +38,7 @@ from resources.lib import (
     up_next,
     updater,
 )
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, ADDON_VERSION, log
+from resources.lib.kodi import ADDON_NAME, ADDON_PATH, ADDON_VERSION, log, skin_for
 from resources.lib.session import make_client
 from resources.lib.setup import show_settings_warning
 
@@ -152,7 +152,8 @@ SECTIONS = (
 
 def show_settings(connection):
     """Open Settings. Returns SIGN_OUT, RUN_SETUP, EXIT_TO_KODI, RESTART, or None for just going back."""
-    window = SettingsWindow("jellyelec-settings.xml", ADDON_PATH, "Default", "1080i")
+    window = SettingsWindow(
+        "jellyelec-settings.xml", ADDON_PATH, skin_for("jellyelec-settings.xml"), "1080i")
     window.connection = connection
     window.doModal()
     next_step = window.next_step

@@ -12,7 +12,7 @@ when JellyELEC restarts after an update, and not in any other gap.
 import xbmc
 import xbmcgui
 
-from resources.lib.kodi import ADDON_ID, ADDON_PATH, log
+from resources.lib.kodi import ADDON_ID, ADDON_PATH, log, skin_for
 
 HOME_WINDOW_ID = 10000
 # Set by the startup screen in JellyELEC images, when it first opens.
@@ -26,7 +26,8 @@ HAND_OVER_TIMEOUT_SECONDS = 20
 def open_splash():
     """Show the backdrop and return it. Call close() on it when JellyELEC finishes."""
     _put_startup_screen_behind()
-    splash = SplashWindow("jellyelec-splash.xml", ADDON_PATH, "Default", "1080i")
+    splash = SplashWindow(
+        "jellyelec-splash.xml", ADDON_PATH, skin_for("jellyelec-splash.xml"), "1080i")
     splash.show()
     xbmcgui.Window(HOME_WINDOW_ID).setProperty(SPLASH_SHOWN_PROPERTY, "true")
     return splash

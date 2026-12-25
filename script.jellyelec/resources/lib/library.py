@@ -1,5 +1,8 @@
 """The library grid: every movie or show in one library, A to Z.
 
+Left from the first column opens the filter menu (library_filters.py): what to show, filters
+and the sort order, which the grid then reloads with.
+
 The same screen shows a collection's movies, in release order, when a collection is opened,
 and the titles with a genre, from a studio or with a person in them, when one of those is
 picked on a detail page.
@@ -15,12 +18,14 @@ import xbmcgui
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import clock_text
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
+from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
 from resources.lib.listitems import backdrop_url, media_item, poster_url
-from resources.lib import film_collections, media_details
+from resources.lib import film_collections, library_filters, media_details
 
 # Control IDs, matching jellyelec-library.xml.
 POSTER_GRID = 500
+# Left of the grid's first column: focusing it opens the filter menu (library_filters.py).
+FILTER_EDGE = 501
 
 CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
@@ -29,6 +34,7 @@ GROUP_COLLECTIONS_SETTING = "group_collections"
 
 # Jellyfin's item types for movies and collections.
 MOVIE = "Movie"
+SERIES = "Series"
 COLLECTION = "BoxSet"
 
 
@@ -48,7 +54,8 @@ def show_titles(client, title, fetch):
 
 
 def _show_grid(client, parent_id, title, item_type, fetch=None):
-    window = LibraryWindow("jellyelec-library.xml", ADDON_PATH, "Default", "1080i")
+    window = LibraryWindow(
+        "jellyelec-library.xml", ADDON_PATH, skin_for("jellyelec-library.xml"), "1080i")
     window.client = client
     window.library_id = parent_id
     window.library_name = title
@@ -72,6 +79,7 @@ class LibraryWindow(xbmcgui.WindowXML):
     fetch = None
 
     _loaded = False
+    _filters = None  # the filter menu's choices, for a whole library's grid
     _media = None
     _closing = False
 
@@ -81,10 +89,15 @@ class LibraryWindow(xbmcgui.WindowXML):
             return
         self._loaded = True
         self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
-        self.setProperty("library_name", self.library_name)
+        self._filters = library_filters.for_library(self.library_id) if self._filterable() else None
+        self._show_title()
         self._load()
 
     def onAction(self, action):
+        if action.getId() == xbmcgui.ACTION_MOVE_LEFT and self.getControl(POSTER_GRID).size() == 0:
+            # Nothing matches the filters, so nothing has focus: Left still opens them.
+            self._open_filters()
+            return
         if action.getId() in CLOSE_ACTIONS:
             # Back goes to the top of the grid first, then out.
             grid = self.getControl(POSTER_GRID)
@@ -97,6 +110,30 @@ class LibraryWindow(xbmcgui.WindowXML):
                 self.close()
             return
         self._show_focused_details()
+
+    def onFocus(self, control_id):
+        if control_id == FILTER_EDGE:
+            self._open_filters()
+
+    def _open_filters(self):
+        if self._filterable():
+            changed = library_filters.show_menu(self.client, self.library_id, self.item_type)
+            if changed is not None:
+                self._filters = changed
+                self._show_title()
+                self._load()
+                return
+        self.setFocusId(POSTER_GRID)
+
+    def _filterable(self):
+        """Only a whole library's grid has the filter menu (not a collection, or a genre's titles)."""
+        return self.fetch is None and self.item_type in (MOVIE, SERIES)
+
+    def _show_title(self):
+        """The library's name, and the filter menu's choices in effect in JellyELEC's purple."""
+        summary = self._filters.summary() if self._filters is not None else ""
+        choices = f"[COLOR FFC88BDC]  ·  {summary}[/COLOR]" if summary else ""
+        self.setProperty("library_name", self.library_name + choices)
 
     def onClick(self, control_id):
         if control_id != POSTER_GRID:
@@ -129,8 +166,9 @@ class LibraryWindow(xbmcgui.WindowXML):
         grid.reset()
         grid.addItems([media_item(self.client, item) for item in items])
         self.setProperty("item_count", str(len(items)))
+        self.setProperty("nothing_matches", "" if items or self._filters is None else "true")
+        self.setFocusId(POSTER_GRID)
         if items:
-            self.setFocusId(POSTER_GRID)
             self._show_focused_details(grid.getListItem(0))
             self._fill_in_collection_artwork(items)
 
@@ -141,8 +179,16 @@ class LibraryWindow(xbmcgui.WindowXML):
             items = self.client.get_collection_items(self.library_id)
             film_collections.remember(self.library_id, self.library_name, items)  # for Up Next
             return items
-        group = self.item_type == MOVIE and xbmcaddon.Addon().getSettingBool(GROUP_COLLECTIONS_SETTING)
-        return self.client.get_library_items(self.library_id, self.item_type, group_collections=group)
+        filters = self._filters or library_filters.Filters()
+        sort_by, order = filters.sort_by()
+        if filters.show == library_filters.COLLECTIONS:
+            return self.client.get_collection_list(filters.query(), sort_by, order)
+        # Collections stand in for their movies only in the plain A to Z list: filtered or
+        # sorted otherwise, every movie shows for itself.
+        group = (self.item_type == MOVIE and filters.is_default()
+                 and xbmcaddon.Addon().getSettingBool(GROUP_COLLECTIONS_SETTING))
+        return self.client.get_library_items(self.library_id, self.item_type, group_collections=group,
+                                             query=filters.query(), sort_by=sort_by, sort_order=order)
 
     # The focused title's details ---------------------------------------------------
 

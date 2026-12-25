@@ -11,7 +11,7 @@ import xbmcgui
 from resources.lib import media_details, media_info
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import media_badges, media_summary
-from resources.lib.kodi import ADDON_PATH, log
+from resources.lib.kodi import ADDON_PATH, log, skin_for
 
 # Control IDs, matching jellyelec-mediainfo.xml and jellyelec-artwork.xml.
 CARDS = 1200
@@ -44,7 +44,8 @@ ROW_FORMAT = "[COLOR FF8D90A0]{}[/COLOR]   {}"
 
 def show_media_info(item, source):
     """The Media info panel for one version of an item."""
-    window = MediaInfoWindow("jellyelec-mediainfo.xml", ADDON_PATH, "Default", "1080i")
+    window = MediaInfoWindow(
+        "jellyelec-mediainfo.xml", ADDON_PATH, skin_for("jellyelec-mediainfo.xml"), "1080i")
     window.item = item
     window.source = source
     window.doModal()
@@ -63,7 +64,8 @@ def show_artwork(client, item):
         xbmcgui.Dialog().notification(item.get("Name", ""), "No artwork for this title.")
         return
 
-    window = ArtworkWindow("jellyelec-artwork.xml", ADDON_PATH, "Default", "1080i")
+    window = ArtworkWindow(
+        "jellyelec-artwork.xml", ADDON_PATH, skin_for("jellyelec-artwork.xml"), "1080i")
     window.title = item.get("Name", "")
     window.items = [_picture_item(client, item, picture, pictures) for picture in pictures]
     window.doModal()

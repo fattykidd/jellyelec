@@ -25,7 +25,7 @@ from resources.lib.formatting import (
     spotlight_meta,
     time_range_text,
 )
-from resources.lib.kodi import ADDON_PATH, PROFILE_PATH, log
+from resources.lib.kodi import ADDON_PATH, PROFILE_PATH, log, skin_for
 from resources.lib.listitems import (
     PLAYABLE_TYPES,
     backdrop_url,
@@ -80,7 +80,8 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 def show_search(client):
     """Open the search screen. Returns when the user goes back."""
-    window = SearchWindow("jellyelec-search.xml", ADDON_PATH, "Default", "1080i")
+    window = SearchWindow(
+        "jellyelec-search.xml", ADDON_PATH, skin_for("jellyelec-search.xml"), "1080i")
     window.client = client
     window.doModal()
     del window

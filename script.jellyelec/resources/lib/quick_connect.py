@@ -7,7 +7,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib.api import JellyfinError
-from resources.lib.kodi import ADDON_PATH, log
+from resources.lib.kodi import ADDON_PATH, log, skin_for
 
 # Control IDs, matching jellyelec-quickconnect.xml.
 USE_PASSWORD_BUTTON = 900
@@ -36,7 +36,8 @@ def sign_in_with_quick_connect(client, server_name):
         log("Quick Connect is turned off on the server; asking for a password.")
         return USE_PASSWORD
 
-    window = QuickConnectWindow("jellyelec-quickconnect.xml", ADDON_PATH, "Default", "1080i")
+    window = QuickConnectWindow(
+        "jellyelec-quickconnect.xml", ADDON_PATH, skin_for("jellyelec-quickconnect.xml"), "1080i")
     window.client = client
     window.server_name = server_name
     window.doModal()

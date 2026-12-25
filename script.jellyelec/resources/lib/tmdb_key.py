@@ -11,7 +11,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import cast_info, keyboard, popups
-from resources.lib.kodi import ADDON_PATH, log
+from resources.lib.kodi import ADDON_PATH, log, skin_for
 from resources.lib.phone_entry import PhoneForm
 from resources.lib.tmdb import SIGN_UP_PAGE, Tmdb, TmdbError
 
@@ -27,7 +27,8 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 def show_tmdb_key():
     """Open the TMDB key screen. Returns when it closes."""
-    window = TmdbKeyWindow("jellyelec-tmdbkey.xml", ADDON_PATH, "Default", "1080i")
+    window = TmdbKeyWindow(
+        "jellyelec-tmdbkey.xml", ADDON_PATH, skin_for("jellyelec-tmdbkey.xml"), "1080i")
     window.doModal()
     window.stop()
     del window

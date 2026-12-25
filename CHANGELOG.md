@@ -2,6 +2,16 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.77
+- **Filter menu in a library.** Left from the first column of a movie or TV library opens a
+  panel: what to show (all, favourites, continue watching, or the movie collections), filters
+  (not watched, genre, decade, resolution, studio or network, age rating) and the sort order
+  (A to Z, date added, release date, rating, runtime or random, either way round). The grid
+  reloads with them when the menu closes, the choices show after the library's name, and each
+  library keeps its own until JellyELEC closes.
+- Groundwork for a second look, HT Black: each screen opens from the chosen look's folder
+  when it has that screen, and from Classic's otherwise. Nothing changes yet.
+
 ## 0.1.76
 - A film's page: Cinema mode couldn't be reached; moving along the buttons skipped it. Its ID
   was the same as the genre chips' row, so Kodi took one for the other. It has its own now.

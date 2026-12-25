@@ -14,7 +14,7 @@ from resources.lib import media_details
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_heading, spotlight_meta
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
+from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
 from resources.lib.listitems import backdrop_url, episode_item, logo_url
 
 # Control IDs, matching jellyelec-episodes.xml.
@@ -26,7 +26,8 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 def show_episodes(client, series, season_id):
     """Open the episodes screen for a show, starting on one season. Returns when the user goes back."""
-    window = EpisodesWindow("jellyelec-episodes.xml", ADDON_PATH, "Default", "1080i")
+    window = EpisodesWindow(
+        "jellyelec-episodes.xml", ADDON_PATH, skin_for("jellyelec-episodes.xml"), "1080i")
     window.client = client
     window.series = series
     window.season_id = season_id

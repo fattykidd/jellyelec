@@ -12,7 +12,7 @@ import xbmcgui
 
 from resources.lib import kodi_addons, popups
 from resources.lib.api import JellyfinError
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, setting
+from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, setting, skin_for
 from resources.lib.listitems import channel_item, program_image_url
 from resources.lib.live_playback import FFMPEG_DIRECT, LiveSession
 
@@ -46,7 +46,8 @@ def show_live_tv(client, channel_id=None, focus_channel_id=None):
     programmes that haven't started yet).
     """
     _check_ffmpeg_direct()
-    window = LiveTvWindow("jellyelec-livetv.xml", ADDON_PATH, "Default", "1080i")
+    window = LiveTvWindow(
+        "jellyelec-livetv.xml", ADDON_PATH, skin_for("jellyelec-livetv.xml"), "1080i")
     window.client = client
     window.start_channel_id = channel_id
     window.focus_channel_id = focus_channel_id

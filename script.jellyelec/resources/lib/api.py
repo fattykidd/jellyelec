@@ -141,13 +141,52 @@ class JellyfinClient:
         extra = {"Filters": "IsUnplayed", "ImageTypes": "Backdrop"}
         return self._get_items(library_id, item_type, sort_by="Random", limit=limit, extra=extra)
 
-    def get_library_items(self, library_id, item_type, group_collections=False):
-        """Every movie or show in one library, A to Z.
+    def get_library_items(self, library_id, item_type, group_collections=False, query=None,
+                          sort_by="SortName", sort_order="Ascending"):
+        """Every movie or show in one library, A to Z unless sort_by says otherwise.
 
         group_collections: show each collection once in place of the movies in it.
+        query: more of Jellyfin's Items parameters, to filter by (library_filters.py makes them).
         """
-        extra = {"CollapseBoxSetItems": "true" if group_collections else "false"}
-        return self._get_items(library_id, item_type, sort_by="SortName", extra=extra)
+        extra = {"CollapseBoxSetItems": "true" if group_collections else "false",
+                 "SortOrder": sort_order, **(query or {})}
+        return self._get_items(library_id, item_type, sort_by=sort_by, extra=extra)
+
+    def get_collection_list(self, query=None, sort_by="SortName", sort_order="Ascending"):
+        """Every movie collection, with artwork, for the library grid's Show › Collections."""
+        params = {
+            "Recursive": "true",
+            "IncludeItemTypes": "BoxSet",
+            "SortBy": sort_by,
+            "SortOrder": sort_order,
+            "Fields": "Overview",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary,Backdrop,Logo,Thumb",
+            **(query or {}),
+        }
+        query_string = urllib.parse.urlencode(params)
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query_string}")["Items"]
+
+    def get_filter_values(self, library_id, item_type):
+        """What a library's titles can be filtered by: {"Genres": [names], "OfficialRatings":
+        [...], "Years": [...]}, from Jellyfin's own list."""
+        query = urllib.parse.urlencode({
+            "UserId": self.user_id,
+            "ParentId": library_id,
+            "IncludeItemTypes": item_type,
+        })
+        return self._request("GET", f"/Items/Filters?{query}") or {}
+
+    def get_studio_names(self, library_id, item_type):
+        """The studios (or networks, for shows) of a library's titles, A to Z."""
+        query = urllib.parse.urlencode({
+            "UserId": self.user_id,
+            "ParentId": library_id,
+            "IncludeItemTypes": item_type,
+            "Recursive": "true",
+            "EnableImages": "false",
+        })
+        return [studio["Name"] for studio in self._request("GET", f"/Studios?{query}")["Items"]]
 
     def get_titles_with(self, genre_id=None, studio_id=None, person_id=None, newest_first=False):
         """Every movie and show, across all libraries, with a genre, from a studio, or with a

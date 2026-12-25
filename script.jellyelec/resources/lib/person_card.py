@@ -18,7 +18,7 @@ import xbmcgui
 from resources.lib import cast_info, popups, wikipedia
 from resources.lib.api import JellyfinError, NotAllowed
 from resources.lib.formatting import initials, parse_date
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log
+from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
 from resources.lib.listitems import media_item
 from resources.lib.tmdb import Tmdb, TmdbError
 
@@ -46,7 +46,8 @@ def show_person(client, person, title_name="", backdrop=""):
     """Open the person card. person: as a title's People list gives it (Id, Name, Role, Type,
     PrimaryImageTag), or just Id and Name. title_name and backdrop: the title it was opened
     from, if any. Returns when the user goes back."""
-    window = PersonWindow("jellyelec-person.xml", ADDON_PATH, "Default", "1080i")
+    window = PersonWindow(
+        "jellyelec-person.xml", ADDON_PATH, skin_for("jellyelec-person.xml"), "1080i")
     window.client = client
     window.person = person
     window.title_name = title_name

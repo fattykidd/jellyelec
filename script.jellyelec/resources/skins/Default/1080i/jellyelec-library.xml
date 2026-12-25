@@ -5,6 +5,7 @@
     details on the left, and rounded posters with a purple ring on focus.
     Control IDs here must match the constants in resources/lib/library.py:
       500  poster grid
+      501  left of the grid: opens the filter menu
 -->
 <window>
     <defaultcontrol always="true">500</defaultcontrol>
@@ -208,12 +209,35 @@
             </control>
         </control>
 
+        <!-- Left of the grid's first column: library.py opens the filter menu when this gets
+             focus (only for a whole library's grid; otherwise focus goes straight back) -->
+        <control type="button" id="501">
+            <left>0</left>
+            <top>396</top>
+            <width>1</width>
+            <height>1</height>
+            <texturefocus>-</texturefocus>
+            <texturenofocus>-</texturenofocus>
+            <onright>500</onright>
+        </control>
+        <control type="label">
+            <left>96</left>
+            <top>460</top>
+            <width>1728</width>
+            <height>50</height>
+            <font>JE_Body</font>
+            <textcolor>FF8D90A0</textcolor>
+            <label>Nothing matches these filters. Press Left to change them.</label>
+            <visible>!String.IsEmpty(Window.Property(nothing_matches))</visible>
+        </control>
+
         <!-- Poster grid: two rows in view, scrolling a row at a time -->
         <control type="panel" id="500">
             <left>84</left>
             <top>396</top>
             <width>1836</width>
             <height>684</height>
+            <onleft>501</onleft>
             <orientation>vertical</orientation>
             <scrolltime tween="cubic" easing="out">240</scrolltime>
             <itemlayout width="204" height="330">
