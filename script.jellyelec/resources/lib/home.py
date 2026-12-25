@@ -100,6 +100,7 @@ class HomeWindow(xbmcgui.WindowXML):
             self.setProperty("weather_icon", weather.icon())
             self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
             self._spot_id = None
+            self._spot_source = None  # the library and item type the spotlight's titles come from
             self._spot_data = None  # the Jellyfin data the spotlight shows, for its buttons
             self._spotlight = []  # the titles the spotlight takes turns with, for this library
             self._spot_index = 0
@@ -308,6 +309,7 @@ class HomeWindow(xbmcgui.WindowXML):
     # Spotlight --------------------------------------------------------------------
 
     def _load_spotlight(self, library_id, item_type):
+        self._spot_source = (library_id, item_type)
         try:
             self._spotlight = self.client.get_spotlight_items(library_id, item_type, SPOTLIGHT_TITLES)
         except JellyfinError as error:
@@ -339,10 +341,26 @@ class HomeWindow(xbmcgui.WindowXML):
                 monitor.waitForAbort(SPOTLIGHT_FADE_SECONDS)
                 if self._spotlight_may_change() and self._spotlight:
                     self._spot_index = (self._spot_index + 1) % len(self._spotlight)
+                    if self._spot_index == 0:
+                        self._refill_spotlight()
                     self._update_spotlight()
             finally:
                 self.setProperty("spot_changing", "")
                 self._spot_shown_at = time.monotonic()
+
+    def _refill_spotlight(self):
+        """Once the spotlight has shown all its titles, a fresh random few from the same
+        library, so it doesn't go round the same ones."""
+        source = self._spot_source
+        if source is None:
+            return
+        try:
+            titles = self.client.get_spotlight_items(*source, SPOTLIGHT_TITLES)
+        except JellyfinError as error:
+            log(f"Couldn't load more spotlight titles: {error}", xbmc.LOGWARNING)
+            return
+        if titles and self._spot_source == source:
+            self._spotlight = titles
 
     def _spotlight_may_change(self):
         """The spotlight moves on by itself only while the top bar or its own buttons have focus,

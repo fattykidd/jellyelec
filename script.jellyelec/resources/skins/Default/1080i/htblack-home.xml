@@ -302,21 +302,17 @@
             </control>
             <control type="group">
                 <visible>!String.IsEmpty(Window.Property(spot_name)) + String.IsEqual(Container(300).ListItem.Property(kind),library) + Control.HasFocus(300)</visible>
-                <control type="label">
-                    <left>1000</left>
-                    <top>816</top>
-                    <width>824</width>
-                    <height>30</height>
-                    <align>right</align>
-                    <aligny>center</aligny>
-                    <font>JE_Kicker</font>
-                    <textcolor>FFC88BDC</textcolor>
-                    <shadowcolor>B3000000</shadowcolor>
-                    <label>$INFO[Window.Property(spot_kicker)]</label>
+                <control type="image">
+                    <left>1724</left>
+                    <top>840</top>
+                    <width>100</width>
+                    <height>150</height>
+                    <aspectratio>scale</aspectratio>
+                    <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[Window.Property(spot_poster)]</texture>
                 </control>
                 <control type="label">
-                    <left>1000</left>
-                    <top>848</top>
+                    <left>876</left>
+                    <top>840</top>
                     <width>824</width>
                     <height>52</height>
                     <align>right</align>
@@ -327,8 +323,8 @@
                     <label>$INFO[Window.Property(spot_name)]</label>
                 </control>
                 <control type="label">
-                    <left>1000</left>
-                    <top>900</top>
+                    <left>876</left>
+                    <top>894</top>
                     <width>824</width>
                     <height>36</height>
                     <align>right</align>
@@ -339,8 +335,8 @@
                     <label>$INFO[Window.Property(spot_meta)]</label>
                 </control>
                 <control type="label">
-                    <left>1000</left>
-                    <top>948</top>
+                    <left>876</left>
+                    <top>946</top>
                     <width>824</width>
                     <height>40</height>
                     <align>right</align>

@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.87
+- Home (both looks): the spotlight went round the same handful of titles. Once it has shown
+  them all, it fetches a fresh random few from the library.
+- HT Black home: the corner shows the title's poster beside its name, details and PLAY line,
+  in place of NOT SEEN YET.
+
 ## 0.1.86
 - HT Black home: the fanart takes turns with random titles from the focused library that you
   haven't watched (NOT SEEN YET), as Classic's spotlight does, rather than always starting

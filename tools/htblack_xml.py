@@ -193,10 +193,19 @@ def home():
                        "$INFO[Weather.Temperature,,  ·  ]$INFO[System.Time]", "JE_LightLarge", SOFT)
     menu_view += label(80, 1004, 300, 36, "Jelly[COLOR FFAA5CC3]ELEC[/COLOR]", "JE_LabelBold", MUTED)
     # The title in the corner, for Play.
-    corner = (label(1000, 816, 824, 30, "$INFO[Window.Property(spot_kicker)]", "JE_Kicker", LILAC, align="right")
-              + label(1000, 848, 824, 52, "$INFO[Window.Property(spot_name)]", "JE_LightLarge", WHITE, align="right")
-              + label(1000, 900, 824, 36, "$INFO[Window.Property(spot_meta)]", "JE_Light", SOFT, align="right")
-              + label(1000, 948, 824, 40, "[B]PLAY[/B]  to watch", "JE_Label", WHITE, align="right"))
+    # The title's poster, as tall as its name, details and PLAY line beside it.
+    corner = ('''<control type="image">
+    <left>1724</left>
+    <top>840</top>
+    <width>100</width>
+    <height>150</height>
+    <aspectratio>scale</aspectratio>
+    <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[Window.Property(spot_poster)]</texture>
+</control>
+'''
+              + label(876, 840, 824, 52, "$INFO[Window.Property(spot_name)]", "JE_LightLarge", WHITE, align="right")
+              + label(876, 894, 824, 36, "$INFO[Window.Property(spot_meta)]", "JE_Light", SOFT, align="right")
+              + label(876, 946, 824, 40, "[B]PLAY[/B]  to watch", "JE_Label", WHITE, align="right"))
     # Shade under the hint and the corner's title, so they read over bright fanart.
     menu_view = ('''<control type="image">
     <left>0</left>

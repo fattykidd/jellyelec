@@ -18,11 +18,11 @@ import xbmcgui
 from resources.lib import appliance, weather
 from resources.lib.home import (
     CLOSE_ACTIONS,
-    LIVE_TV,
     PLAY_BUTTON,
     ROWS,
     HomeWindow,
 )
+from resources.lib.listitems import poster_url
 from resources.lib.search import show_search
 from resources.lib.something_to_watch import show_something_to_watch
 
@@ -230,9 +230,8 @@ class HTBlackHomeWindow(HomeWindow):
         else:
             name = data.get("Name", "")
         self.setProperty("spot_name", name)
+        self.setProperty("spot_poster", (poster_url(self.client, data) if data else None) or "")
 
     def _load_rows(self, library, keep_random=False):
         super()._load_rows(library, keep_random)
-        live_tv = library.get("CollectionType", "") == LIVE_TV
         self.setProperty("library_title", library.get("Name", "").upper())
-        self.setProperty("spot_kicker", "" if live_tv else "NOT SEEN YET")
