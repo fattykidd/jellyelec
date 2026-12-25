@@ -246,6 +246,21 @@ class JellyfinClient:
         })
         return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
 
+    def get_random_movies(self, limit):
+        """A handful of movies from all libraries, at random, with what the screensaver shows:
+        plot, genres, director, age rating and the files' video and audio."""
+        query = urllib.parse.urlencode({
+            "Recursive": "true",
+            "IncludeItemTypes": "Movie",
+            "SortBy": "Random",
+            "Limit": limit,
+            "Fields": "Overview,Genres,People,MediaSources",
+            "EnableImageTypes": "Primary,Backdrop,Logo",
+            "ImageTypeLimit": 1,
+            "EnableTotalRecordCount": "false",
+        })
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
     def get_items_by_ids(self, item_ids):
         """A few items by their IDs, with their plots and genres, in no particular order."""
         query = urllib.parse.urlencode({

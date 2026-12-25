@@ -26,6 +26,7 @@ from resources.lib import (
     popups,
     remote_control,
     restart,
+    screensaver,
     signde_ppi,
     something_to_watch,
     sound_view,
@@ -77,6 +78,11 @@ KEEP_TRACKS = "keep_tracks"
 NEXT_FILM = "next_film"
 FILM_CREDITS = "film_credits"
 REMEMBER_PICKS = "remember_picks"
+SCREENSAVER_STYLE = "screensaver_style"
+SCREENSAVER_START = "screensaver_start"
+SCREENSAVER_CHANGE = "screensaver_change"
+SCREENSAVER_PAUSED = "screensaver_paused"
+SCREENSAVER_DIM = "screensaver_dim"
 MEDIA_DETAILS = "media_details"
 START_BADGES = "start_badges"
 START_BADGES_DELAY = "start_badges_delay"
@@ -120,6 +126,8 @@ SECTIONS = (
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
                            SOUND_VIEW, SOUND_KEY, SOUND_SYNC)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, NEXT_FILM, FILM_CREDITS, KEEP_TRACKS, REMEMBER_PICKS)),
+    ("Screensaver", (SCREENSAVER_STYLE, SCREENSAVER_START, SCREENSAVER_CHANGE, SCREENSAVER_PAUSED,
+                     SCREENSAVER_DIM)),
     ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
     ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
@@ -185,6 +193,17 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             KEEP_TRACKS: track_choice.toggle_keep,
             NEXT_FILM: up_next.toggle_next_film,
             REMEMBER_PICKS: something_to_watch.toggle_remember,
+            SCREENSAVER_STYLE: lambda: _choose_setting(
+                "Screensaver", screensaver.STYLE_SETTING, screensaver.STYLES, screensaver.style_labels()),
+            SCREENSAVER_START: lambda: _choose_setting(
+                "Start after", screensaver.START_SETTING, screensaver.START_CHOICES, screensaver.start_labels()),
+            SCREENSAVER_CHANGE: lambda: _choose_setting(
+                "Next film", screensaver.CHANGE_SETTING, screensaver.CHANGE_CHOICES, screensaver.change_labels()),
+            SCREENSAVER_PAUSED: lambda: _choose_setting(
+                "While a film is paused", screensaver.PAUSED_SETTING, screensaver.PAUSED_CHOICES,
+                screensaver.paused_labels()),
+            SCREENSAVER_DIM: lambda: _choose_setting(
+                "Dim while paused", screensaver.DIM_SETTING, screensaver.DIM_CHOICES, screensaver.dim_labels()),
             FILM_CREDITS: self._change_film_credits,
             MEDIA_DETAILS: self._toggle_media_details,
             START_BADGES: start_card.change,
@@ -331,6 +350,22 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "On" if something_to_watch.remember_enabled() else "Off",
                  "Something to watch saves the mood, length, era and Seen it? you last found films "
                  "with, and adds a Same as last time button that finds three more with them."),
+            _row(SCREENSAVER_STYLE, "Screensaver", screensaver.style_summary(),
+                 "What shows when JellyELEC sits idle. Now Showing: one film from your whole library "
+                 "at a time, poster and all, like a cinema lobby. Fanart: its backdrop, full screen, "
+                 "with its logo. Any key wakes it, and does nothing else. Off: Kodi's own "
+                 "screensaver, as set in Kodi's settings, and nothing while a film is paused."),
+            _row(SCREENSAVER_START, "Start after", screensaver.start_summary(),
+                 "How long JellyELEC sits with nothing pressed and nothing playing before the "
+                 "screensaver starts."),
+            _row(SCREENSAVER_CHANGE, "Next film", screensaver.change_summary(),
+                 "How long each film shows before the screensaver fades to the next."),
+            _row(SCREENSAVER_PAUSED, "While a film is paused", screensaver.paused_summary(),
+                 "How long a film sits paused before the screensaver shows its backdrop, how far "
+                 "in you are, the time left and when it would end. Off: the paused picture stays."),
+            _row(SCREENSAVER_DIM, "Dim while paused", screensaver.dim_summary(),
+                 "How much longer before it fades almost to black, leaving a dim clock that moves a "
+                 "little every minute, so nothing stays in one place on the screen."),
             _row(GUIDE_OK, "Live TV guide: OK on another channel", xbmcaddon.Addon().getSetting(GUIDE_OK_SETTING),
                  "Watch it full-screen straight away, or preview it in the corner first (press OK "
                  "again for full-screen)."),
@@ -625,6 +660,14 @@ def _row(key, label, value, description):
     item.setProperty("key", key)
     item.setProperty("description", description)
     return item
+
+
+def _choose_setting(title, setting_id, values, labels):
+    """Pick one of an add-on setting's values from a list."""
+    current = xbmcaddon.Addon().getSetting(setting_id)
+    choice = picker.choose(title, labels, values.index(current) if current in values else -1)
+    if choice is not None:
+        xbmcaddon.Addon().setSetting(setting_id, values[choice])
 
 
 def _toggle_setting(setting_id, values):

@@ -110,6 +110,20 @@ tour and how to get started.
   credits, when not marked; 6 minutes to start with). Turn it off with **Play next film in a
   collection**.
 
+### Screensaver
+- When JellyELEC sits idle (Settings › Screensaver › Start after; 5 minutes to start with),
+  films from your whole library, one at a time, cross-fading every 20 seconds (Next film):
+  - **Now Showing:** a cinema lobby. The film's poster, a NOW SHOWING sign, its title, year,
+    runtime, rating, genres, plot, director and video and audio badges, over its fanart.
+  - **Fanart:** its backdrop, full screen and drifting slowly closer, with its logo.
+  - **Off:** Kodi's own screensaver, as set in Kodi's settings.
+- **While a film is paused** (after 2 minutes to start with): its backdrop, how far in you
+  are, the time left and when it would end. **Dim while paused** (10 minutes later to start
+  with) fades it almost to black, leaving a dim clock that moves a little every minute so
+  nothing stays in one place on the screen.
+- Any key wakes it and does nothing else; it closes by itself if something starts playing or
+  the film carries on. While it's on, Kodi's own screensaver is held off.
+
 ### Live TV
 - Channel list with what's on now and next, from Jellyfin's Live TV.
 - While a channel plays, the list becomes the guide, with the live picture in a corner.

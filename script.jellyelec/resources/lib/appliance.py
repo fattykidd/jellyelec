@@ -17,7 +17,9 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+from resources.lib import screensaver, storage
 from resources.lib.kodi import ADDON_ID, log
+from resources.lib.session import make_client
 
 APPLIANCE_SETTING = "appliance_mode"
 
@@ -86,6 +88,7 @@ def run_service():
 
     open_at = time.monotonic()  # straight away at startup
     browser = _AddonBrowserVisit()
+    idle = screensaver.Watcher(_signed_in_client)
     while not monitor.abortRequested():
         now = time.monotonic()
         if browser.check():
@@ -101,8 +104,15 @@ def run_service():
             log("Appliance mode: opening JellyELEC.")
             xbmc.executebuiltin(f"RunScript({ADDON_ID})")
             open_at = now + STARTUP_GRACE_SECONDS
+        idle.check()  # shows the screensaver, and returns once it's woken, if the box is idle
         if monitor.waitForAbort(CHECK_SECONDS):
             return
+
+
+def _signed_in_client():
+    """A client for the saved sign-in, for the screensaver; None if not signed in."""
+    connection = storage.load()
+    return make_client(connection) if connection.signed_in else None
 
 
 def _on_startup_screen():

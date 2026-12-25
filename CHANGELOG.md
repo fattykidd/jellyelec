@@ -2,6 +2,16 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.71
+- **Screensaver.** When JellyELEC sits idle, it shows films from your whole library, one at
+  a time, cross-fading: **Now Showing** (a cinema lobby: the poster, title, details, plot,
+  director and badges) or **Fanart** (the backdrop, full screen and drifting, with the logo).
+  While a film is paused, after a while it shows the film's backdrop, how far in you are, the
+  time left and when it would end, and later fades almost to black with a dim clock that
+  moves every minute. Any key wakes it and does nothing else.
+- Settings › **Screensaver**, a new section: Screensaver (Now Showing, Fanart or Off for
+  Kodi's own), Start after, Next film, While a film is paused, and Dim while paused.
+
 ## 0.1.70
 - Something to watch: 0.1.69 lost the look of the choices (no grey pill, and nothing to show
   which were chosen). They're back as faint grey pills, and a chosen one is filled purple,

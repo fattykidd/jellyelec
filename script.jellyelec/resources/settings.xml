@@ -11,6 +11,16 @@
                  label="Up Next for the next film in a movie collection"/>
         <setting id="remember_picks" type="bool" default="false"
                  label="Something to watch: remember my last choices"/>
+        <setting id="screensaver_style" type="select" values="Now Showing|Fanart|Off" default="Now Showing"
+                 label="Screensaver while idle: Now Showing, Fanart, or Off (Kodi's own)"/>
+        <setting id="screensaver_minutes" type="select" values="2|3|5|10|15|30" default="5"
+                 label="Screensaver: minutes idle before it starts"/>
+        <setting id="screensaver_seconds" type="select" values="10|15|20|30|60" default="20"
+                 label="Screensaver: seconds before the next film"/>
+        <setting id="screensaver_paused" type="select" values="Off|1|2|5|10" default="2"
+                 label="Screensaver while a film is paused: minutes before it starts"/>
+        <setting id="screensaver_dim" type="select" values="Off|5|10|15|30" default="10"
+                 label="Screensaver while paused: minutes more before it dims"/>
         <setting id="film_credits_minutes" type="select" values="3|4|5|6|8|10" default="6"
                  label="Up Next for films: minutes before the end, when the credits aren't marked"/>
         <setting id="media_details_style" type="select" values="Badges|Text" default="Badges"
