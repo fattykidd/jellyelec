@@ -71,6 +71,8 @@
                  default="Watch full-screen" label="Guide: OK on another channel"/>
     </category>
     <category label="Setup">
+        <setting id="look" type="select" values="Classic|HT Black" default="Classic"
+                 label="Look: Classic, or HT Black"/>
         <setting id="appliance_mode" type="bool" default="true"
                  label="Start JellyELEC with the box, and reopen it if it closes"/>
         <setting type="action" label="Run setup again next time JellyELEC starts"

@@ -26,6 +26,14 @@ tour and how to get started.
   and a Random row of posters.
 - Weather (Open-Meteo) and a clock that follows the regional 12- or 24-hour setting.
 
+### HT Black
+- A second look, chosen in Settings › This Box › Look, after the black skins of Plex Home
+  Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then
+  Something to watch, Search and Settings) over full-screen fanart of recently added titles;
+  Play plays the one in the corner, OK opens the library and Right brings up its rows.
+  Screens it hasn't got yet show in the Classic look. Inspired by DeadEyeFlint's Plex Black
+  Edition skin for OpenPHT and RasPlex; none of its files are used.
+
 ### Search
 - One search across the whole server, from the search button beside Settings: an a-z keyboard,
   and results in rows (Movies, Shows, Episodes, People, Live TV) that fill in as you type,

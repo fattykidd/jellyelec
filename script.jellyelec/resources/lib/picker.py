@@ -4,7 +4,7 @@ dialog, such as for audio tracks and subtitles during playback.
 
 import xbmcgui
 
-from resources.lib.kodi import ADDON_PATH, skin_for
+from resources.lib.kodi import screen
 
 # Control IDs, matching jellyelec-picker.xml.
 OPTION_LIST = 1400
@@ -16,8 +16,7 @@ def choose(title, options, current=-1, focus=None):
     """Show options (a list of (label, second line) pairs, the second line may be "") and
     return the index picked, or None if Back was pressed. current is marked and focused;
     focus, if given, is focused instead (for a menu, where nothing is "current")."""
-    window = PickerWindow(
-        "jellyelec-picker.xml", ADDON_PATH, skin_for("jellyelec-picker.xml"), "1080i")
+    window = PickerWindow(*screen("jellyelec-picker.xml"))
     window.title = title
     window.options = options
     window.current = current

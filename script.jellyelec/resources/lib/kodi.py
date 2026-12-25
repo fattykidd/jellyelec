@@ -14,11 +14,12 @@ ADDON_PATH = ADDON.getAddonInfo("path")
 ADDON_VERSION = ADDON.getAddonInfo("version")
 PROFILE_PATH = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
 
-# JellyELEC's looks: each is a folder of screens under resources/skins. HT Black has its own
-# copy of the screens ported to it so far; for the rest it uses Classic's (Default).
+# JellyELEC's looks. Classic's screens are jellyelec-<name>.xml; HT Black's own versions sit
+# beside them as htblack-<name>.xml, sharing the same textures. Screens HT Black hasn't got
+# yet open in Classic's look.
 LOOK_SETTING = "look"
-CLASSIC_FOLDER = "Default"
-LOOK_FOLDERS = {"Classic": CLASSIC_FOLDER, "HT Black": "HTBlack"}
+CLASSIC, HT_BLACK = "Classic", "HT Black"
+SKIN_FOLDER = os.path.join(ADDON_PATH, "resources", "skins", "Default", "1080i")
 
 
 def device_name():
@@ -42,11 +43,21 @@ def log(message, level=xbmc.LOGINFO):
     xbmc.log(f"[{ADDON_ID}] {message}", level)
 
 
-def skin_for(xml_name):
-    """The skin folder to open a screen from: the chosen look's, if it has that screen, or
-    Classic's. Pass it as WindowXML's skin, with the screen's file name."""
-    folder = LOOK_FOLDERS.get(xbmcaddon.Addon().getSetting(LOOK_SETTING), CLASSIC_FOLDER)
-    if folder != CLASSIC_FOLDER and os.path.exists(
-            os.path.join(ADDON_PATH, "resources", "skins", folder, "1080i", xml_name)):
-        return folder
-    return CLASSIC_FOLDER
+def look():
+    value = xbmcaddon.Addon().getSetting(LOOK_SETTING)
+    return value if value in (CLASSIC, HT_BLACK) else CLASSIC
+
+
+def screen(xml_name):
+    """WindowXML's first four arguments for one of JellyELEC's screens, in the chosen look:
+    HT Black's version of jellyelec-<name>.xml when it has one, else Classic's."""
+    return (look_version(xml_name), ADDON_PATH, "Default", "1080i")
+
+
+def look_version(xml_name):
+    """The file name of a screen in the chosen look (see screen())."""
+    if look() == HT_BLACK:
+        ht_name = xml_name.replace("jellyelec-", "htblack-", 1)
+        if os.path.exists(os.path.join(SKIN_FOLDER, ht_name)):
+            return ht_name
+    return xml_name

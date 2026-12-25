@@ -28,7 +28,7 @@ from resources.lib.formatting import (
     spotlight_meta,
 )
 from resources.lib.info_panels import show_artwork, show_media_info
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
+from resources.lib.kodi import ADDON_NAME, log, screen
 from resources.lib.listitems import (
     PLAYABLE_TYPES,
     backdrop_url,
@@ -84,8 +84,7 @@ PERSON = "person_id"
 
 def show_details(client, item_id):
     """Open the detail page for one item. Returns when the user goes back."""
-    window = DetailWindow(
-        "jellyelec-detail.xml", ADDON_PATH, skin_for("jellyelec-detail.xml"), "1080i")
+    window = DetailWindow(*screen("jellyelec-detail.xml"))
     window.client = client
     window.item_id = item_id
     window.doModal()

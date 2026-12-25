@@ -14,3 +14,7 @@
 <font><name>JE_Body</name><filename>Inter-Regular.otf</filename><size>24</size></font>
 <font><name>JE_Small</name><filename>Inter-Medium.otf</filename><size>19</size></font>
 <font><name>JE_Kicker</name><filename>Inter-SemiBold.otf</filename><size>18</size></font>
+<font><name>JE_Menu</name><filename>Inter-Light.otf</filename><size>44</size></font>
+<font><name>JE_MenuSmall</name><filename>Inter-Light.otf</filename><size>32</size></font>
+<font><name>JE_LightLarge</name><filename>Inter-Light.otf</filename><size>34</size></font>
+<font><name>JE_Light</name><filename>Inter-Light.otf</filename><size>23</size></font>

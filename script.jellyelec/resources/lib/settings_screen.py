@@ -15,10 +15,11 @@ from resources.lib import (
     bluetooth_screen,
     box_name,
     build_info,
-    cinema_mode,
     cast_info,
+    cinema_mode,
     device_options,
     file_browser,
+    kodi,
     log_copy,
     media_details,
     menu_sounds,
@@ -38,7 +39,7 @@ from resources.lib import (
     up_next,
     updater,
 )
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, ADDON_VERSION, log, skin_for
+from resources.lib.kodi import ADDON_NAME, ADDON_VERSION, log, screen
 from resources.lib.session import make_client
 from resources.lib.setup import show_settings_warning
 
@@ -52,6 +53,7 @@ RUN_SETUP = "run_setup"
 EXIT_TO_KODI = "exit_to_kodi"
 BROWSE_ADDONS = "browse_addons"
 RESTART = "restart"  # after an update, so the new version runs
+NEW_LOOK = "new_look"  # the Look changed: the home screen opens again in it
 
 # The power menu's choices, and the Kodi commands that carry them out. Restart the box goes
 # through restart.py, which puts in the installed version's skin screens first, so a newly
@@ -114,6 +116,7 @@ GUIDE_CORNER = "guide_corner"
 GUIDE_OK = "guide_ok"
 REMOTE_CONTROL = "remote_control"
 BOX_NAME = "box_name"
+LOOK = "look"
 TIME_ZONE = "time_zone"
 # Kodi's regional settings (Region, Temperature unit, Clock) have keys made from their IDs.
 REGION_PREFIX = "region:"
@@ -145,7 +148,7 @@ SECTIONS = (
                      SCREENSAVER_PAUSED, SCREENSAVER_DIM)),
     ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
     ("Live TV", (GUIDE_CORNER, GUIDE_OK)),
-    ("This Box", (BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
+    ("This Box", (LOOK, BOX_NAME, TIME_ZONE, REGION_PREFIX, REMOTE_CONTROL, COPY_LOGS)),
     ("Network and Sharing", (NETWORK, SSH, FILE_SHARING, BLUETOOTH, WEATHER)),
     ("Add-ons and Updates", (UPDATES, UPDATE_ADDONS, BROWSE_ADDONS_ROW, INSTALL_ZIP)),
     ("Account and Power", (SIGN_OUT_ROW, RUN_SETUP_ROW, POWER, APPLIANCE_MODE, EXIT_TO_KODI_ROW)),
@@ -153,9 +156,9 @@ SECTIONS = (
 
 
 def show_settings(connection):
-    """Open Settings. Returns SIGN_OUT, RUN_SETUP, EXIT_TO_KODI, RESTART, or None for just going back."""
-    window = SettingsWindow(
-        "jellyelec-settings.xml", ADDON_PATH, skin_for("jellyelec-settings.xml"), "1080i")
+    """Open Settings. Returns SIGN_OUT, RUN_SETUP, EXIT_TO_KODI, RESTART, NEW_LOOK, or None for
+    just going back."""
+    window = SettingsWindow(*screen("jellyelec-settings.xml"))
     window.connection = connection
     window.doModal()
     next_step = window.next_step
@@ -210,6 +213,7 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             NEXT_FILM: up_next.toggle_next_film,
             REMEMBER_PICKS: something_to_watch.toggle_remember,
             MENU_SOUNDS: menu_sounds.change,
+            LOOK: self._change_look,
             CINEMA_TRAILERS: lambda: _choose_setting(
                 "Trailers before the film", cinema_mode.TRAILERS_SETTING, cinema_mode.TRAILER_CHOICES,
                 cinema_mode.trailers_labels()),
@@ -441,6 +445,10 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "On" if remote_control.is_enabled() else "Off",
                  "Needed by the Unfolded Circle Kodi integration. Lets devices on your home network "
                  "control this box."),
+            _row(LOOK, "Look", kodi.look(),
+                 "How JellyELEC looks. Classic: the top bar, spotlight and rows. HT Black: a big "
+                 "menu over full-screen fanart, after the black skins of Plex Home Theater days, "
+                 "in JellyELEC's colours. Screens HT Black hasn't got yet show in Classic's look."),
             _row(BOX_NAME, "Box name", box_name.current_name(),
                  "What your router, file manager, Jellyfin's Devices page and other devices on your "
                  "network call this box."),
@@ -693,6 +701,19 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             f"Version {release.version} is installed. The box will now restart into it, which takes about half a minute.",
         )
         self.next_step = RESTART
+        self.close()
+
+    def _change_look(self):
+        looks = (kodi.CLASSIC, kodi.HT_BLACK)
+        labels = [(kodi.CLASSIC, "The top bar, spotlight and rows"),
+                  (kodi.HT_BLACK, "A big menu over full-screen fanart")]
+        current = kodi.look()
+        choice = picker.choose("Look", labels, looks.index(current))
+        if choice is None or looks[choice] == current:
+            return
+        xbmcaddon.Addon().setSetting(kodi.LOOK_SETTING, looks[choice])
+        # The home screen opens again in the new look.
+        self.next_step = NEW_LOOK
         self.close()
 
     def _show_power_menu(self):

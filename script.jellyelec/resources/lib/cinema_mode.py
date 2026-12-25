@@ -22,7 +22,7 @@ import xbmcgui
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import media_badges, runtime_text
 from resources.lib.key_requests import CINEMA_NEXT_REQUEST, CINEMA_SKIP_REQUEST
-from resources.lib.kodi import ADDON_PATH, log, skin_for
+from resources.lib.kodi import log, screen
 from resources.lib.listitems import backdrop_url, logo_url
 
 # Add-on settings, their choices and defaults (as in settings.xml).
@@ -283,8 +283,7 @@ def _play_intro_clip():
 
 
 def _show_card(client, kind, shown, film, number, total, then, seconds):
-    window = CinemaCard(
-        "jellyelec-cinema.xml", ADDON_PATH, skin_for("jellyelec-cinema.xml"), "1080i")
+    window = CinemaCard(*screen("jellyelec-cinema.xml"))
     window.client = client
     window.kind = kind
     window.shown = shown

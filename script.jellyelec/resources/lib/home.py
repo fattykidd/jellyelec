@@ -96,7 +96,7 @@ class HomeWindow(xbmcgui.WindowXML):
         if not self._loaded:
             self._loaded = True
             self._row_data = {row: {} for row in ROWS}
-            self._bar = LibraryBar(self)
+            self._bar = self._make_bar()
             self.setProperty("weather_icon", weather.icon())
             self._media = media_details.MediaInfoLoader(self.client, self._show_media_info)
             self._spot_id = None
@@ -114,6 +114,10 @@ class HomeWindow(xbmcgui.WindowXML):
     def close(self):
         self._open = False
         super().close()
+
+    def _make_bar(self):
+        """What picks the library: the bar along the top (HT Black has a menu instead)."""
+        return LibraryBar(self)
 
     def onAction(self, action):
         # Kodi has already moved focus for this key by the time it gets here, so what had focus

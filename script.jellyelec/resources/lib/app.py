@@ -18,10 +18,11 @@ from resources.lib import (
     updater,
 )
 from resources.lib.home import HomeWindow
+from resources.lib.ht_home import HTBlackHomeWindow
 from resources.lib.keymap import install_keymap, remove_live_tv_keymap
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
+from resources.lib.kodi import ADDON_NAME, log, screen
 from resources.lib.session import start_session
-from resources.lib.settings_screen import BROWSE_ADDONS, EXIT_TO_KODI, RESTART, RUN_SETUP, SIGN_OUT
+from resources.lib.settings_screen import BROWSE_ADDONS, EXIT_TO_KODI, NEW_LOOK, RESTART, RUN_SETUP, SIGN_OUT
 
 
 def run(splash):
@@ -62,6 +63,8 @@ def run(splash):
         _check_for_updates_in_background()
 
         next_step = _show_home(client, connection)
+        while next_step == NEW_LOOK:
+            next_step = _show_home(client, connection)
         if next_step == RUN_SETUP:
             if not setup.run_before_sign_in():
                 return
@@ -112,7 +115,9 @@ def _check_for_updates_in_background():
 
 def _show_home(client, connection):
     """Show the home screen until it closes. Returns its next_step."""
-    window = HomeWindow("jellyelec-home.xml", ADDON_PATH, skin_for("jellyelec-home.xml"), "1080i")
+    arguments = screen("jellyelec-home.xml")
+    home_class = HTBlackHomeWindow if arguments[0].startswith("htblack-") else HomeWindow
+    window = home_class(*arguments)
     window.client = client
     window.connection = connection
     window.doModal()

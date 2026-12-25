@@ -18,7 +18,7 @@ import xbmcgui
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import clock_text
-from resources.lib.kodi import ADDON_NAME, ADDON_PATH, log, skin_for
+from resources.lib.kodi import ADDON_NAME, log, screen
 from resources.lib.listitems import backdrop_url, media_item, poster_url
 from resources.lib import film_collections, library_filters, media_details
 
@@ -54,8 +54,7 @@ def show_titles(client, title, fetch):
 
 
 def _show_grid(client, parent_id, title, item_type, fetch=None):
-    window = LibraryWindow(
-        "jellyelec-library.xml", ADDON_PATH, skin_for("jellyelec-library.xml"), "1080i")
+    window = LibraryWindow(*screen("jellyelec-library.xml"))
     window.client = client
     window.library_id = parent_id
     window.library_name = title

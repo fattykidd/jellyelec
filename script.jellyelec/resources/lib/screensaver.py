@@ -28,7 +28,7 @@ import xbmcgui
 
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import clock_text, format_time, media_badges, minutes_text, runtime_text
-from resources.lib.kodi import ADDON_PATH, log, skin_for
+from resources.lib.kodi import log, screen
 from resources.lib.listitems import logo_url
 
 # Add-on settings, the choices each offers, and the defaults (as in settings.xml).
@@ -185,8 +185,7 @@ def show(client, style, paused):
     home = xbmcgui.Window(HOME_WINDOW_ID)
     home.setProperty(SHOWING_PROPERTY, "true")
     try:
-        window = ScreensaverWindow(
-            "jellyelec-screensaver.xml", ADDON_PATH, skin_for("jellyelec-screensaver.xml"), "1080i")
+        window = ScreensaverWindow(*screen("jellyelec-screensaver.xml"))
         window.client = client
         window.style = style
         window.paused = paused
