@@ -233,6 +233,29 @@ class JellyfinClient:
         })
         return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
 
+    def get_all_movies(self):
+        """Every movie, across all libraries, with just what Something to watch filters on:
+        genres, length, year and whether it's been watched (and its poster)."""
+        query = urllib.parse.urlencode({
+            "Recursive": "true",
+            "IncludeItemTypes": "Movie",
+            "Fields": "Genres",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary",
+            "EnableTotalRecordCount": "false",
+        })
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
+    def get_items_by_ids(self, item_ids):
+        """A few items by their IDs, with their plots and genres, in no particular order."""
+        query = urllib.parse.urlencode({
+            "Ids": ",".join(item_ids),
+            "Fields": "Overview,Genres",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary,Backdrop,Logo,Thumb",
+        })
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
     def get_next_up(self, series_id):
         """The next episode to watch in a show, or None if there isn't one."""
         items = self._get_shows_items("/Shows/NextUp", SeriesId=series_id, Limit=1)

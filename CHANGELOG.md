@@ -2,6 +2,22 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.69
+- Something to watch: choosing a length, era or Seen it? other than the first could draw that
+  choice's pill far too wide, over the choices beside it, until it was focused. The choices are
+  plain buttons now, outlined in purple once chosen, and keep their own width.
+- The three picks' details and plot were cut off partway through a line; each now shows two
+  whole lines.
+
+## 0.1.68
+- **Something to watch.** A new button in the home screen's top bar, beside Search, for when
+  you can't decide: choose a mood (your library's most common genres), a length, an era and
+  whether you've seen it, and it shows three films from your libraries that fit, with Play
+  and Details. A live count shows how many films match; Three more shows others, and Surprise
+  me picks from everything not seen yet.
+- Settings › Library: **Something to watch: remember my last choices** (Off to start with).
+  When on, your choices are saved and a Same as last time button finds three more with them.
+
 ## 0.1.67
 - **Up Next for films in a collection.** When a film's credits start, a card offers the next
   film in its movie collection, in release order, with the same countdown as episodes (Play

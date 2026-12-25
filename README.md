@@ -16,7 +16,8 @@ tour and how to get started.
 
 ### Home
 - A library bar across the top, with a pill for each Jellyfin library sized to its name. It
-  slides along as you move, and wraps around through the Search and Settings buttons.
+  slides along as you move, and wraps around through the Something to watch, Search and
+  Settings buttons.
 - A spotlight for whatever is focused: fanart, clear logo, year, rating, runtime, **Ends at**,
   resolution and audio badges, and the plot. While the library bar is focused, it takes turns
   with a few random unwatched titles from the library.
@@ -29,6 +30,16 @@ tour and how to get started.
 - One search across the whole server, from the search button beside Settings: an a-z keyboard,
   and results in rows (Movies, Shows, Episodes, People, Live TV) that fill in as you type,
   with a slim strip describing the focused result. Recent searches are kept.
+
+### Something to watch
+- For when you can't decide: the sparkle button beside Search asks what you're in the mood
+  for. Pick any of your library's most common genres, a length (under 1h 40m, 1h 40m to
+  2h 10m, or over 2h 10m), an era (1970s and before up to the 2020s) and whether you've seen
+  it; a row left alone means anything goes, and a live count shows how many films match.
+- **Find three films** shows three that match, at random, with Play and Details; **Three
+  more** shows others. **Surprise me** picks from everything you haven't seen.
+- Settings › Library › **Something to watch: remember my last choices** (off to start with)
+  saves your choices and adds a **Same as last time** button that finds three more with them.
 
 ### Library grid
 - Every movie or show in a library, A to Z, with the same details as the home spotlight.

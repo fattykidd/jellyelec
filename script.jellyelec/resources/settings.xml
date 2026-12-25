@@ -9,6 +9,8 @@
                  label="Up Next: the next episode plays with the same audio and subtitles"/>
         <setting id="next_film" type="bool" default="true"
                  label="Up Next for the next film in a movie collection"/>
+        <setting id="remember_picks" type="bool" default="false"
+                 label="Something to watch: remember my last choices"/>
         <setting id="film_credits_minutes" type="select" values="3|4|5|6|8|10" default="6"
                  label="Up Next for films: minutes before the end, when the credits aren't marked"/>
         <setting id="media_details_style" type="select" values="Badges|Text" default="Badges"

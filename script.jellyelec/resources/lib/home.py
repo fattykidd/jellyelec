@@ -34,10 +34,12 @@ from resources.lib.listitems import (
     program_image_url,
 )
 from resources.lib.settings_screen import SIGN_OUT, show_settings
+from resources.lib.something_to_watch import show_something_to_watch
 
 # Control IDs, matching jellyelec-home.xml. The library bar's are in library_bar.py.
 SETTINGS_BUTTON = 110
 SEARCH_BUTTON = 120
+SOMETHING_BUTTON = 140
 SPOTLIGHT_BUTTONS = 130
 PLAY_BUTTON = 131
 INFO_BUTTON = 132
@@ -161,6 +163,10 @@ class HomeWindow(xbmcgui.WindowXML):
                 show_search(self.client)
                 self._refresh_rows()
                 self.setFocusId(SEARCH_BUTTON)
+            elif control_id == SOMETHING_BUTTON:
+                show_something_to_watch(self.client)
+                self._refresh_rows()
+                self.setFocusId(SOMETHING_BUTTON)
             elif self._bar.owns(control_id):
                 self._bar.follow_focus(control_id)
                 self._open_selected_library()
@@ -196,8 +202,9 @@ class HomeWindow(xbmcgui.WindowXML):
             libraries = []
 
         self._bar.fill(libraries)
-        # Left from Search goes round to the last library (Right from Settings goes to the first).
-        self._bar.wrap_around(SEARCH_BUTTON)
+        # Left from Something to watch goes round to the last library (Right from Settings goes
+        # to the first).
+        self._bar.wrap_around(SOMETHING_BUTTON)
         self._show_selected_library()
         # With no libraries, Settings is the way to sort the box out.
         if libraries:
@@ -546,7 +553,7 @@ class HomeWindow(xbmcgui.WindowXML):
         nothing behind it (Settings has Exit to Kodi for that).
         """
         focus = self.getFocusId()
-        if focus in (SEARCH_BUTTON, PLAY_BUTTON, INFO_BUTTON):
+        if focus in (SOMETHING_BUTTON, SEARCH_BUTTON, PLAY_BUTTON, INFO_BUTTON):
             self._bar.focus()
             self._update_spotlight()
             return

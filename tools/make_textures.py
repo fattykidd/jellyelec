@@ -121,6 +121,27 @@ def search_icon(size):
     return smooth(size, size, draw_glass)
 
 
+def sparkle_icon(size):
+    """Something to watch: a large four-pointed sparkle and a small one, drawn with the same
+    line weight as the cogs and the magnifying glass."""
+    def star(cx, cy, r, waist):
+        points = []
+        for k in range(8):
+            angle = math.radians(k * 45 - 90)
+            reach = r if k % 2 == 0 else r * waist
+            points.append((cx + reach * math.cos(angle), cy + reach * math.sin(angle)))
+        return points
+
+    def draw_sparkles(draw, s):
+        unit = size * s / 24
+        line = round(1.6 * unit)
+        big = star(10 * unit, 13.5 * unit, 8.2 * unit, 0.3)
+        draw.line(big + big[:2], fill=WHITE, width=line, joint="curve")
+        small = star(18.6 * unit, 5.6 * unit, 3.6 * unit, 0.32)
+        draw.polygon(small, fill=WHITE)
+    return smooth(size, size, draw_sparkles)
+
+
 # Toggles on the detail page --------------------------------------------------------------
 
 CHECK_POINTS = ((6.5, 12.5), (10.2, 16.2), (17.5, 8.2))
@@ -366,6 +387,7 @@ def main():
     save(card_mask(384, 216, 14), "jellyelec-mask-landscape.png")
     save(cogs_icon(96), "jellyelec-icon-settings.png")
     save(search_icon(96), "jellyelec-icon-search.png")
+    save(sparkle_icon(96), "jellyelec-icon-something.png")
     # The spotlight's position dots: the current one is a short pill, drawn at the size it's
     # shown (28 x 10), so it needs no stretching.
     save(smooth(28, 10, lambda draw, s: draw.rounded_rectangle(
