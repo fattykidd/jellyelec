@@ -84,6 +84,8 @@ REMEMBER_PICKS = "remember_picks"
 CINEMA_TRAILERS = "cinema_trailers"
 CINEMA_WHICH = "cinema_which"
 CINEMA_COMING = "cinema_coming"
+CINEMA_NOTICE = "cinema_notice"
+CINEMA_NOTICE_LENGTH = "cinema_notice_length"
 CINEMA_FEATURE = "cinema_feature"
 CINEMA_INTRO = "cinema_intro"
 CINEMA_PLAY = "cinema_play"
@@ -137,8 +139,8 @@ SECTIONS = (
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
                            SOUND_VIEW, SOUND_KEY, SOUND_SYNC, MENU_SOUNDS)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, NEXT_FILM, FILM_CREDITS, KEEP_TRACKS, REMEMBER_PICKS)),
-    ("Cinema mode", (CINEMA_TRAILERS, CINEMA_WHICH, CINEMA_COMING, CINEMA_FEATURE, CINEMA_INTRO,
-                     CINEMA_PLAY)),
+    ("Cinema mode", (CINEMA_TRAILERS, CINEMA_WHICH, CINEMA_COMING, CINEMA_NOTICE, CINEMA_NOTICE_LENGTH,
+                     CINEMA_FEATURE, CINEMA_INTRO, CINEMA_PLAY)),
     ("Screensaver", (SCREENSAVER_STYLE, SCREENSAVER_TRY, SCREENSAVER_START, SCREENSAVER_CHANGE,
                      SCREENSAVER_PAUSED, SCREENSAVER_DIM)),
     ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
@@ -215,6 +217,11 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                 "Which trailers", cinema_mode.WHICH_SETTING, cinema_mode.WHICH_CHOICES, cinema_mode.which_labels()),
             CINEMA_COMING: lambda: _choose_setting(
                 "Coming up card", cinema_mode.COMING_SETTING, cinema_mode.COMING_CHOICES, cinema_mode.coming_labels()),
+            CINEMA_NOTICE: lambda: _choose_setting(
+                "Trailer notice", cinema_mode.NOTICE_SETTING, cinema_mode.NOTICE_CHOICES, cinema_mode.notice_labels()),
+            CINEMA_NOTICE_LENGTH: lambda: _choose_setting(
+                "Trailer notice stays", cinema_mode.NOTICE_LENGTH_SETTING, cinema_mode.NOTICE_LENGTH_CHOICES,
+                cinema_mode.notice_length_labels()),
             CINEMA_FEATURE: cinema_mode.toggle_feature_card,
             CINEMA_INTRO: cinema_mode.choose_intro_clip,
             CINEMA_PLAY: lambda: _choose_setting(
@@ -391,6 +398,12 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             _row(CINEMA_COMING, "Coming up card", cinema_mode.coming_summary(),
                  "Before each trailer, a card with its film's poster and title counts down. OK "
                  "starts the trailer straight away; Back skips to the feature."),
+            _row(CINEMA_NOTICE, "Trailer notice", cinema_mode.notice_summary(),
+                 "A notice in the corner while each trailer plays: press OK for Next trailer or Skip "
+                 "to the feature. A projector or TV can take a few seconds to show the picture as a "
+                 "trailer starts, so it can wait a little. Off: no notice."),
+            _row(CINEMA_NOTICE_LENGTH, "Trailer notice stays", cinema_mode.notice_length_summary(),
+                 "How long the trailer notice stays in the corner."),
             _row(CINEMA_FEATURE, "Feature presentation card",
                  "On" if cinema_mode.feature_card_enabled() else "Off",
                  "Just before the film, a few seconds of Our feature presentation with the film's "

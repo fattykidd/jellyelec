@@ -17,6 +17,10 @@
                  label="Cinema mode: which films' trailers"/>
         <setting id="cinema_coming" type="select" values="Off|3|5|8|10" default="5"
                  label="Cinema mode: seconds the Coming up card shows before each trailer"/>
+        <setting id="cinema_notice" type="select" values="Off|0|2|4|6|8|10|15" default="6"
+                 label="Cinema mode: seconds into each trailer before its notice (Next trailer, Skip to the feature)"/>
+        <setting id="cinema_notice_length" type="select" values="5|8|10|15|20" default="10"
+                 label="Cinema mode: seconds the trailer notice stays"/>
         <setting id="cinema_feature" type="bool" default="true"
                  label="Cinema mode: Feature presentation card before the film"/>
         <setting id="cinema_intro" type="text" default=""

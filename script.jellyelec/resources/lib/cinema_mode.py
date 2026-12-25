@@ -38,7 +38,14 @@ INTRO_SETTING = "cinema_intro"
 PLAY_SETTING = "cinema_play"
 JUST_THE_FILM, CINEMA = "Just the film", "Cinema mode"
 PLAY_CHOICES = (JUST_THE_FILM, CINEMA)
-DEFAULTS = {TRAILERS_SETTING: "2", WHICH_SETTING: UNSEEN, COMING_SETTING: "5", PLAY_SETTING: JUST_THE_FILM}
+NOTICE_SETTING = "cinema_notice"
+NOTICE_CHOICES = ("Off", "0", "2", "4", "6", "8", "10", "15")
+NOTICE_LENGTH_SETTING = "cinema_notice_length"
+NOTICE_LENGTH_CHOICES = ("5", "8", "10", "15", "20")
+DEFAULTS = {
+    TRAILERS_SETTING: "2", WHICH_SETTING: UNSEEN, COMING_SETTING: "5", PLAY_SETTING: JUST_THE_FILM,
+    NOTICE_SETTING: "6", NOTICE_LENGTH_SETTING: "10",
+}
 
 # The OSD's Cinema mode buttons, and what they ask (key_requests.py).
 HOME_WINDOW_ID = 10000
@@ -51,9 +58,10 @@ SKIP_REQUEST = CINEMA_SKIP_REQUEST
 CANDIDATES_PER_TRAILER = 6
 MAX_CANDIDATES = 30
 FEATURE_CARD_SECONDS = 6
-# The notice at the start of each trailer: how long to wait for it to show, and how long it stays.
+# The notice at the start of each trailer: how long to wait for the trailer to show. When it
+# comes, and how long it stays, are settings: a projector or TV can take a few seconds to show
+# the picture after the switch to the trailer's format.
 ANNOUNCE_WAIT_SECONDS = 15
-ANNOUNCE_SECONDS = 8
 CINEMA_ICON = xbmcgui.NOTIFICATION_INFO
 POSTER_HEIGHT = 600
 # Titles longer than this take two lines on the Coming up card (about what fits at its size).
@@ -69,7 +77,8 @@ START, SKIP = "start", "skip"
 def setting(setting_id):
     value = xbmcaddon.Addon().getSetting(setting_id)
     choices = {TRAILERS_SETTING: TRAILER_CHOICES, WHICH_SETTING: WHICH_CHOICES,
-               COMING_SETTING: COMING_CHOICES, PLAY_SETTING: PLAY_CHOICES}[setting_id]
+               COMING_SETTING: COMING_CHOICES, PLAY_SETTING: PLAY_CHOICES,
+               NOTICE_SETTING: NOTICE_CHOICES, NOTICE_LENGTH_SETTING: NOTICE_LENGTH_CHOICES}[setting_id]
     return value if value in choices else DEFAULTS[setting_id]
 
 
@@ -115,6 +124,27 @@ def coming_summary():
     return "Off" if value == "Off" else f"{value} seconds"
 
 
+def notice_summary():
+    value = setting(NOTICE_SETTING)
+    if value == "Off":
+        return "Off"
+    return "As the trailer starts" if value == "0" else f"{value} seconds in"
+
+
+def notice_length_summary():
+    return f"{setting(NOTICE_LENGTH_SETTING)} seconds"
+
+
+def notice_labels():
+    return [("Off", "") if value == "Off" else
+            ("As the trailer starts", "") if value == "0" else (f"{value} seconds in", "")
+            for value in NOTICE_CHOICES]
+
+
+def notice_length_labels():
+    return [(f"{value} seconds", "") for value in NOTICE_LENGTH_CHOICES]
+
+
 def trailers_labels():
     return [(f"{value} trailer{'' if value == '1' else 's'}", "") for value in TRAILER_CHOICES]
 
@@ -158,7 +188,8 @@ def play_cinema(client, film):
             break
         home.setProperty(OSD_PROPERTY, f"Trailer {number} of {len(trailers)}")
         _requests.clear()
-        _announce_when_playing(f"Cinema mode  ·  Trailer {number} of {len(trailers)}")
+        if setting(NOTICE_SETTING) != "Off":
+            _announce_when_playing(f"Cinema mode  ·  Trailer {number} of {len(trailers)}")
         try:
             play(client, trailer, start_seconds=0)
         finally:
@@ -191,11 +222,15 @@ def _announce_when_playing(heading):
     feature: they're easy to miss otherwise. In the background, as play() blocks."""
     def announce():
         monitor = xbmc.Monitor()
+        delay = int(setting(NOTICE_SETTING))
+        length = int(setting(NOTICE_LENGTH_SETTING))
         for _check in range(int(ANNOUNCE_WAIT_SECONDS / 0.25)):
             if xbmc.getCondVisibility("Player.HasVideo + Window.IsActive(fullscreenvideo)"):
+                if monitor.waitForAbort(delay) or not xbmc.getCondVisibility("Player.HasVideo"):
+                    return
                 xbmcgui.Dialog().notification(
                     heading, "Press OK for Next trailer or Skip to the feature",
-                    CINEMA_ICON, ANNOUNCE_SECONDS * 1000, False)
+                    CINEMA_ICON, length * 1000, False)
                 return
             if monitor.waitForAbort(0.25):
                 return

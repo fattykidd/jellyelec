@@ -122,7 +122,8 @@ tour and how to get started.
   film. On a Coming up card, OK starts the trailer now and Back skips to the feature; while a
   trailer plays, the OSD has **Next trailer** and **Skip to the feature** (Stop also moves on).
 - Settings › Cinema mode: how many trailers (1 to 5; 2 to start with), which films' trailers,
-  the Coming up card's length (or Off), the Feature presentation card, your own intro clip,
+  the Coming up card's length (or Off), when the trailer notice comes and how long it stays,
+  the Feature presentation card, your own intro clip,
   and whether Play does Cinema mode too for a film started from the beginning.
 
 ### Screensaver

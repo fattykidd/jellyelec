@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.80
+- Cinema mode's trailer notice came as the trailer started, and was often over before a
+  projector had shown the picture after switching to the trailer's format. Settings › Cinema
+  mode now has **Trailer notice** (when it comes: as the trailer starts, or 2 to 15 seconds in,
+  or Off; 6 seconds to start with) and **Trailer notice stays** (5 to 20 seconds; 10 to start).
+
 ## 0.1.79
 - Cinema mode: Next trailer and Skip to the feature were easy to miss. Each trailer now starts
   with a notice in the corner for a few seconds (Cinema mode · Trailer 1 of 2: press OK for
