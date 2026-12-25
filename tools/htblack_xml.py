@@ -196,13 +196,31 @@ def home():
     corner = (label(1000, 816, 824, 30, "$INFO[Window.Property(spot_kicker)]", "JE_Kicker", LILAC, align="right")
               + label(1000, 848, 824, 52, "$INFO[Window.Property(spot_name)]", "JE_LightLarge", WHITE, align="right")
               + label(1000, 900, 824, 36, "$INFO[Window.Property(spot_meta)]", "JE_Light", SOFT, align="right")
-              + label(1000, 948, 824, 40, "[B]▶  PLAY[/B]  to watch", "JE_Label", WHITE, align="right"))
+              + label(1000, 948, 824, 40, "[B]PLAY[/B]  to watch", "JE_Label", WHITE, align="right"))
+    # Shade under the hint and the corner's title, so they read over bright fanart.
+    menu_view = ('''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>260</height>
+    <texture flipy="true">jellyelec-fade-bottom.png</texture>
+    <colordiffuse>B3FFFFFF</colordiffuse>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>640</top>
+    <width>1920</width>
+    <height>440</height>
+    <texture>jellyelec-fade-bottom.png</texture>
+    <colordiffuse>E6FFFFFF</colordiffuse>
+</control>
+''' + menu_view)
     menu_view += f'''<control type="group">
     <visible>!String.IsEmpty(Window.Property(spot_name)) + String.IsEqual(Container(300).ListItem.Property(kind),library) + Control.HasFocus(300)</visible>
 {indent(corner, 4)}</control>
 '''
     menu_view += label(1000, 48, 824, 36,
-                       "OK  Open     ▶  Rows     PLAY  Play the title shown", "JE_Light", SOFT, align="right",
+                       "OK  Open     RIGHT  Rows     PLAY  Play the title shown", "JE_Light", SOFT, align="right",
                        visible="Control.HasFocus(300) + String.IsEqual(Container(300).ListItem.Property(kind),library)")
 
     rows_view = f'''<control type="image">

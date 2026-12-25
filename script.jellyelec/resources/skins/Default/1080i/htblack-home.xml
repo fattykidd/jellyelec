@@ -36,6 +36,22 @@
             <control type="image">
                 <left>0</left>
                 <top>0</top>
+                <width>1920</width>
+                <height>260</height>
+                <texture flipy="true">jellyelec-fade-bottom.png</texture>
+                <colordiffuse>B3FFFFFF</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>640</top>
+                <width>1920</width>
+                <height>440</height>
+                <texture>jellyelec-fade-bottom.png</texture>
+                <colordiffuse>E6FFFFFF</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
                 <width>560</width>
                 <height>1080</height>
                 <texture colordiffuse="9E07080C">jellyelec-white.png</texture>
@@ -334,7 +350,7 @@
                     <font>JE_Label</font>
                     <textcolor>FFFFFFFF</textcolor>
                     <shadowcolor>B3000000</shadowcolor>
-                    <label>[B]▶  PLAY[/B]  to watch</label>
+                    <label>[B]PLAY[/B]  to watch</label>
                 </control>
             </control>
             <control type="label">
@@ -347,7 +363,7 @@
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
                 <shadowcolor>B3000000</shadowcolor>
-                <label>OK  Open     ▶  Rows     PLAY  Play the title shown</label>
+                <label>OK  Open     RIGHT  Rows     PLAY  Play the title shown</label>
                 <visible>Control.HasFocus(300) + String.IsEqual(Container(300).ListItem.Property(kind),library)</visible>
             </control>
         </control>

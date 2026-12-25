@@ -234,6 +234,9 @@ class HTBlackHomeWindow(HomeWindow):
         # The corner's title reads as written, not in capitals as Classic's spotlight has it.
         if data.get("Type") == "Episode":
             name = data.get("SeriesName", "")
+        elif data.get("Type") == "Season":
+            # Recently added lists a season when new episodes arrive: "Clone High · Season 1".
+            name = "  ·  ".join(part for part in (data.get("SeriesName", ""), data.get("Name", "")) if part)
         elif data.get("Type") == "TvChannel":
             name = (data.get("CurrentProgram") or {}).get("Name") or data.get("Name", "")
         else:

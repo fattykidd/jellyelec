@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.83
+- HT Black home: the ▶ in the hints showed as an empty box (Inter Light has no such sign);
+  they read RIGHT and PLAY now. A shade at the top and bottom of the fanart keeps the hints and
+  the corner's title readable over bright pictures, and a recently added season reads as its
+  show and season ("Clone High · Season 1") rather than just "Season 1".
+
 ## 0.1.82
 - **HT Black, a second look** (Settings › This Box › Look), starting with its home screen: a
   big menu of your libraries, then Something to watch, Search and Settings, over full-screen
