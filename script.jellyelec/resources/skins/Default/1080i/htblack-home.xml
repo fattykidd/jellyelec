@@ -400,7 +400,7 @@
                 <font>JE_Light</font>
                 <textcolor>FFB7B9C6</textcolor>
                 <shadowcolor>B3000000</shadowcolor>
-                <label>◀  Back to the menu</label>
+                <label>LEFT  Back to the menu</label>
             </control>
             <control type="label">
                 <left>80</left>
@@ -655,6 +655,24 @@
                     <orientation>horizontal</orientation>
                     <scrolltime tween="cubic" easing="out">220</scrolltime>
                     <itemlayout width="408" height="306">
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
                         <control type="image">
                             <left>12</left>
                             <top>16</top>
@@ -702,6 +720,24 @@
                             <texture border="18">jellyelec-ring.png</texture>
                             <colordiffuse>FFAA5CC3</colordiffuse>
                             <visible>Control.HasFocus(200)</visible>
+                        </control>
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
                         </control>
                         <control type="image">
                             <left>12</left>
@@ -767,6 +803,24 @@
                     <orientation>horizontal</orientation>
                     <scrolltime tween="cubic" easing="out">220</scrolltime>
                     <itemlayout width="408" height="306">
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
                         <control type="image">
                             <left>12</left>
                             <top>16</top>
@@ -814,6 +868,24 @@
                             <texture border="18">jellyelec-ring.png</texture>
                             <colordiffuse>FFAA5CC3</colordiffuse>
                             <visible>Control.HasFocus(205)</visible>
+                        </control>
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
                         </control>
                         <control type="image">
                             <left>12</left>
@@ -879,6 +951,24 @@
                     <orientation>horizontal</orientation>
                     <scrolltime tween="cubic" easing="out">220</scrolltime>
                     <itemlayout width="408" height="306">
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
                         <control type="image">
                             <left>12</left>
                             <top>16</top>
@@ -926,6 +1016,24 @@
                             <texture border="18">jellyelec-ring.png</texture>
                             <colordiffuse>FFAA5CC3</colordiffuse>
                             <visible>Control.HasFocus(210)</visible>
+                        </control>
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
                         </control>
                         <control type="image">
                             <left>12</left>

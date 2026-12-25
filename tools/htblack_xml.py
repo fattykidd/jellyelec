@@ -232,7 +232,7 @@ def home():
 </control>
 '''
     rows_view += label(80, 40, 1200, 64, "$INFO[Window.Property(library_title)]", "JE_Menu", WHITE)
-    rows_view += label(1000, 52, 824, 40, "◀  Back to the menu", "JE_Light", LIGHT, align="right")
+    rows_view += label(1000, 52, 824, 40, "LEFT  Back to the menu", "JE_Light", LIGHT, align="right")
     details = (label(80, 836, 1700, 48, "$INFO[Window.Property(spot_name)]$INFO[Window.Property(spot_episode),  ·  ,]",
                      "JE_LightLarge", WHITE)
                + label(80, 886, 1700, 34, "$INFO[Window.Property(spot_meta)]", "JE_LabelBold", MUTED)

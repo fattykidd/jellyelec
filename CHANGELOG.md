@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.84
+- Home (both looks): a title in Continue watching, Next up or Recently added with no landscape
+  picture or backdrop showed an empty card. It shows its poster, whole, on a dark card now.
+- HT Black home: the ◀ before Back to the menu showed as an empty box; it reads LEFT now.
+
 ## 0.1.83
 - HT Black home: the ▶ in the hints showed as an empty box (Inter Light has no such sign);
   they read RIGHT and PLAY now. A shade at the top and bottom of the fanart keeps the hints and
