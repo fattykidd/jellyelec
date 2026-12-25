@@ -3,7 +3,8 @@
 The top half: clear logo (or title), details with Ends at, resolution and audio badges,
 studio, genre and director chips, and the plot. Picking a chip opens every title in your
 libraries that shares it, as in Jellyfin's web app; someone in Cast and crew opens their person
-card (person_card.py). Under that, a row of pill buttons: Play or Resume, From start, Trailer,
+card (person_card.py). Under that, a row of pill buttons: Play or Resume, From start, Cinema
+mode (films: trailers from your library first, cinema_mode.py), Trailer,
 Version, Media info and Artwork, then Watched and Favourite toggles, which are saved to
 Jellyfin.
 
@@ -16,7 +17,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details, popups, track_choice, versions
+from resources.lib import cinema_mode, media_details, popups, track_choice, versions
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.formatting import (
     ends_at_text,
@@ -50,6 +51,7 @@ FAVOURITE_BUTTON = 306
 MEDIA_INFO_BUTTON = 307
 ARTWORK_BUTTON = 308
 TRACKS_BUTTON = 309
+CINEMA_BUTTON = 310
 
 # Chips: the studio and genres (311-315), and the directors (321-322). Each opens the
 # titles in your libraries that share it.
@@ -124,6 +126,9 @@ class DetailWindow(xbmcgui.WindowXML):
             self._play()
         elif control_id == FROM_START_BUTTON:
             self._play(from_start=True)
+        elif control_id == CINEMA_BUTTON:
+            cinema_mode.play_cinema(self.client, self._item)
+            self._refresh()
         elif control_id == TRAILER_BUTTON:
             play(self.client, self._trailers[0], start_seconds=0)
         elif control_id == VERSION_BUTTON:
@@ -277,6 +282,7 @@ class DetailWindow(xbmcgui.WindowXML):
             play_label, from_start = self._video_play_labels()
         self.setProperty("play_label", play_label)
         self.setProperty("from_start_label", from_start)
+        self.setProperty("cinema_label", "Cinema mode" if self._item.get("Type") == "Movie" else "")
         self.setProperty("trailer_label", "Trailer" if self._trailers else "")
         self.setProperty("version_label", self._version_label())
         # Media info needs a file to describe; shows have none of their own.
@@ -399,6 +405,10 @@ class DetailWindow(xbmcgui.WindowXML):
         if self._is_series():
             if self._next_episode:
                 play(self.client, self._next_episode)
+        elif (not from_start and not self._resume_ticks() and self._item.get("Type") == "Movie"
+              and cinema_mode.play_button_uses_cinema()):
+            # Settings › Cinema mode › Play button: a film from the beginning gets its trailers.
+            cinema_mode.play_cinema(self.client, self._item)
         else:
             start = 0 if from_start else self._resume_ticks() / TICKS_PER_SECOND
             play(self.client, self._item, start_seconds=start)

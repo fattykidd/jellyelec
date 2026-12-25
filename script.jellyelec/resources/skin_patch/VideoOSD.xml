@@ -9,7 +9,8 @@
     Chapters, Audio, Subtitles, Sound and Return to live ask JellyELEC to do it (key_requests.py).
     Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
     info over the OSD, and OK hides it again.
-    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
+    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons);
+    while Cinema mode plays a trailer, Next trailer and Skip to the feature do.
 -->
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
@@ -71,6 +72,61 @@
             <onclick>Dialog.Close(videoosd)</onclick>
             <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_skip_intro))</visible>
         </control>
+        <!-- Cinema mode, while a trailer plays: which trailer it is, top left, and Next trailer
+             and Skip to the feature, top right (Up from the buttons) -->
+        <control type="label">
+            <left>64</left>
+            <top>48</top>
+            <width>900</width>
+            <height>56</height>
+            <aligny>center</aligny>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFE2CBEA</textcolor>
+            <label>CINEMA MODE  [COLOR FFD5D6DE]·  $INFO[Window(Home).Property(script.jellyelec.osd_cinema)][/COLOR]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))</visible>
+        </control>
+        <control type="grouplist" id="130">
+            <left>1024</left>
+            <top>120</top>
+            <width>800</width>
+            <height>64</height>
+            <orientation>horizontal</orientation>
+            <align>right</align>
+            <itemgap>16</itemgap>
+            <ondown>100</ondown>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))</visible>
+            <control type="button" id="131">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <label>Next trailer</label>
+                <onclick>SetProperty(script.jellyelec.request,cinemanext,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="132">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <label>Skip to the feature</label>
+                <onclick>SetProperty(script.jellyelec.request,cinemaskip,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+        </control>
         <control type="grouplist" id="100">
             <left>96</left>
             <top>918</top>
@@ -79,7 +135,8 @@
             <orientation>horizontal</orientation>
             <align>center</align>
             <itemgap>24</itemgap>
-            <onup>120</onup>
+            <onup condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">130</onup>
+            <onup condition="String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">120</onup>
             <control type="radiobutton" id="101">
                 <width>80</width>
                 <height>80</height>

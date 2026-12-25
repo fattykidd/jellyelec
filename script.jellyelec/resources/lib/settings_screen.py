@@ -15,6 +15,7 @@ from resources.lib import (
     bluetooth_screen,
     box_name,
     build_info,
+    cinema_mode,
     cast_info,
     device_options,
     file_browser,
@@ -80,6 +81,12 @@ KEEP_TRACKS = "keep_tracks"
 NEXT_FILM = "next_film"
 FILM_CREDITS = "film_credits"
 REMEMBER_PICKS = "remember_picks"
+CINEMA_TRAILERS = "cinema_trailers"
+CINEMA_WHICH = "cinema_which"
+CINEMA_COMING = "cinema_coming"
+CINEMA_FEATURE = "cinema_feature"
+CINEMA_INTRO = "cinema_intro"
+CINEMA_PLAY = "cinema_play"
 SCREENSAVER_STYLE = "screensaver_style"
 SCREENSAVER_START = "screensaver_start"
 SCREENSAVER_CHANGE = "screensaver_change"
@@ -130,6 +137,8 @@ SECTIONS = (
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
                            SOUND_VIEW, SOUND_KEY, SOUND_SYNC, MENU_SOUNDS)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, NEXT_FILM, FILM_CREDITS, KEEP_TRACKS, REMEMBER_PICKS)),
+    ("Cinema mode", (CINEMA_TRAILERS, CINEMA_WHICH, CINEMA_COMING, CINEMA_FEATURE, CINEMA_INTRO,
+                     CINEMA_PLAY)),
     ("Screensaver", (SCREENSAVER_STYLE, SCREENSAVER_TRY, SCREENSAVER_START, SCREENSAVER_CHANGE,
                      SCREENSAVER_PAUSED, SCREENSAVER_DIM)),
     ("Cast Info", (TMDB_KEY, WIKIPEDIA, WATCH_REGION)),
@@ -198,6 +207,17 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             NEXT_FILM: up_next.toggle_next_film,
             REMEMBER_PICKS: something_to_watch.toggle_remember,
             MENU_SOUNDS: menu_sounds.change,
+            CINEMA_TRAILERS: lambda: _choose_setting(
+                "Trailers before the film", cinema_mode.TRAILERS_SETTING, cinema_mode.TRAILER_CHOICES,
+                cinema_mode.trailers_labels()),
+            CINEMA_WHICH: lambda: _choose_setting(
+                "Which trailers", cinema_mode.WHICH_SETTING, cinema_mode.WHICH_CHOICES, cinema_mode.which_labels()),
+            CINEMA_COMING: lambda: _choose_setting(
+                "Coming up card", cinema_mode.COMING_SETTING, cinema_mode.COMING_CHOICES, cinema_mode.coming_labels()),
+            CINEMA_FEATURE: cinema_mode.toggle_feature_card,
+            CINEMA_INTRO: cinema_mode.choose_intro_clip,
+            CINEMA_PLAY: lambda: _choose_setting(
+                "Play button", cinema_mode.PLAY_SETTING, cinema_mode.PLAY_CHOICES, cinema_mode.play_labels()),
             SCREENSAVER_STYLE: lambda: _choose_setting(
                 "Screensaver", screensaver.STYLE_SETTING, screensaver.STYLES, screensaver.style_labels()),
             SCREENSAVER_START: lambda: _choose_setting(
@@ -360,6 +380,26 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "The clicks Kodi plays as you move around: Kodi's own Play GUI sounds setting. If "
                  "your receiver loses the sound between clicks and takes a few to find it again, "
                  "turn them off."),
+            _row(CINEMA_TRAILERS, "Trailers before the film", cinema_mode.setting(cinema_mode.TRAILERS_SETTING),
+                 "How many trailers Cinema mode plays before the film: trailer files of other films "
+                 "in your libraries (Jellyfin's local trailers), so each is a film you can watch. "
+                 "Skip to the feature is on the OSD while a trailer plays."),
+            _row(CINEMA_WHICH, "Which trailers", cinema_mode.setting(cinema_mode.WHICH_SETTING),
+                 "Films not seen yet: trailers of films you haven't watched, then others if there "
+                 "aren't enough. Any film: any in your libraries."),
+            _row(CINEMA_COMING, "Coming up card", cinema_mode.coming_summary(),
+                 "Before each trailer, a card with its film's poster and title counts down. OK "
+                 "starts the trailer straight away; Back skips to the feature."),
+            _row(CINEMA_FEATURE, "Feature presentation card",
+                 "On" if cinema_mode.feature_card_enabled() else "Off",
+                 "Just before the film, a few seconds of Our feature presentation with the film's "
+                 "logo, fading to black."),
+            _row(CINEMA_INTRO, "Your own intro clip", cinema_mode.intro_summary(),
+                 "A video of your own (a cinema ident, say) played after the trailers and before "
+                 "the feature: pick it from the box, a USB drive or a share."),
+            _row(CINEMA_PLAY, "Play button", cinema_mode.setting(cinema_mode.PLAY_SETTING),
+                 "Just the film: Play starts the film, and Cinema mode is its own button on a film's "
+                 "page. Cinema mode: Play does it too, for a film started from the beginning."),
             _row(SCREENSAVER_STYLE, "Screensaver", screensaver.style_summary(),
                  "What shows when JellyELEC sits idle. Now Showing: one film from your whole library "
                  "at a time, poster and all, like a cinema lobby. Fanart: its backdrop, full screen, "

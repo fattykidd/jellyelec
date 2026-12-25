@@ -11,7 +11,8 @@ import uuid
 import xbmc
 
 from resources.lib import (
-    osd_info, player_tracks, popups, sound_view, track_choice, unfinished_playback, versions,
+    cinema_mode, osd_info, player_tracks, popups, sound_view, track_choice, unfinished_playback,
+    versions,
 )
 from resources.lib.start_card import StartCard
 from resources.lib.sound_view import SoundView
@@ -213,6 +214,8 @@ class PlaybackSession:
     def _handle_request(self, position):
         """Chapters, Audio, Subtitles or Sound, picked on the OSD or with their keys."""
         request = take_request()
+        if cinema_mode.handle_request(request, self._player):
+            return  # Next trailer or Skip to the feature: this trailer stops
         if request == SOUND_REQUEST:
             self._toggle_sound()
             return

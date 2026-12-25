@@ -11,6 +11,18 @@
                  label="Up Next for the next film in a movie collection"/>
         <setting id="remember_picks" type="bool" default="false"
                  label="Something to watch: remember my last choices"/>
+        <setting id="cinema_trailers" type="select" values="1|2|3|4|5" default="2"
+                 label="Cinema mode: trailers before the film"/>
+        <setting id="cinema_which" type="select" values="Films not seen yet|Any film" default="Films not seen yet"
+                 label="Cinema mode: which films' trailers"/>
+        <setting id="cinema_coming" type="select" values="Off|3|5|8|10" default="5"
+                 label="Cinema mode: seconds the Coming up card shows before each trailer"/>
+        <setting id="cinema_feature" type="bool" default="true"
+                 label="Cinema mode: Feature presentation card before the film"/>
+        <setting id="cinema_intro" type="text" default=""
+                 label="Cinema mode: your own intro clip, played before the feature"/>
+        <setting id="cinema_play" type="select" values="Just the film|Cinema mode" default="Just the film"
+                 label="Cinema mode: what Play does for a film started from the beginning"/>
         <setting id="screensaver_style" type="select" values="Now Showing|Fanart|Off" default="Now Showing"
                  label="Screensaver while idle: Now Showing, Fanart, or Off (Kodi's own)"/>
         <setting id="screensaver_minutes" type="select" values="2|3|5|10|15|30" default="5"

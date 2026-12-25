@@ -2,6 +2,19 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.75
+- **Cinema mode.** A film's page has a Cinema mode button beside Play: trailers of other films
+  in your libraries (their own trailer files; ones you haven't seen first), each after a
+  Coming up card with its poster and a countdown, then your own intro clip if you've picked
+  one, an Our feature presentation card with the film's logo, and the film. On a Coming up
+  card, OK starts the trailer now and Back skips to the feature. While a trailer plays, the OSD
+  has Next trailer and Skip to the feature (in JellyELEC images from the next one; until then,
+  Stop moves on to the next card).
+- Settings › **Cinema mode**, a new section: Trailers before the film (1 to 5), Which trailers
+  (films not seen yet, or any), Coming up card (3 to 10 seconds, or Off), Feature presentation
+  card, Your own intro clip, and Play button (just the film, or Cinema mode for a film started
+  from the beginning).
+
 ## 0.1.74
 - Settings › Picture and Sound › **Menu sounds**: Kodi's own Play GUI sounds setting, with
   its choices, so the clicks can be turned off without leaving JellyELEC. Some receivers

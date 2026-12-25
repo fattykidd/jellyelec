@@ -82,7 +82,7 @@ settings = f'''<?xml version="1.0" encoding="UTF-8"?>
             <left>{SECTIONS_LEFT}</left>
             <top>{SECTIONS_TOP}</top>
             <width>{SECTIONS_WIDTH}</width>
-            <height>{ROW_HEIGHT * 9}</height>
+            <height>{ROW_HEIGHT * 10}</height>
             <orientation>vertical</orientation>
             <onright>1000</onright>
             <scrolltime>150</scrolltime>

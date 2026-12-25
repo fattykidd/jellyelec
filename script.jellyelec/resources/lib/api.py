@@ -261,6 +261,25 @@ class JellyfinClient:
         })
         return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
 
+    def get_movies_with_trailers(self, limit, unplayed=None):
+        """Movies from all libraries, at random, that Jellyfin says have a trailer (a file of
+        their own, or online). unplayed: True for only those not watched yet."""
+        params = {
+            "Recursive": "true",
+            "IncludeItemTypes": "Movie",
+            "HasTrailer": "true",
+            "SortBy": "Random",
+            "Limit": limit,
+            "Fields": "Genres",
+            "EnableImageTypes": "Primary,Backdrop,Logo",
+            "ImageTypeLimit": 1,
+            "EnableTotalRecordCount": "false",
+        }
+        if unplayed:
+            params["IsPlayed"] = "false"
+        query = urllib.parse.urlencode(params)
+        return self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+
     def get_items_by_ids(self, item_ids):
         """A few items by their IDs, with their plots and genres, in no particular order."""
         query = urllib.parse.urlencode({

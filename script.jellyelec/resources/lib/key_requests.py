@@ -5,8 +5,8 @@ JellyELEC's key map (keymap.py) turns the keys it cares about into a property on
 home window instead, and whichever JellyELEC player is running picks it up from there:
 live_playback.py for Live TV, playback.py for everything else.
 
-The player OSD's Chapters, Audio, Subtitles, Sound, Skip intro and Return to live buttons send
-requests the same way, as does RunScript(script.jellyelec,soundstage) for the Sound view.
+The player OSD's Chapters, Audio, Subtitles, Sound, Skip intro, Return to live and Cinema mode's
+Next trailer and Skip to the feature buttons send requests the same way, as does RunScript(script.jellyelec,soundstage) for the Sound view.
 """
 
 import xbmcgui
@@ -25,6 +25,9 @@ AUDIO_REQUEST = "audio"
 SUBTITLES_REQUEST = "subtitles"
 GO_LIVE_REQUEST = "golive"
 SKIP_INTRO_REQUEST = "skipintro"
+# Cinema mode's OSD buttons while a trailer plays (cinema_mode.py has them).
+CINEMA_NEXT_REQUEST = "cinemanext"
+CINEMA_SKIP_REQUEST = "cinemaskip"
 # The Sound view (sound_view.py): its key, the OSD's Sound button, or
 # RunScript(script.jellyelec,soundstage).
 SOUND_REQUEST = "sound"

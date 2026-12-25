@@ -110,6 +110,17 @@ tour and how to get started.
   credits, when not marked; 6 minutes to start with). Turn it off with **Play next film in a
   collection**.
 
+### Cinema mode
+- A film's page has a **Cinema mode** button beside Play: a few trailers of other films in your
+  libraries (their own trailer files, so each is a film you can watch; ones you haven't seen
+  first), each after a **Coming up** card with its poster and a countdown, then your own intro
+  clip if you've picked one, an **Our feature presentation** card with the film's logo, and the
+  film. On a Coming up card, OK starts the trailer now and Back skips to the feature; while a
+  trailer plays, the OSD has **Next trailer** and **Skip to the feature** (Stop also moves on).
+- Settings › Cinema mode: how many trailers (1 to 5; 2 to start with), which films' trailers,
+  the Coming up card's length (or Off), the Feature presentation card, your own intro clip,
+  and whether Play does Cinema mode too for a film started from the beginning.
+
 ### Screensaver
 - When JellyELEC sits idle (Settings › Screensaver › Start after; 5 minutes to start with),
   films from your whole library, one at a time, cross-fading every 20 seconds (Next film):
@@ -147,7 +158,7 @@ tour and how to get started.
 - Sound and picture are set for the connection: audio passthrough, Dolby Vision mode, LLDV for
   video processors, and p3i's "DV Output Signal Type for Video Processor" (HDR10 4:2:2 12-bit).
 - Setup goes one step at a time, with progress dots and "step 3 of 5".
-- **Settings** is in sections (Picture and Sound, Library, Screensaver, Cast Info, Live TV,
+- **Settings** is in sections (Picture and Sound, Library, Cinema mode, Screensaver, Cast Info, Live TV,
   This Box, Network and Sharing, Add-ons and Updates, Account and Power), with the focused
   setting explained below it.
   It covers all of setup, plus installing add-ons (from a zip, or Kodi's repository browser),
