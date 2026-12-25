@@ -77,12 +77,13 @@ def pill(control_id, text, height=64, bold=True, visible="", extra=""):
 
 
 def choice(control_id, row_down, row_up):
-    """A choice: grey, a purple outline once chosen, blue when focused.
+    """A choice: a faint grey pill, purple once chosen, blue when focused.
 
-    A plain button whose unfocused pill comes from window properties (pick_N: the texture,
-    tint_N: its colour), set by something_to_watch.py. Not a togglebutton: with an auto width,
-    a togglebutton sizes its chosen look separately, and until it has been drawn once it's
-    drawn at the widest allowed, spreading over the choices beside it.
+    A plain button whose unfocused pill is tinted by a window property (tint_N), set by
+    something_to_watch.py. Kodi follows a property in a texture's colour but not in its file
+    name, so chosen and not are the same pill in two colours. Not a togglebutton: with an auto
+    width, a togglebutton sizes its chosen look separately, and until it has been drawn once
+    it's drawn at the widest allowed, spreading over the choices beside it.
     """
     return f'''            <control type="button" id="{control_id}">
                 <width min="96" max="520">auto</width>
@@ -94,7 +95,7 @@ def choice(control_id, row_down, row_up):
                 <textcolor>{SOFT}</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="{BLUE}">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_{control_id})]">$INFO[Window.Property(pick_{control_id})]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_{control_id})]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_{control_id})]</label>
                 <ondown>{row_down}</ondown>
                 <onup>{row_up}</onup>

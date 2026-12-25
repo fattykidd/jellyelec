@@ -38,9 +38,10 @@ PLAY_BUTTONS = (3011, 3021, 3031)
 DETAILS_BUTTONS = (3012, 3022, 3032)
 
 MOOD_SLOTS = 12
-# How a choice looks when it isn't focused: a faint grey pill, or a purple outline once chosen.
-CHOICE_TEXTURE, CHOICE_TINT = "jellyelec-pill.png", "17FFFFFF"
-CHOSEN_TEXTURE, CHOSEN_TINT = "jellyelec-pill-ring.png", "FFAA5CC3"
+# A choice's pill when it isn't focused: faint grey, or purple once chosen (like the chips
+# above the three picks, a little stronger).
+CHOICE_TINT = "17FFFFFF"
+CHOSEN_TINT = "73AA5CC3"
 REMEMBER_SETTING = "remember_picks"
 LAST_CHOICES_FILE = os.path.join(PROFILE_PATH, "something_to_watch.json")
 PICKS = 3
@@ -303,8 +304,7 @@ class SomethingWindow(xbmcgui.WindowXML):
             self.setProperty("match_count", f"{films_text(count)} match" + ("" if count != 1 else "es"))
 
     def _paint_choice(self, control_id, chosen):
-        """Outline a chosen choice in purple; the others are a faint grey pill."""
-        self.setProperty(f"pick_{control_id}", CHOSEN_TEXTURE if chosen else CHOICE_TEXTURE)
+        """A chosen choice's pill is purple; the others are faint grey."""
         self.setProperty(f"tint_{control_id}", CHOSEN_TINT if chosen else CHOICE_TINT)
 
     # The three picks --------------------------------------------------------------------

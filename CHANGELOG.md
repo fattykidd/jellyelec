@@ -2,10 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.70
+- Something to watch: 0.1.69 lost the look of the choices (no grey pill, and nothing to show
+  which were chosen). They're back as faint grey pills, and a chosen one is filled purple,
+  like the chips above the three picks.
+
 ## 0.1.69
 - Something to watch: choosing a length, era or Seen it? other than the first could draw that
   choice's pill far too wide, over the choices beside it, until it was focused. The choices are
-  plain buttons now, outlined in purple once chosen, and keep their own width.
+  plain buttons now and keep their own width.
 - The three picks' details and plot were cut off partway through a line; each now shows two
   whole lines.
 

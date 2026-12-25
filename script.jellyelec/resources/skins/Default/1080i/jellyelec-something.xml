@@ -74,7 +74,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2101)]">$INFO[Window.Property(pick_2101)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2101)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2101)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -90,7 +90,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2102)]">$INFO[Window.Property(pick_2102)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2102)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2102)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -106,7 +106,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2103)]">$INFO[Window.Property(pick_2103)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2103)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2103)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -122,7 +122,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2104)]">$INFO[Window.Property(pick_2104)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2104)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2104)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -138,7 +138,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2105)]">$INFO[Window.Property(pick_2105)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2105)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2105)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -154,7 +154,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2106)]">$INFO[Window.Property(pick_2106)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2106)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2106)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -170,7 +170,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2107)]">$INFO[Window.Property(pick_2107)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2107)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2107)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -186,7 +186,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2108)]">$INFO[Window.Property(pick_2108)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2108)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2108)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -202,7 +202,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2109)]">$INFO[Window.Property(pick_2109)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2109)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2109)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -218,7 +218,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2110)]">$INFO[Window.Property(pick_2110)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2110)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2110)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -234,7 +234,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2111)]">$INFO[Window.Property(pick_2111)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2111)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2111)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -250,7 +250,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2112)]">$INFO[Window.Property(pick_2112)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2112)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2112)]</label>
                 <ondown>2200</ondown>
                 <onup>2100</onup>
@@ -287,7 +287,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2201)]">$INFO[Window.Property(pick_2201)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2201)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2201)]</label>
                 <ondown>2300</ondown>
                 <onup>2100</onup>
@@ -303,7 +303,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2202)]">$INFO[Window.Property(pick_2202)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2202)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2202)]</label>
                 <ondown>2300</ondown>
                 <onup>2100</onup>
@@ -319,7 +319,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2203)]">$INFO[Window.Property(pick_2203)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2203)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2203)]</label>
                 <ondown>2300</ondown>
                 <onup>2100</onup>
@@ -335,7 +335,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2204)]">$INFO[Window.Property(pick_2204)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2204)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2204)]</label>
                 <ondown>2300</ondown>
                 <onup>2100</onup>
@@ -372,7 +372,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2301)]">$INFO[Window.Property(pick_2301)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2301)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2301)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -388,7 +388,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2302)]">$INFO[Window.Property(pick_2302)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2302)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2302)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -404,7 +404,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2303)]">$INFO[Window.Property(pick_2303)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2303)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2303)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -420,7 +420,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2304)]">$INFO[Window.Property(pick_2304)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2304)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2304)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -436,7 +436,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2305)]">$INFO[Window.Property(pick_2305)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2305)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2305)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -452,7 +452,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2306)]">$INFO[Window.Property(pick_2306)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2306)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2306)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -468,7 +468,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2307)]">$INFO[Window.Property(pick_2307)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2307)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2307)]</label>
                 <ondown>2400</ondown>
                 <onup>2200</onup>
@@ -505,7 +505,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2401)]">$INFO[Window.Property(pick_2401)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2401)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2401)]</label>
                 <ondown>600</ondown>
                 <onup>2300</onup>
@@ -521,7 +521,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2402)]">$INFO[Window.Property(pick_2402)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2402)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2402)]</label>
                 <ondown>600</ondown>
                 <onup>2300</onup>
@@ -537,7 +537,7 @@
                 <textcolor>FFD5D6DE</textcolor>
                 <focusedcolor>FFFFFFFF</focusedcolor>
                 <texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
-                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2403)]">$INFO[Window.Property(pick_2403)]</texturenofocus>
+                <texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_2403)]">jellyelec-pill.png</texturenofocus>
                 <label>$INFO[Window.Property(label_2403)]</label>
                 <ondown>600</ondown>
                 <onup>2300</onup>
