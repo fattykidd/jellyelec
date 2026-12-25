@@ -375,6 +375,8 @@ def main():
     # Stretchable with <texture border="...">: pills and pill outlines for the library bar,
     # rings for focused cards.
     save(rounded_box(64, 32), "jellyelec-pill.png")
+    # A box with gently rounded corners, stretched with border="16" (rows and panels).
+    save(rounded_box(64, 16), "jellyelec-box.png")
     save(rounded_ring(64, 18, 4), "jellyelec-ring.png")
     save(rounded_ring(64, 32, 3), "jellyelec-pill-ring.png")
     save(library_focus_pill(), "jellyelec-library-focus.png")

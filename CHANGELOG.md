@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.78
+- The filter menu's rows and panel were drawn with the pill shape squeezed to fit, which
+  pinched their ends. They're boxes with gently rounded corners now (a new texture,
+  jellyelec-box.png), and the hint at the bottom is short enough to fit.
+
 ## 0.1.77
 - **Filter menu in a library.** Left from the first column of a movie or TV library opens a
   panel: what to show (all, favourites, continue watching, or the movie collections), filters

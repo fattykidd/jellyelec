@@ -27,7 +27,7 @@
                 <top>110</top>
                 <width>520</width>
                 <height>930</height>
-                <texture border="22" colordiffuse="FF151821">jellyelec-pill.png</texture>
+                <texture border="16" colordiffuse="FF151821">jellyelec-box.png</texture>
             </control>
             <control type="list" id="700">
                 <left>66</left>
@@ -55,7 +55,7 @@
                         <top>4</top>
                         <width>468</width>
                         <height>52</height>
-                        <texture border="16" colordiffuse="0DFFFFFF">jellyelec-pill.png</texture>
+                        <texture border="16" colordiffuse="0DFFFFFF">jellyelec-box.png</texture>
                     </control>
                     <control type="label">
                         <left>22</left>
@@ -112,7 +112,7 @@
                         <top>4</top>
                         <width>468</width>
                         <height>52</height>
-                        <texture border="16" colordiffuse="FF00A4DC">jellyelec-pill.png</texture>
+                        <texture border="16" colordiffuse="FF00A4DC">jellyelec-box.png</texture>
                     </control>
                     <control type="label">
                         <left>22</left>
@@ -158,7 +158,7 @@
                 <height>40</height>
                 <font>JE_Small</font>
                 <textcolor>FF8D90A0</textcolor>
-                <label>OK  Change      Right or Back  Close</label>
+                <label>OK  Change      Back  Close</label>
             </control>
         </control>
     </controls>

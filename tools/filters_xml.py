@@ -46,7 +46,7 @@ def row(focused):
                         <top>4</top>
                         <width>{LIST_W}</width>
                         <height>{ROW_H - 8}</height>
-                        <texture border="16" colordiffuse="{background}">jellyelec-pill.png</texture>
+                        <texture border="16" colordiffuse="{background}">jellyelec-box.png</texture>
                     </control>
                     <control type="label">
                         <left>22</left>
@@ -115,7 +115,7 @@ page = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <top>{PANEL_TOP}</top>
                 <width>{PANEL_W}</width>
                 <height>{PANEL_H}</height>
-                <texture border="22" colordiffuse="{PANEL}">jellyelec-pill.png</texture>
+                <texture border="16" colordiffuse="{PANEL}">jellyelec-box.png</texture>
             </control>
             <control type="list" id="700">
                 <left>{LIST_LEFT}</left>
@@ -136,7 +136,7 @@ page = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <height>40</height>
                 <font>JE_Small</font>
                 <textcolor>{MUTED}</textcolor>
-                <label>OK  Change      Right or Back  Close</label>
+                <label>OK  Change      Back  Close</label>
             </control>
         </control>
     </controls>
