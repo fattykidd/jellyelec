@@ -30,9 +30,7 @@
             <animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window.Property(spot_changing))">Conditional</animation>
         </control>
         <control type="group">
-            <visible>!String.IsEqual(Window.Property(view),rows)</visible>
-            <animation effect="fade" time="200">Visible</animation>
-            <animation effect="fade" time="150">Hidden</animation>
+            <animation effect="fade" start="100" end="0" time="150" condition="String.IsEqual(Window.Property(view),rows)">Conditional</animation>
             <control type="image">
                 <left>0</left>
                 <top>0</top>

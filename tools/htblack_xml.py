@@ -256,10 +256,10 @@ def home():
     <texture colordiffuse="FF07080C">jellyelec-white.png</texture>
 </control>
 ''' + fanart
+            # The menu stays in the window while the rows show, faded out: hidden, it couldn't
+            # take focus, and Left from the rows has to reach it.
             + f'''<control type="group">
-    <visible>{MENU_VIEW}</visible>
-    <animation effect="fade" time="200">Visible</animation>
-    <animation effect="fade" time="150">Hidden</animation>
+    <animation effect="fade" start="100" end="0" time="150" condition="{ROWS_VIEW}">Conditional</animation>
 {indent(menu_view, 4)}</control>
 <control type="group">
     <visible>{ROWS_VIEW}</visible>

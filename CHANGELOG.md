@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.85
+- HT Black home: Left from the first title of a row didn't go back to the menu (Back did). The
+  menu was hidden while the rows showed, and Kodi can't move focus to a hidden list; it's
+  faded out instead now, so Left reaches it.
+
 ## 0.1.84
 - Home (both looks): a title in Continue watching, Next up or Recently added with no landscape
   picture or backdrop showed an empty card. It shows its poster, whole, on a dark card now.
