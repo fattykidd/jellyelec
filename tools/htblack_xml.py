@@ -1,5 +1,6 @@
 """Generates the HT Black look's screens (htblack-*.xml), beside Classic's in the same folder
-so they share its textures. So far: the home screen (htblack-home.xml).
+so they share its textures. So far: the home screen (htblack-home.xml) and the library grid
+(htblack-library.xml).
 
 The home screen's rows are Classic's own (the stack of rows in jellyelec-home.xml), copied
 in with their headings restyled, so both looks fill and move through them the same way.
@@ -303,5 +304,212 @@ def home():
 '''
 
 
+# The library grid ------------------------------------------------------------------------
+
+PANEL_W = 560
+GRID_LEFT, GRID_TOP = 590, 64
+TILE_W, TILE_H = 210, 344          # six to a row; three rows in view
+POSTER_W, POSTER_H = 190, 285
+FOCUSED = "Container(500).ListItem"
+
+
+def poster_tile(focused):
+    """One tile: the rounded poster (a blue ring on focus), its name under it, and for a
+    collection showing a movie's borrowed poster, the collection's own name over it."""
+    ring = f'''<control type="image">
+    <left>2</left>
+    <top>2</top>
+    <width>{POSTER_W + 16}</width>
+    <height>{POSTER_H + 16}</height>
+    <texture border="18">jellyelec-ring.png</texture>
+    <colordiffuse>{BLUE}</colordiffuse>
+</control>
+''' if focused else ""
+    poster = f'''<control type="image">
+    <left>10</left>
+    <top>10</top>
+    <width>{POSTER_W}</width>
+    <height>{POSTER_H}</height>
+    <aspectratio>scale</aspectratio>
+{"" if focused else "    <colordiffuse>D9FFFFFF</colordiffuse>\n"}    <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[ListItem.Art(poster)]</texture>
+</control>
+<control type="group">
+    <visible>String.IsEqual(ListItem.Property(borrowed_poster),true)</visible>
+    <control type="image">
+        <left>10</left>
+        <top>10</top>
+        <width>{POSTER_W}</width>
+        <height>{POSTER_H}</height>
+        <texture diffuse="jellyelec-mask-poster.png">jellyelec-fade-bottom.png</texture>
+    </control>
+    <control type="label">
+        <left>20</left>
+        <top>178</top>
+        <width>{POSTER_W - 20}</width>
+        <height>24</height>
+        <align>center</align>
+        <font>JE_Kicker</font>
+        <textcolor>{LILAC}</textcolor>
+        <label>COLLECTION</label>
+    </control>
+    <control type="textbox">
+        <left>18</left>
+        <top>202</top>
+        <width>{POSTER_W - 16}</width>
+        <height>86</height>
+        <align>center</align>
+        <font>JE_TitleSmall</font>
+        <textcolor>{WHITE}</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+    </control>
+</control>
+'''
+    name = label(10, POSTER_H + 18, POSTER_W, 30, "$INFO[ListItem.Label]", "JE_Small",
+                 WHITE if focused else LIGHT, shadow=False)
+    return ring + poster + name
+
+
+def library():
+    panel = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{PANEL_W}</width>
+    <height>1080</height>
+    <texture colordiffuse="8C07080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{PANEL_W}</width>
+    <height>316</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>300</fadetime>
+    <texture background="true">$INFO[{FOCUSED}.Art(fanart)]</texture>
+</control>
+'''
+    panel += label(40, 346, PANEL_W - 80, 56, f"$INFO[{FOCUSED}.Label]", "JE_Menu", WHITE)
+    panel += label(40, 408, PANEL_W - 80, 30, f"$INFO[{FOCUSED}.Property(genres)]", "JE_Kicker", LILAC)
+    panel += f'''<control type="textbox">
+    <left>40</left>
+    <top>444</top>
+    <width>{PANEL_W - 80}</width>
+    <height>70</height>
+    <font>JE_Light</font>
+    <textcolor>{LIGHT}</textcolor>
+    <label>$INFO[{FOCUSED}.Property(meta)]$INFO[Window.Property(focused_ends),  ·  ,]</label>
+</control>
+<control type="textbox">
+    <left>40</left>
+    <top>526</top>
+    <width>{PANEL_W - 80}</width>
+    <height>420</height>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <label>$INFO[{FOCUSED}.Plot]</label>
+</control>
+'''
+    # The resolution and audio, as text or badges (Settings > Media details): one is empty.
+    panel += label(40, 988, PANEL_W - 80, 40, "$INFO[Window.Property(focused_media)]", "JE_LabelBold", SOFT,
+                   shadow=False)
+    badges = "".join(f'''    <control type="button">
+        <width min="44" max="420">auto</width>
+        <height>36</height>
+        <textoffsetx>12</textoffsetx>
+        <align>center</align>
+        <aligny>center</aligny>
+        <font>JE_Kicker</font>
+        <textcolor>{TEXT}</textcolor>
+        <disabledcolor>{TEXT}</disabledcolor>
+        <texturenofocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturenofocus>
+        <texturefocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturefocus>
+        <enable>false</enable>
+        <label>$INFO[Window.Property(focused_badge_{n})]</label>
+        <visible>!String.IsEmpty(Window.Property(focused_badge_{n}))</visible>
+    </control>
+''' for n in range(1, 5))
+    panel += f'''<control type="grouplist">
+    <left>40</left>
+    <top>990</top>
+    <width>{PANEL_W - 80}</width>
+    <height>36</height>
+    <orientation>horizontal</orientation>
+    <itemgap>10</itemgap>
+{badges}</control>
+'''
+    panel = f'''<control type="group">
+    <visible>!String.IsEmpty({FOCUSED}.Label)</visible>
+{indent(panel, 4)}</control>
+'''
+
+    grid_w = TILE_W * 6
+    right = GRID_LEFT + grid_w - 20
+    top_line = (label(GRID_LEFT + 10, 12, 560, 44,
+                      "$INFO[Window.Property(library_caps)]$INFO[Window.Property(library_choices),  ·  ,]",
+                      "JE_Light", MUTED)
+                + label(right - 700, 12, 700, 44,
+                        "$INFO[Window.Property(filters_hint)]"
+                        "$INFO[Container(500).CurrentItem]$INFO[Window.Property(item_count), / ,]",
+                        "JE_Light", MUTED, align="right"))
+
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>400</fadetime>
+    <texture background="true">$INFO[{FOCUSED}.Art(fanart)]</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="DB07080C">jellyelec-white.png</texture>
+</control>
+''' + panel + top_line + f'''<!-- Left of the grid's first column: library.py opens the filter menu when this gets focus
+     (only for a whole library's grid; otherwise focus goes straight back) -->
+<control type="button" id="501">
+    <left>{PANEL_W}</left>
+    <top>{GRID_TOP}</top>
+    <width>1</width>
+    <height>1</height>
+    <texturefocus>-</texturefocus>
+    <texturenofocus>-</texturenofocus>
+    <onright>500</onright>
+</control>
+''' + label(GRID_LEFT + 10, 400, 1200, 50, "Nothing matches these filters. Press Left to change them.",
+               "JE_Light", LIGHT, visible="!String.IsEmpty(Window.Property(nothing_matches))") + f'''<control type="panel" id="500">
+    <left>{GRID_LEFT}</left>
+    <top>{GRID_TOP}</top>
+    <width>{grid_w}</width>
+    <height>{1080 - GRID_TOP}</height>
+    <onleft>501</onleft>
+    <orientation>vertical</orientation>
+    <scrolltime tween="cubic" easing="out">240</scrolltime>
+    <itemlayout width="{TILE_W}" height="{TILE_H}">
+{indent(poster_tile(False), 8)}    </itemlayout>
+    <focusedlayout width="{TILE_W}" height="{TILE_H}">
+{indent(poster_tile(True), 8)}    </focusedlayout>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's library grid, HT Black look: the focused title's fanart, name, genres, details
+    and plot in a panel on the left; a wall of posters on the right. Generated by
+    tools/htblack_xml.py; run by resources/lib/library.py, as Classic's is.
+      500  poster grid
+      501  left of the grid: opens the filter menu
+-->
+<window>
+    <defaultcontrol always="true">500</defaultcontrol>
+    <backgroundcolor>0xFF07080C</backgroundcolor>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
-print("Wrote htblack-home.xml")
+(SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
+print("Wrote htblack-home.xml and htblack-library.xml")

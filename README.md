@@ -31,7 +31,9 @@ tour and how to get started.
   Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then
   Something to watch, Search and Settings) over full-screen fanart of titles you haven't
   watched, at random; Play plays the one in the corner, OK opens the library and Right brings up its rows.
-  Screens it hasn't got yet show in the Classic look. Inspired by DeadEyeFlint's Plex Black
+  A library is a wall of posters beside a panel with the focused title's fanart, genres,
+  details and plot; Left opens the same filter menu as Classic's. Screens it hasn't got yet
+  show in the Classic look. Inspired by DeadEyeFlint's Plex Black
   Edition skin for OpenPHT and RasPlex; none of its files are used.
 
 ### Search

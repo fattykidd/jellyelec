@@ -47,6 +47,9 @@ def media_item(client, data):
     item.setArt({kind: url for kind, url in art.items() if url})
     # Year, age rating, runtime and community rating, for screens that show the focused item.
     item.setProperty("meta", spotlight_meta(data))
+    # The first two genres, as "ANIMATION / FANTASY" (when Jellyfin was asked for them).
+    genres = data.get("Genres") or []
+    item.setProperty("genres", " / ".join(genres[:2]).upper())
     # How long is left to watch, for Ends at; only for things that are played in one go.
     if data.get("Type") in PLAYABLE_TYPES:
         item.setProperty("remaining_seconds", str(remaining_ticks(data) // TICKS_PER_SECOND))
@@ -60,6 +63,8 @@ def media_item(client, data):
     tag.setPlot(data.get("Overview", ""))
     if data.get("ProductionYear"):
         tag.setYear(int(data["ProductionYear"]))
+    if genres:
+        tag.setGenres(genres)
     if data.get("RunTimeTicks"):
         tag.setDuration(int(data["RunTimeTicks"] // TICKS_PER_SECOND))
         position = (data.get("UserData") or {}).get("PlaybackPositionTicks") or 0

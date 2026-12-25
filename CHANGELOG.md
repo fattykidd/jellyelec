@@ -2,6 +2,13 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.88
+- HT Black library: a wall of posters (six across, a blue ring on focus) beside a panel with
+  the focused title's fanart, name, genres, details with Ends at, plot and its resolution and
+  audio. The top line shows the library, the filters in effect, and where you are in it; Left
+  opens the filter menu, as in Classic.
+- Libraries now fetch each title's genres.
+
 ## 0.1.87
 - Home (both looks): the spotlight went round the same handful of titles. Once it has shown
   them all, it fetches a fresh random few from the library.

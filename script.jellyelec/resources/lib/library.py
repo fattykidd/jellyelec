@@ -133,6 +133,10 @@ class LibraryWindow(xbmcgui.WindowXML):
         summary = self._filters.summary() if self._filters is not None else ""
         choices = f"[COLOR FFC88BDC]  ·  {summary}[/COLOR]" if summary else ""
         self.setProperty("library_name", self.library_name + choices)
+        # HT Black's top line: "MOVIES  ·  A to Z", or the choices in effect.
+        self.setProperty("library_caps", self.library_name.upper())
+        self.setProperty("library_choices", summary or ("A to Z" if self._filters is not None else ""))
+        self.setProperty("filters_hint", "[B]LEFT[/B]  Filters and sorting     ·     " if self._filterable() else "")
 
     def onClick(self, control_id):
         if control_id != POSTER_GRID:
