@@ -229,7 +229,7 @@ def _announce_when_playing(heading):
                 if monitor.waitForAbort(delay) or not xbmc.getCondVisibility("Player.HasVideo"):
                     return
                 xbmcgui.Dialog().notification(
-                    heading, "Press OK for Next trailer or Skip to the feature",
+                    heading, "Press OK to skip ahead",
                     CINEMA_ICON, length * 1000, False)
                 return
             if monitor.waitForAbort(0.25):

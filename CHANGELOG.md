@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.81
+- Cinema mode's trailer notice ran onto a second line, past the bottom of the notification.
+  It's shorter now: Press OK to skip ahead (the OSD opens on Skip to the feature, beside Next
+  trailer).
+
 ## 0.1.80
 - Cinema mode's trailer notice came as the trailer started, and was often over before a
   projector had shown the picture after switching to the trailer's format. Settings › Cinema
