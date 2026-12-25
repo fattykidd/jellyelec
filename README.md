@@ -29,8 +29,8 @@ tour and how to get started.
 ### HT Black
 - A second look, chosen in Settings › This Box › Look, after the black skins of Plex Home
   Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then
-  Something to watch, Search and Settings) over full-screen fanart of recently added titles;
-  Play plays the one in the corner, OK opens the library and Right brings up its rows.
+  Something to watch, Search and Settings) over full-screen fanart of titles you haven't
+  watched, at random; Play plays the one in the corner, OK opens the library and Right brings up its rows.
   Screens it hasn't got yet show in the Classic look. Inspired by DeadEyeFlint's Plex Black
   Edition skin for OpenPHT and RasPlex; none of its files are used.
 

@@ -1,8 +1,8 @@
 """The home screen in the HT Black look: a big menu over full-screen fanart.
 
 The menu lists the libraries, then Something to watch, Search and Settings. While it has focus,
-the fanart behind it is one of the focused library's recently added titles, changing every so
-often, with its name in the corner: Play plays it. OK opens the library (the guide, for Live
+the fanart behind it is one of the focused library's titles you haven't watched, at random,
+changing every so often, with its name in the corner: Play plays it. OK opens the library (the guide, for Live
 TV); Right brings up the library's rows (Continue watching, Next up, Recently added and more;
 Recent channels for Live TV), with the focused title's details under them. Left goes back to
 the menu.
@@ -16,7 +16,6 @@ import time
 import xbmcgui
 
 from resources.lib import appliance, weather
-from resources.lib.api import JellyfinError
 from resources.lib.home import (
     CLOSE_ACTIONS,
     LIVE_TV,
@@ -38,9 +37,6 @@ EXTRAS = ((SOMETHING, "SOMETHING TO WATCH"), (SEARCH, "SEARCH"), (SETTINGS, "SET
 # Play on the remote, whichever action the key map sends it as.
 PLAY_ACTIONS = (xbmcgui.ACTION_PLAYER_PLAY, getattr(xbmcgui, "ACTION_PLAYER_PLAYPAUSE", 229))
 RIGHT, LEFT = xbmcgui.ACTION_MOVE_RIGHT, xbmcgui.ACTION_MOVE_LEFT
-
-# How many recently added titles the fanart takes turns with.
-SPOTLIGHT_TITLES = 10
 
 
 class MenuBar:
@@ -218,16 +214,8 @@ class HTBlackHomeWindow(HomeWindow):
         if not appliance.is_enabled():
             self.close()
 
-    # The fanart's titles ---------------------------------------------------------------
-
-    def _load_spotlight(self, library_id, item_type):
-        """The fanart takes turns with the library's recently added titles."""
-        try:
-            self._spotlight = self.client.get_latest_items(library_id)[:SPOTLIGHT_TITLES]
-        except JellyfinError:
-            self._spotlight = []  # the menu works without it
-        self._spot_index = 0
-        self._spot_shown_at = time.monotonic()
+    # The fanart's titles: a few random unwatched ones from the library, as Classic's spotlight
+    # takes turns with (home.py) ---------------------------------------------------------
 
     def _show_spotlight_data(self, data):
         super()._show_spotlight_data(data)
@@ -247,4 +235,4 @@ class HTBlackHomeWindow(HomeWindow):
         super()._load_rows(library, keep_random)
         live_tv = library.get("CollectionType", "") == LIVE_TV
         self.setProperty("library_title", library.get("Name", "").upper())
-        self.setProperty("spot_kicker", "" if live_tv else "RECENTLY ADDED")
+        self.setProperty("spot_kicker", "" if live_tv else "NOT SEEN YET")

@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.86
+- HT Black home: the fanart takes turns with random titles from the focused library that you
+  haven't watched (NOT SEEN YET), as Classic's spotlight does, rather than always starting
+  from the newest addition. Recently added stays in the rows, on Right.
+
 ## 0.1.85
 - HT Black home: Left from the first title of a row didn't go back to the menu (Back did). The
   menu was hidden while the rows showed, and Kodi can't move focus to a hidden list; it's
