@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.118
+- HT Black home: back from a film whose row has emptied (the last one in Watch later, marked
+  watched; or the last in Continue watching, finished) lands on the next row down, or the
+  one above, or the Spotlight, rather than the menu.
+
 ## 0.1.117
 - Watch later on the home screen shows its focus ring when it has focus. Its ring was tied
   to Recently added's, so it lit up on the wrong row.
