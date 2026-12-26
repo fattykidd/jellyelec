@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.111
+- HT Black's focus on the smaller screens: a cast member's page and filmography, Settings,
+  the Yes/No questions, progress, chapters, media info, artwork, the on-screen keyboard, Up
+  Next (episodes and films) and Skip intro. Buttons and focused rows take the dark fill with
+  a thin blue ring and blue text, and focus rings on posters and photos turn blue. They're
+  copies of Classic's with only that changed (tools/htblack_xml.py, ht_restyle()), so they
+  keep up with Classic's.
+
 ## 0.1.110
 - HT Black: Weather in the side panel opens the forecast (mockup 10). Down the left, the
   place, a big temperature with its icon, the conditions, and feels like, wind, humidity,

@@ -1509,6 +1509,46 @@ def weather_page():
 '''
 
 
+# The smaller screens: Classic's, with HT Black's focus ---------------------------------------
+
+# Classic screens HT Black takes as they are but for the focus (and its background): cast
+# pages, Settings, the pop-ups and the ones during playback.
+RESTYLED = ("person", "filmography", "settings", "question", "progress", "chapters", "upnext",
+            "upnext-film", "skipintro", "keyboard", "mediainfo", "artwork", "cinema")
+
+
+def ht_restyle(page, name):
+    """htblack-<name>.xml from Classic's jellyelec-<name>.xml: buttons and focused rows take
+    HT Black's dark focus (a dark fill in a thin blue ring, the text blue), focus rings on
+    pictures turn blue, and the background matches HT Black's. None if there's nothing to
+    change, so Classic's file is used as it is."""
+    original = page
+    page = page.replace("<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>")
+    # Buttons.
+    page = re.sub(r'<texturefocus border="(\d+)" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+                  r'<texturefocus border="\1">jellyelec-focus-pill.png</texturefocus>', page)
+    page = page.replace("<focusedcolor>FFFFFFFF</focusedcolor>", f"<focusedcolor>{BLUE}</focusedcolor>")
+
+    # Focused rows in lists: the blue pill or box, and the white text on it.
+    def dark(match):
+        block = match.group(0)
+        restyled = re.sub(r'<texture border="(\d+)">jellyelec-pill\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                          r'<texture border="\1">jellyelec-focus-pill.png</texture>', block)
+        restyled = re.sub(r'<texture border="(\d+)">jellyelec-box\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                          r'<texture border="\1">jellyelec-focus-box.png</texture>', restyled)
+        if restyled != block:
+            restyled = restyled.replace("<textcolor>FFFFFFFF</textcolor>", f"<textcolor>{BLUE}</textcolor>")
+        return restyled
+    page = re.sub(r"<focusedlayout\b.*?</focusedlayout>", dark, page, flags=re.S)
+    # Focus rings on posters and photos: blue, as the rest of HT Black's.
+    page = re.sub(r"(jellyelec-ring(?:-round)?\.png</texture>\s*)<colordiffuse>FFAA5CC3</colordiffuse>",
+                  rf"\1<colordiffuse>{BLUE}</colordiffuse>", page)
+    if page == original:
+        return None
+    return page.replace("<!--", f"<!--\n    HT Black's copy of jellyelec-{name}.xml, made by tools/htblack_xml.py (ht_restyle());\n"
+                        "    change the Classic file (or the tool that makes it), then run this one.\n", 1)
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
@@ -1519,6 +1559,13 @@ def weather_page():
                                             encoding="utf-8")
 (SKIN / "htblack-search.xml").write_text(ht_search((SKIN / "jellyelec-search.xml").read_text(encoding="utf-8")),
                                          encoding="utf-8")
+for name in RESTYLED:
+    restyled = ht_restyle((SKIN / f"jellyelec-{name}.xml").read_text(encoding="utf-8"), name)
+    if restyled:
+        (SKIN / f"htblack-{name}.xml").write_text(restyled, encoding="utf-8")
+    else:
+        print(f"  jellyelec-{name}.xml: nothing to restyle, Classic's is used")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, -weather.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, "
+      "-weather.xml, -picker.xml, -filters.xml and the restyled smaller screens")
