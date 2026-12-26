@@ -164,7 +164,8 @@ for skin in "${SKINS[@]}"; do
     install -o root -g root -m 0644 "$skin_media"/jellyelec-osd-*.png "$skin_media"/jellyelec-startcard*.png "$skin_media"/jellyelec-sound-*.png "$skin_media/jellyelec-pill.png" \
         "$skin_media/jellyelec-white.png" "$skin_media/jellyelec-fade-bottom.png" \
         "$skin_media/jellyelec-badge-filled.png" "$skin_media/jellyelec-spinner-ring.png" \
-        "$skin_media/jellyelec-spinner-arc.png" "$skin_dir/media/"
+        "$skin_media/jellyelec-spinner-arc.png" "$skin_media/jellyelec-box.png" \
+        "$skin_media/jellyelec-focus-pill.png" "$skin_media/jellyelec-mask-landscape.png" "$skin_dir/media/"
     echo "  $skin"
 done
 

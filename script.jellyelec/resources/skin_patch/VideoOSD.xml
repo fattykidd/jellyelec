@@ -23,7 +23,8 @@
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
     <!-- While Cinema mode plays a trailer, OK opens the OSD on Skip to the feature -->
-    <onload condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">SetFocus(132)</onload>
+    <onload condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema)) + ![String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))]">SetFocus(132)</onload>
+    <onload condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema)) + String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))">SetFocus(135)</onload>
     <!-- The Jellyfin web style starts on its own Play/Pause -->
     <onload condition="String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live)) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">SetFocus(203)</onload>
     <!-- Above the seek bar, which is open at the same time -->
@@ -153,6 +154,7 @@
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Watch later</label>
+                <visible>![String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))]</visible>
                 <onclick>SetProperty(script.jellyelec.request,cinemalater,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -168,6 +170,7 @@
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Next trailer</label>
+                <visible>![String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))]</visible>
                 <onclick>SetProperty(script.jellyelec.request,cinemanext,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -183,6 +186,56 @@
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Skip to the feature</label>
+                <visible>![String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))]</visible>
+                <onclick>SetProperty(script.jellyelec.request,cinemaskip,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <!-- The same, in the Jellyfin web style's dark focus -->
+            <control type="button" id="136">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Watch later</label>
+                <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+                <onclick>SetProperty(script.jellyelec.request,cinemalater,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="134">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Next trailer</label>
+                <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+                <onclick>SetProperty(script.jellyelec.request,cinemanext,home)</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="135">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Skip to the feature</label>
+                <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
                 <onclick>SetProperty(script.jellyelec.request,cinemaskip,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>

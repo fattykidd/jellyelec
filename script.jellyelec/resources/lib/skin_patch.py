@@ -8,7 +8,8 @@ installed or updated into Kodi's own add-on folder (/storage/.kodi/addons), and 
 that copy instead, without the patches, so Kodi's home screen flashes up at boot again.
 
 So at each start, JellyELEC checks the active skin: if it's a copy in Kodi's add-on folder
-(which can be written to, unlike the system), it gets the same patches remaster.sh makes. They
+(which can be written to, unlike the system), and Kodi is using it (not an older copy left
+behind by a newer image, which Kodi ignores), it gets the same patches remaster.sh makes. They
 take effect from the next time Kodi starts. The files come from resources/skin_patch/, the
 same ones remaster.sh uses.
 """
@@ -32,7 +33,10 @@ SKIN_WINDOWS = ("Startup.xml", "VideoFullScreen.xml", "VideoOSD.xml", "DialogSee
 SKIN_TEXTURES = ("jellyelec-pill.png", "jellyelec-white.png", "jellyelec-fade-bottom.png",
                  "jellyelec-badge-filled.png", "jellyelec-spinner-ring.png", "jellyelec-spinner-arc.png",
                  "jellyelec-startcard.png", "jellyelec-startcard-accent.png", "jellyelec-startcard-badge.png",
-                 "jellyelec-startcard-badge-hdr.png", "jellyelec-startcard-badge-immersive.png")
+                 "jellyelec-startcard-badge-hdr.png", "jellyelec-startcard-badge-immersive.png",
+                 # The OSD's About panel, the Jellyfin web style's Cinema mode buttons, and the
+                 # chapter preview's rounded corners.
+                 "jellyelec-box.png", "jellyelec-focus-pill.png", "jellyelec-mask-landscape.png")
 OSD_ICON_PREFIX = "jellyelec-osd-"
 # The Sound view's textures (sound_view.py), copied by their prefix like the OSD's icons.
 SOUND_PREFIX = "jellyelec-sound-"
@@ -43,6 +47,8 @@ FONT_FILE_ENDINGS = (".ttf", ".otf")
 # One font definition in jellyelec-fonts.xml, and the name inside it.
 FONT_DEFINITION = re.compile(r"<font>.*?</font>", re.S)
 FONT_NAME = re.compile(r"<name>(.*?)</name>")
+# The version in an add-on's addon.xml: <addon id="..." version="8.8.28" ...>.
+ADDON_VERSION = re.compile(r"<addon\b[^>]*\bversion=\"([^\"]+)\"")
 
 
 def patch_active_skin():
@@ -56,6 +62,14 @@ def patch_active_skin():
     skin_dir = xbmcvfs.translatePath(f"special://home/addons/{skin_id}")
     if not os.path.isdir(os.path.join(skin_dir, "xml")):
         return False  # the system's own copy, patched when the image was made
+    system_dir = xbmcvfs.translatePath(f"special://xbmc/addons/{skin_id}")
+    if _version(system_dir) > _version(skin_dir):
+        # Kodi ignores an add-on folder copy older than the system's: a newer image brought a
+        # newer skin. Patching the old copy would change nothing.
+        log(f"{skin_id} in Kodi's add-on folder ({_version_text(skin_dir)}) is older than the "
+            f"system's ({_version_text(system_dir)}), so Kodi uses the system's, which the image "
+            "patched; nothing to patch.")
+        return False
 
     changed = _patch_windows(skin_dir)
     changed = _patch_fonts(skin_dir) or changed
@@ -63,6 +77,21 @@ def patch_active_skin():
         log(f"Patched {skin_id} in Kodi's add-on folder (startup screen, player screens, fonts); "
             "it takes effect from the next start.")
     return changed
+
+
+def _version_text(addon_dir):
+    """An add-on's version, from its addon.xml ("" if there's none)."""
+    try:
+        with open(os.path.join(addon_dir, "addon.xml"), encoding="utf-8") as addon_xml:
+            match = ADDON_VERSION.search(addon_xml.read())
+    except OSError:
+        return ""
+    return match.group(1) if match else ""
+
+
+def _version(addon_dir):
+    """An add-on's version as numbers, for comparing: (8, 8, 28); () if there's none."""
+    return tuple(int(part) for part in re.findall(r"\d+", _version_text(addon_dir)))
 
 
 def _patch_windows(skin_dir):

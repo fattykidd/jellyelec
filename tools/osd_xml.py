@@ -496,7 +496,8 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
     <!-- While Cinema mode plays a trailer, OK opens the OSD on Skip to the feature -->
-    <onload condition="{CINEMA}">SetFocus(132)</onload>
+    <onload condition="{CINEMA} + {NOT_WEB}">SetFocus(132)</onload>
+    <onload condition="{CINEMA} + {WEB}">SetFocus(135)</onload>
     <!-- The Jellyfin web style starts on its own Play/Pause -->
     <onload condition="{WEB} + {NO_CINEMA}">SetFocus(203)</onload>
     <!-- Above the seek bar, which is open at the same time -->
@@ -593,6 +594,7 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Watch later</label>
+                <visible>{NOT_WEB}</visible>
                 <onclick>{REQ.format("cinemalater")}</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -608,6 +610,7 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Next trailer</label>
+                <visible>{NOT_WEB}</visible>
                 <onclick>{REQ.format("cinemanext")}</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -623,6 +626,56 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
                 <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
                 <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
                 <label>Skip to the feature</label>
+                <visible>{NOT_WEB}</visible>
+                <onclick>{REQ.format("cinemaskip")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <!-- The same, in the Jellyfin web style's dark focus -->
+            <control type="button" id="136">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Watch later</label>
+                <visible>{WEB}</visible>
+                <onclick>{REQ.format("cinemalater")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="134">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Next trailer</label>
+                <visible>{WEB}</visible>
+                <onclick>{REQ.format("cinemanext")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="135">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+                <label>Skip to the feature</label>
+                <visible>{WEB}</visible>
                 <onclick>{REQ.format("cinemaskip")}</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
