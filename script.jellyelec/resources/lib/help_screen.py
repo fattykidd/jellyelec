@@ -6,6 +6,7 @@ The screens are listed down the left; the focused one's keys show on the right.
 
 import xbmcgui
 
+from resources.lib import go_home
 from resources.lib.kodi import screen
 
 # Control IDs, matching htblack-help.xml (tools/htblack_xml.py).
@@ -21,6 +22,7 @@ PAGES = (
         ("LEFT", "Settings, the weather, and this help"),
         ("PLAY", "Play the film shown in the corner"),
         ("BACK", "To the top of the menu"),
+        ("HOME", "Back here from any screen, however deep"),
     )),
     ("Library rows", "Right from a library on the home screen", (
         ("LEFT / RIGHT", "Along a row; past either end goes round to the other"),
@@ -75,6 +77,8 @@ class HelpWindow(xbmcgui.WindowXMLDialog):
     _shown = None
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         screens = self.getControl(SCREENS)
         screens.reset()
         screens.addItems([xbmcgui.ListItem(label=name, offscreen=True) for name, _summary, _keys in PAGES])
@@ -82,6 +86,9 @@ class HelpWindow(xbmcgui.WindowXMLDialog):
         self._show(0)
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU):
             self.close()
             return

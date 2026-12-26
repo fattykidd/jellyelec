@@ -22,6 +22,7 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+from resources.lib import go_home
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import runtime_text
 from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log, screen
@@ -174,6 +175,8 @@ class SomethingWindow(xbmcgui.WindowXML):
     _loaded = False
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again whenever a screen opened from here closes; set up only once.
         if self._loaded:
             return
@@ -199,6 +202,9 @@ class SomethingWindow(xbmcgui.WindowXML):
         # _fetch_movies moves up to Mood if nothing's been pressed by then.
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         self._moved = True
         if action.getId() in CLOSE_ACTIONS:
             if self.getProperty("stage") == "results":

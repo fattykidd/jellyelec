@@ -15,7 +15,7 @@ from datetime import date
 import xbmc
 import xbmcgui
 
-from resources.lib import cast_info, popups, wikipedia
+from resources.lib import cast_info, go_home, popups, wikipedia
 from resources.lib.api import JellyfinError, NotAllowed
 from resources.lib.formatting import initials, parse_date
 from resources.lib.kodi import ADDON_NAME, log, screen
@@ -70,6 +70,8 @@ class PersonWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         if self._loaded:
             return  # onInit runs again after a title's page closes
         self._loaded = True
@@ -77,6 +79,9 @@ class PersonWindow(xbmcgui.WindowXML):
         self._load()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             if self.getFocusId() == LIBRARY_ROW:
                 self.setFocusId(BUTTONS)

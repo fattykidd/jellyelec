@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import kodi_addons, popups
+from resources.lib import go_home, kodi_addons, popups
 from resources.lib.api import JellyfinError
 from resources.lib.kodi import ADDON_NAME, log, setting, screen
 from resources.lib.listitems import channel_item, program_image_url
@@ -100,6 +100,8 @@ class LiveTvWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # Read every time the screen shows, so a changed corner setting applies straight away.
         self.setProperty("video_left", "true" if setting(VIDEO_CORNER_SETTING) == TOP_LEFT else "")
         # onInit also runs whenever playback hands the screen back, so only the first
@@ -109,6 +111,9 @@ class LiveTvWindow(xbmcgui.WindowXML):
             self._load()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             # From the guide, Back stops the channel and leaves Live TV in one go.
             # (OK on the playing channel is how to go back to full-screen.)

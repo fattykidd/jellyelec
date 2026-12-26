@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details
+from resources.lib import go_home, media_details
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_heading, spotlight_meta
@@ -54,6 +54,8 @@ class EpisodesWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again after the detail page closes; load only once.
         if self._loaded:
             return
@@ -65,6 +67,9 @@ class EpisodesWindow(xbmcgui.WindowXML):
         self._load_seasons()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             self._go_back()
             return

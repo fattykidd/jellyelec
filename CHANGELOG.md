@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.109
+- The remote's Home key goes back to the home screen from any of JellyELEC's screens (a show's
+  episodes, a film's page, a person, search, a library, the guide, Settings, Help), closing
+  them all on the way, and lands on the menu at the library you were in. On the home screen it
+  puts the side panel or rows away. Home reaches JellyELEC as Kodi's context menu key, which
+  on the home screen used to ask about signing out: that's in Settings. During playback Home is
+  left alone. Help lists it.
+
 ## 0.1.108
 - HT Black: Need a suggestion? in HT Black's style, restyled from Classic's Something to watch.
   The choices take the dark focus with a ring that's blue, or lilac once the choice is picked;
