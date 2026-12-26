@@ -6,6 +6,8 @@ Every add-on version is listed from 0.0.77 on. Earlier versions are summarised b
 - HT Black's focus also on Settings' rows (their purple ring becomes the dark focus with a
   blue ring) and on the screens Settings opens: the file browser, network, Bluetooth, Quick
   Connect and the TMDb ones.
+- A "Build a test image" workflow (Actions tab): builds the image from any branch and keeps it
+  under the run's Artifacts, without releasing it, so a build can be tried on a box first.
 
 ## 0.1.111
 - HT Black's focus on the smaller screens: a cast member's page and filmography, Settings,
