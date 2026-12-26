@@ -474,16 +474,21 @@ class JellyfinClient:
         """Every image the item has: [{ImageType, ImageIndex, ImageTag, Width, Height}]."""
         return self._request("GET", f"/Items/{item_id}/Images") or []
 
-    def image_url(self, item_id, image_type, tag, max_width=None, max_height=None, index=None):
+    def image_url(self, item_id, image_type, tag, max_width=None, max_height=None, index=None,
+                  fill=None):
         """Address of an item's image, resized by the server. Images don't need sign-in.
 
         index: which one, for types an item can have several of (backdrops). Leave it out for the first.
+        fill: (width, height) to have the server crop the image to exactly that shape, so a
+        rounded mask drawn over it lines up with its corners.
         """
         params = {"tag": tag, "quality": 90}
         if max_width:
             params["maxWidth"] = max_width
         if max_height:
             params["maxHeight"] = max_height
+        if fill:
+            params["fillWidth"], params["fillHeight"] = fill
         query = urllib.parse.urlencode(params)
         number = f"/{index}" if index else ""
         return f"{self.server_url}/Items/{item_id}/Images/{image_type}{number}?{query}"

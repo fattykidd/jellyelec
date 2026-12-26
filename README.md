@@ -33,20 +33,24 @@ tour and how to get started.
 
 ### HT Black
 - A second look, chosen in Settings › This Box › Look, after the black skins of Plex Home
-  Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then
-  Search) over full-screen fanart of titles you haven't watched, at random; Play plays the
-  one in the corner, OK opens the library and Right brings up its rows, starting with the
-  Spotlight (that film, with Play and Details) and, in a film library, **Need a suggestion?**
-  (Something to watch). Left opens a side panel with Settings, the weather and Help, which
-  explains the keys on every screen.
-  A library is a wall of posters beside a panel with the focused title's fanart, genres,
-  details and plot; Left opens the same filter menu as Classic's. A film's page has a strip of
-  icons down the left (Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite,
-  More) beside its poster, details, cast and plot; Right brings up More of, Cast and crew,
-  More like this and Special features. A show lists its seasons down the left, under its plot, with the
-  season's episodes beside them. Screens it hasn't got yet
-  show in the Classic look. Inspired by DeadEyeFlint's Plex Black
-  Edition skin for OpenPHT and RasPlex; none of its files are used.
+  Theater days, in JellyELEC's colours: big thin lettering, lilac headings, and focus shown as
+  a dark fill inside a thin blue ring. Inspired by DeadEyeFlint's Plex Black Edition skin for
+  OpenPHT and RasPlex; none of its files are used.
+- **Home:** a big menu of the libraries (then Search) over full-screen fanart of titles you
+  haven't watched, at random, with the title's poster and details in the corner. OK opens the
+  library; Right brings up its rows, starting with the **Spotlight** (that film, with Play and
+  Details) and, in a film library, **Need a suggestion?** Left opens a side panel with
+  Settings, the **weather** (now, the next hours and the week ahead) and **Help**, which
+  explains the keys on every screen, so the screens themselves carry no hints.
+- **A library** is a wall of posters beside a panel with the focused title's fanart, genres,
+  details and plot; Left opens the filter menu.
+- **A film's page** has a strip of round icons down the left (Play, Cinema mode, Trailer,
+  Audio and subtitles, Watched, Favourite, Watch later, More) beside its poster, details, cast
+  and plot; Right brings up More of, Cast and crew, More like this and Special features.
+- **A show** lists its seasons down the left, under its plot, with the season's episodes
+  beside them.
+- Search, Need a suggestion?, a person's page, Settings and the smaller screens all follow
+  the look, and the player controls default to Jellyfin web's style.
 
 ### Search
 - One search across the whole server, from the search button beside Settings: an a-z keyboard,
@@ -54,6 +58,7 @@ tour and how to get started.
   with a slim strip describing the focused result. Recent searches are kept.
 
 ### Something to watch
+- (In HT Black it's **Need a suggestion?**, at the top of a film library's rows.)
 - For when you can't decide: the sparkle button beside Search asks what you're in the mood
   for. Pick any of your library's most common genres, a length (under 1h 40m, 1h 40m to
   2h 10m, or over 2h 10m), an era (1970s and before up to the 2020s) and whether you've seen
@@ -183,6 +188,10 @@ tour and how to get started.
   Lists (versions, the power menu and the like) use the same panel as the audio and subtitle
   pickers, and Kodi's notifications are restyled to match. The on-screen keyboard and the file
   browser are still Kodi's.
+
+### Getting around
+- The remote's **Home** key (Kodi's context menu key) goes back to the home screen from any of
+  JellyELEC's screens, however deep you are. On the home screen itself it goes to the menu.
 
 ### Setup and Settings
 - **Quick setup:** Dolby Vision, how the box is connected (TV, AV receiver, or receiver and video

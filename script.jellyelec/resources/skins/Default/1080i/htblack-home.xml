@@ -438,17 +438,6 @@
                 <textcolor>FF8D90A0</textcolor>
                 <label>Jelly[COLOR FFAA5CC3]ELEC[/COLOR]</label>
             </control>
-            <control type="label">
-                <left>56</left>
-                <top>960</top>
-                <width>464</width>
-                <height>80</height>
-                <align>left</align>
-                <aligny>center</aligny>
-                <font>JE_Light</font>
-                <textcolor>FF8D90A0</textcolor>
-                <label>[B]RIGHT[/B] or [B]BACK[/B] to close</label>
-            </control>
         </control>
         <control type="list" id="320">
             <left>0</left>
@@ -1234,7 +1223,7 @@
                             <height>232</height>
                             <texture border="18">jellyelec-ring.png</texture>
                             <colordiffuse>FFAA5CC3</colordiffuse>
-                            <visible>Control.HasFocus(210)</visible>
+                            <visible>Control.HasFocus(215)</visible>
                         </control>
                         <!-- A title with only a poster: the poster, whole, on a dark card -->
                         <control type="image">

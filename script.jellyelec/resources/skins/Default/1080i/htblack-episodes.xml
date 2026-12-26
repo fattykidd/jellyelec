@@ -56,11 +56,23 @@
             <shadowcolor>B3000000</shadowcolor>
             <label>$INFO[Window.Property(series_meta)]</label>
         </control>
+        <control type="label">
+            <left>80</left>
+            <top>162</top>
+            <width>440</width>
+            <height>36</height>
+            <align>left</align>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <textcolor>FFB7B9C6</textcolor>
+            <shadowcolor>B3000000</shadowcolor>
+            <label>$INFO[Window.Property(series_seasons)]</label>
+        </control>
         <control type="textbox">
             <left>80</left>
-            <top>172</top>
+            <top>212</top>
             <width>420</width>
-            <height>200</height>
+            <height>170</height>
             <font>JE_Light</font>
             <textcolor>FFD5D6DE</textcolor>
             <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>

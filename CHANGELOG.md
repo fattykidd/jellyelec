@@ -2,6 +2,44 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.2.0
+Everything from 0.1.75 to 0.1.118, the biggest update yet. In short:
+- **HT Black**, a second look (Settings › This Box › Look) after the black skins of Plex Home
+  Theater days: a big menu of the libraries over full-screen fanart, rows with a Spotlight,
+  a side panel with Settings, the weather and Help, a poster wall for each library, a film's
+  page with round icons and More of, Cast and crew and More like this, a show's seasons and
+  episodes, and its own Search, Need a suggestion?, Settings and smaller screens.
+- **Player controls in Jellyfin web's style** (the default with HT Black): clear logo and
+  clock, a thin seek bar with chapter ticks, the credits in purple and chapter pictures, one
+  row of round buttons, and the plot a press down.
+- **Cinema mode**: trailers of your other films before the feature, with Coming up and
+  Feature presentation cards and your own intro clip.
+- **Watch later**: put a film by from its page or while its trailer plays in Cinema mode. It's a
+  playlist on your Jellyfin server and a row on the home screen until you've seen it.
+- **A filter menu** in each library: what to show, filters and sort order.
+- **Weather**: a forecast screen, from HT Black's side panel.
+- **Home key**: back to the home screen from anywhere.
+- **Menu sounds** setting, and fixes throughout: focus coming back where you left it, the
+  spotlight showing more than a handful of titles, and the screensaver after a long film.
+- The image carries T5a (Kodi 21 on pannal's p3i CoreELEC). The player screens' changes
+  (the OSD, seek bar and Sound view) come with the image.
+
+## 0.1.118
+- HT Black home: back from a film whose row has emptied (the last one in Watch later, marked
+  watched; or the last in Continue watching, finished) lands on the next row down, or the
+  one above, or the Spotlight, rather than the menu.
+
+## 0.1.117
+- Watch later on the home screen shows its focus ring when it has focus. Its ring was tied
+  to Recently added's, so it lit up on the wrong row.
+- The chapter preview above the seek bar: Jellyfin now crops each chapter's picture to the
+  card's 16:9, so the rounded corners fall on the picture (they were cut off, leaving square
+  corners and a dark line along the top).
+- HT Black's show page: the number of seasons has a line of its own under the years, rating
+  and score, which ran out of room and ended in "…".
+- HT Black drops its last hints: "RIGHT Cast, more like this and extras" and "BACK Back to
+  the icons" on a title's page, and "RIGHT or BACK to close" in the side panel. Help covers them.
+
 ## 0.1.116
 - The Sound view drops its "Sound" heading: the format (Dolby TrueHD Atmos · 7.1) is the
   heading now, at the top left.

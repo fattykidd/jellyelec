@@ -332,7 +332,7 @@ def side_panel():
         <height>1080</height>
         <texture colordiffuse="F007080C">jellyelec-white.png</texture>
     </control>
-{indent(label(56, 64, 300, 40, "Jelly[COLOR FFAA5CC3]ELEC[/COLOR]", "JE_LabelBold", MUTED, shadow=False), 4)}{indent(label(56, 960, PANEL_W - 96, 80, "[B]RIGHT[/B] or [B]BACK[/B] to close", "JE_Light", MUTED, shadow=False), 4)}</control>
+{indent(label(56, 64, 300, 40, "Jelly[COLOR FFAA5CC3]ELEC[/COLOR]", "JE_LabelBold", MUTED, shadow=False), 4)}</control>
 <control type="list" id="320">
     <left>0</left>
     <top>128</top>
@@ -882,8 +882,6 @@ def detail():
 </control>
 '''
     info += media_line("detail", 180, 990, 1000)
-    info += label(TEXT_RIGHT - 760, 990, 760, 40, "[B]RIGHT[/B]  Cast, more like this and extras", "JE_Light",
-                  MUTED, align="right", shadow=False)
     tooltip = f'''<!-- The focused icon's name: ht_detail.py moves it beside the icon -->
 <control type="button" id="350">
     <left>{STRIP_W}</left>
@@ -906,7 +904,7 @@ def detail():
     # The rows view's top: the title, and MORE OF with its chips.
     rows_top = (label(ROWS_LEFT, 36, 1100, 56, "$INFO[Window.Property(title)]", "JE_LightLarge", WHITE)
                 + label(TEXT_RIGHT - 700, 36, 700, 56,
-                        "$INFO[Window.Property(rows_meta),,     ][B]BACK[/B]  Back to the icons", "JE_Light", MUTED,
+                        "$INFO[Window.Property(rows_meta)]", "JE_Light", MUTED,
                         align="right"))
     rows_top += label(ROWS_LEFT, 108, 130, 40, "MORE OF", "JE_Kicker", MUTED, shadow=False,
                       visible="!String.IsEmpty(Window.Property(detail_studio)) | "
@@ -1245,11 +1243,12 @@ def episodes_page():
 '''
     body += label(80, 50, SHOW_PANE_W - 120, 64, "$INFO[Window.Property(series_caps)]", "JE_Menu", WHITE)
     body += label(80, 122, SHOW_PANE_W - 120, 36, "$INFO[Window.Property(series_meta)]", "JE_Light", LIGHT)
+    body += label(80, 162, SHOW_PANE_W - 120, 36, "$INFO[Window.Property(series_seasons)]", "JE_Light", LIGHT)
     body += f'''<control type="textbox">
     <left>80</left>
-    <top>172</top>
+    <top>212</top>
     <width>{SHOW_PANE_W - 140}</width>
-    <height>200</height>
+    <height>170</height>
     <font>JE_Light</font>
     <textcolor>{SOFT}</textcolor>
     <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>

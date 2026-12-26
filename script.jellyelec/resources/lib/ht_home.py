@@ -218,6 +218,25 @@ class HTBlackHomeWindow(HomeWindow):
             view = "menu"
         self.setProperty("view", view)
 
+    def _still_there(self, control_id):
+        """Where to come back to after a film or its details: the row it was in, unless that
+        row has emptied meanwhile (the last film in Watch later or Continue watching was
+        finished or marked watched, so it hid itself). Then the next row down that has
+        something, or the next up, or the Spotlight."""
+        if control_id not in ROWS or self._row_size(control_id):
+            return control_id
+        place = ROWS.index(control_id)
+        for row in ROWS[place + 1:] + ROWS[:place][::-1]:
+            if self._row_size(row):
+                return row
+        return PLAY_BUTTON if self.getProperty("row_spot") else MENU
+
+    def _row_size(self, row_id):
+        try:
+            return self.getControl(row_id).size()
+        except RuntimeError:
+            return 0
+
     def _focus_surely(self, control_id):
         """setFocusId, checked: Kodi carries it out a moment later, and can pass it over while
         the view is changing, so it's tried again until focus is there. A control in the rows
@@ -281,9 +300,10 @@ class HTBlackHomeWindow(HomeWindow):
             # menu (the screen's default) as this screen comes back, so return it here. A
             # row keeps its place (home.py's _refresh_rows selects the same poster).
             self._show_spotlight_row()
-            self._focus_surely(control_id)
-            if control_id in ROWS:
-                self._update_spotlight(control_id)
+            target = self._still_there(control_id)
+            self._focus_surely(target)
+            if target in ROWS:
+                self._update_spotlight(target)
             return
         if control_id != MENU:
             super()._handle_click(control_id)
