@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.93
+- HT Black film page: Back from a person card, another title, a season or a MORE OF list
+  returns to the card or chip you picked, rather than to the icons.
+
 ## 0.1.92
 - HT Black film page: Right from the icons sometimes brought up the rows without moving focus
   to them (a second press was needed), and Back from a row sometimes left focus behind. Focus

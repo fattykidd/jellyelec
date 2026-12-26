@@ -89,7 +89,12 @@ class HTBlackDetailWindow(DetailWindow):
             self._show_more()
             return
         super().onClick(control_id)
-        if control_id in (WATCHED_BUTTON, FAVOURITE_BUTTON):
+        if control_id in ROWS_IN_ORDER or control_id in CHIPS:
+            # Back from a person card, another title or a season: Kodi puts focus on the icons
+            # (the page's default) when it comes back, so return it to the card picked. The
+            # row still has that card selected.
+            self._move_focus(control_id)
+        elif control_id in (WATCHED_BUTTON, FAVOURITE_BUTTON):
             self._show_tips()
         elif control_id == TRACKS_BUTTON:
             self._show_item()  # the Audio and Subtitles lines show what was picked
