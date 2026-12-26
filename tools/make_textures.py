@@ -481,6 +481,9 @@ def main():
     web_osd_textures()
     save(dark_focus(64, 32), "jellyelec-focus-pill.png")
     save(dark_focus(64, 16), "jellyelec-focus-box.png")
+    # For the HT Black menu's smaller entries (Search): 52 high, as its focus bar is, since a
+    # bar shorter than the 64 texture's rounded ends drew a stray mark at its tip.
+    save(dark_focus(52, 26), "jellyelec-focus-pill-small.png")
     start_card()
     sound_view()
     weather_icons()

@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.105
+- HT Black menu: Search's focus bar had a small stray mark at its rounded end. The smaller
+  entries' bar now has a texture made for its height.
+
 ## 0.1.104
 - HT Black: after Back from the rows to the menu, one Left opens the side panel; it took
   two, as the screen still thought focus had come from a row.

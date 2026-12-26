@@ -91,7 +91,7 @@ def menu_item(focused):
                     <top>4</top>
                     <width>{MENU_W}</width>
                     <height>{EXTRA_ROW - 8}</height>
-                    <texture border="32">jellyelec-focus-pill.png</texture>
+                    <texture border="26">jellyelec-focus-pill-small.png</texture>
                     <visible>Control.HasFocus(300) + {EXTRA}</visible>
                 </control>
 ''' if focused else ""

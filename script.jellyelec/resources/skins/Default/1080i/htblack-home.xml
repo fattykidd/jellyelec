@@ -171,7 +171,7 @@
                                     <top>4</top>
                                     <width>560</width>
                                     <height>52</height>
-                                    <texture border="32">jellyelec-focus-pill.png</texture>
+                                    <texture border="26">jellyelec-focus-pill-small.png</texture>
                                     <visible>Control.HasFocus(300) + String.IsEqual(ListItem.Property(extra),true)</visible>
                                 </control>
                                 <control type="label">
@@ -212,7 +212,7 @@
                                 <top>4</top>
                                 <width>560</width>
                                 <height>52</height>
-                                <texture border="32">jellyelec-focus-pill.png</texture>
+                                <texture border="26">jellyelec-focus-pill-small.png</texture>
                                 <visible>Control.HasFocus(300) + String.IsEqual(ListItem.Property(extra),true)</visible>
                             </control>
                             <control type="label">
@@ -252,7 +252,7 @@
                                 <top>4</top>
                                 <width>560</width>
                                 <height>52</height>
-                                <texture border="32">jellyelec-focus-pill.png</texture>
+                                <texture border="26">jellyelec-focus-pill-small.png</texture>
                                 <visible>Control.HasFocus(300) + String.IsEqual(ListItem.Property(extra),true)</visible>
                             </control>
                             <control type="label">
