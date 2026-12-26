@@ -226,9 +226,11 @@ class PlaybackSession:
         if request and self.sound is not None:
             # A panel over the picture: the Sound view gives way.
             self.sound.close()
+        return_to = osd_info.take_return_button() if request else ""
+        jumped = False
         try:
             if request == CHAPTERS_REQUEST:
-                self._show_chapters(position)
+                jumped = self._show_chapters(position)
             elif request == AUDIO_REQUEST:
                 with osd_info.panel_open():
                     player_tracks.choose_audio(self.source)
@@ -239,6 +241,19 @@ class PlaybackSession:
                 self.extras.skip_intro()
         except JsonRpcError as error:
             log(f"Couldn't list the tracks: {error}", xbmc.LOGWARNING)
+        if return_to and not jumped and self._player.isPlayingVideo():
+            self._reopen_osd(return_to)
+
+    def _reopen_osd(self, button):
+        """Back on the OSD, on the button that opened the panel, as Back from a panel should
+        go one step back rather than out to the video."""
+        xbmc.executebuiltin("ActivateWindow(videoosd)")
+        for _ in range(20):
+            if xbmc.getCondVisibility("Window.IsActive(videoosd)"):
+                xbmc.executebuiltin(f"SetFocus({button})")
+                return
+            if self._monitor.waitForAbort(0.05):
+                return
 
     def _toggle_sound(self):
         """The Sound view: opened as a corner panel, then full screen, then closed."""
@@ -263,6 +278,7 @@ class PlaybackSession:
         return self._player.isPlayingVideo() and not xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)")
 
     def _show_chapters(self, position):
+        """The chapter list. True if it moved playback (a jump, or Stop)."""
         go_fullscreen(self._monitor)
         with osd_info.panel_open():
             choice = choose_chapter(self.client, self.data, position)
@@ -275,6 +291,7 @@ class PlaybackSession:
         elif choice is not None:
             log(f"Jumping to the chapter at {format_time(choice)}.")
             self._player.seekTime(choice)
+        return choice is not None
 
     def _report(self, event, position_seconds, is_paused=False):
         """Tell the server. A failed report is logged but never interrupts playback."""

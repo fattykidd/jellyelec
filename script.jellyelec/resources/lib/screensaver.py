@@ -138,6 +138,7 @@ class Watcher:
         self._make_client = make_client  # returns a signed-in client, or None
         self._inhibited = None
         self._quiet_until = 0.0
+        self._media_seen = time.monotonic()  # when something was last playing
 
     def check(self):
         style = setting(STYLE_SETTING)
@@ -152,7 +153,13 @@ class Watcher:
             after = _minutes(PAUSED_SETTING)
             if after is not None and idle >= after:
                 self._show(style, paused=True, threshold=after)
-        elif not xbmc.getCondVisibility("Player.HasMedia"):
+        elif xbmc.getCondVisibility("Player.HasMedia"):
+            self._media_seen = time.monotonic()
+        else:
+            # Watching a film isn't idle, though no key is pressed for hours (and some remotes'
+            # keys, such as Stop from the Unfolded Circle integration, don't count as a key
+            # press to Kodi): idle starts once nothing plays.
+            idle = min(idle, time.monotonic() - self._media_seen)
             after = int(setting(START_SETTING)) * 60
             if idle >= after and xbmcgui.Window(HOME_WINDOW_ID).getProperty(RUNNING_PROPERTY):
                 self._show(style, paused=False, threshold=after)

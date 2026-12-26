@@ -14,6 +14,11 @@ SKIN_PATCH = pathlib.Path(__file__).resolve().parent.parent / "script.jellyelec"
 
 P = "Window(Home).Property(script.jellyelec.osd_{})"
 REQ = "SetProperty(script.jellyelec.request,{},home)"
+# Which OSD button opened a panel, so the OSD comes back on it when the panel closes (playback.py).
+RETURN = "SetProperty(script.jellyelec.osd_return,{},home)"
+# Back on Player info while Kodi's stats show hides them, rather than closing the OSD.
+INFO_BACK = ("\n                <onback condition=\"Window.IsVisible(playerprocessinfo)\">"
+             "Dialog.Close(playerprocessinfo)</onback>")
 
 def label(left, top, width, text, font, colour, visible=None, align=None, aligny=None, height=40):
     extra = ""
@@ -328,14 +333,14 @@ seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 
 BUTTONS = [
     # id, name, icon, actions, visible
-    (101, "Chapters", "chapters", [REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (101, "Chapters", "chapters", [RETURN.format(101), REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
     (102, "Back 10 seconds", "back", ["Seek(-10)"], "String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
     (109, "Back 30 seconds", "back30", ["Seek(-30)"], "!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
     (103, None, None, ["PlayerControl(Play)"], None),
     (104, "Forward 30 seconds", "forward", ["Seek(30)"], "String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
     (110, "Return to live", "live", [REQ.format("golive")], "!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))"),
-    (105, "Audio", "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
-    (106, "Subtitles", "subtitles", [REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
+    (105, "Audio", "audio", [RETURN.format(105), REQ.format("audio"), "Dialog.Close(videoosd)"], None),
+    (106, "Subtitles", "subtitles", [RETURN.format(106), REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
     (107, "Player info", "info", None, None),
     # The Sound view (sound_view.py), with it on in Settings.
     (111, "Sound", "sound", [REQ.format("sound"), "Dialog.Close(videoosd)"],
@@ -359,8 +364,8 @@ PROCESS_INFO = [
 def button(cid, icon, actions, visible, on_icon=None, selected=None):
     on_icon = on_icon or icon
     if actions is None:
-        onclicks = "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
-                           for condition, action in PROCESS_INFO)
+        onclicks = INFO_BACK + "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
+                                       for condition, action in PROCESS_INFO)
     else:
         onclicks = "".join(f"\n                <onclick>{action}</onclick>" for action in actions)
     sel = f"\n                <selected>{selected}</selected>" if selected else ""
@@ -406,15 +411,18 @@ WEB_BUTTONS_LEFT = [
     (204, "forward10", ["Seek(10)"], None),
     (213, "forward", ["Seek(30)"], None),
 ]
+# Down from the buttons: About, an unseen button whose focus shows the title's details and plot.
+ABOUT_STOP = 260
+
 # The seek bar, as a stop above the buttons: Left and Right there jump a chapter back or on,
 # and the chapter preview shows (player_controls.py).
 SEEK_STOP = 250
 CHAPTER_ACTIONS = ("Action(ChapterOrBigStepBack)", "Action(ChapterOrBigStepForward)")
 HAS_CHAPTERS = "Integer.IsGreater(Player.ChapterCount,1)"
 WEB_BUTTONS_RIGHT = [
-    (201, "chapters", [REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
-    (205, "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
-    (206, "subtitles", [REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
+    (201, "chapters", [RETURN.format(201), REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (205, "audio", [RETURN.format(205), REQ.format("audio"), "Dialog.Close(videoosd)"], None),
+    (206, "subtitles", [RETURN.format(206), REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
     (209, "sound", [REQ.format("sound"), "Dialog.Close(videoosd)"],
      "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))"),
     (207, "info", None, None),
@@ -428,18 +436,30 @@ SOUND_ON = "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled
 
 def web_spacers():
     """The gap between the two halves: as wide as leaves the right half ending at the row's
-    right edge. Chapters and Sound come and go, so there's a spacer for each case."""
+    right edge. Chapters and Sound come and go, so there's a spacer for each case.
+
+    Kodi won't move focus across a gap that can't take focus, so each spacer is two unseen
+    buttons, which pass focus straight on: the left one to the right half's first button
+    (Right from +30), the right one back to +30 (Left from that first button)."""
     out = []
+    first_right = (f'<onfocus condition="{HAS_CHAPTERS}">SetFocus(201)</onfocus>'
+                   f'<onfocus condition="!{HAS_CHAPTERS}">SetFocus(205)</onfocus>')
+    last_left = "<onfocus>SetFocus(213)</onfocus>"
     for chapters in (True, False):
         for sound in (True, False):
             right = 4 + chapters + sound
-            used = (len(WEB_BUTTONS_LEFT) + right) * WEB_BUTTON + (len(WEB_BUTTONS_LEFT) + right) * WEB_GAP
-            width = WEB_ROW_WIDTH - used
+            # The two halves of the spacer count as two items, so one more gap.
+            items = len(WEB_BUTTONS_LEFT) + right + 2
+            width = WEB_ROW_WIDTH - (len(WEB_BUTTONS_LEFT) + right) * WEB_BUTTON - (items - 1) * WEB_GAP
             condition = f"{'' if chapters else '!'}{HAS_CHAPTERS} + {'' if sound else '!'}[{SOUND_ON}]"
-            out.append(f'''            <control type="image">
-                <width>{width}</width>
+            for half_width, onfocus in ((width // 2, first_right), (width - width // 2, last_left)):
+                out.append(f'''            <control type="button">
+                <width>{half_width}</width>
                 <height>{WEB_BUTTON}</height>
-                <texture>-</texture>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                {onfocus}
                 <visible>{condition}</visible>
             </control>''')
     return "\n".join(out)
@@ -450,8 +470,8 @@ def web_button(cid, icon, actions, visible, on_icon=None, selected=None):
     circle and turns blue."""
     on_icon = on_icon or icon
     if actions is None:
-        onclicks = "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
-                           for condition, action in PROCESS_INFO)
+        onclicks = INFO_BACK + "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
+                                       for condition, action in PROCESS_INFO)
     else:
         onclicks = "".join(f"\n                <onclick>{action}</onclick>" for action in actions)
     sel = f"\n                <selected>{selected}</selected>" if selected else ""
@@ -678,11 +698,53 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <orientation>horizontal</orientation>
             <itemgap>{WEB_GAP}</itemgap>
             <onup>{SEEK_STOP}</onup>
+            <ondown>{ABOUT_STOP}</ondown>
 {web_buttons(WEB_BUTTONS_LEFT)}
 {web_spacers()}
 {web_buttons(WEB_BUTTONS_RIGHT)}
         </control>
 {label(WEB_ROW_LEFT + 5 * (72 + WEB_GAP) + 24, 984, 500, "$INFO[Player.FinishTime,Ends at ,]", "JE_Light", "FFD5D6DE", aligny="center", height=72)}
+
+        <!-- About (Down from the buttons): the title's details and plot in a panel over the
+             picture, while an unseen button below the buttons has focus. Up goes back. -->
+        <control type="button" id="{ABOUT_STOP}">
+            <left>36</left>
+            <top>1064</top>
+            <width>200</width>
+            <height>8</height>
+            <texturefocus>-</texturefocus>
+            <texturenofocus>-</texturenofocus>
+            <label></label>
+            <onup>200</onup>
+            <ondown>200</ondown>
+        </control>
+        <control type="group">
+            <left>36</left>
+            <top>560</top>
+            <visible>Control.HasFocus({ABOUT_STOP})</visible>
+            <animation effect="fade" time="150">Visible</animation>
+            <animation effect="fade" time="150">Hidden</animation>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1200</width>
+                <height>356</height>
+                <texture border="16">jellyelec-box.png</texture>
+                <colordiffuse>EB07080C</colordiffuse>
+            </control>
+{label(36, 24, 1128, f"$INFO[{P.format('title')}]", "JE_LightLarge", "FFFFFFFF", aligny="center", height=52)}
+{label(36, 80, 1128, f"$INFO[{P.format('about')}]", "JE_Light", "FFB7B9C6", aligny="center", height=36)}
+            <control type="textbox">
+                <left>36</left>
+                <top>128</top>
+                <width>1128</width>
+                <height>204</height>
+                <font>JE_Light</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <autoscroll delay="5000" time="2500" repeat="4000">true</autoscroll>
+                <label>$INFO[{P.format('plot')}]</label>
+            </control>
+        </control>
 
         <!-- The seek bar as a stop (Up from the buttons): an unseen button over it. Left and
              Right jump a chapter; a soft glow shows it has focus. Up goes on to Skip

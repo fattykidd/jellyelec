@@ -2,6 +2,20 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.97
+- Jellyfin web style OSD:
+  - Right from +30 reaches Chapters (or Audio), and Left from there comes back: the gap
+    between the halves passes focus across, as Kodi wouldn't move over it on its own.
+  - Down from the buttons shows About: the title, year, rating, runtime and genres, and the
+    plot (scrolling when long). Up or Down goes back to the buttons.
+- Both OSD styles: Back from the Chapters, Audio or Subtitles panel opened from the OSD comes
+  back to the OSD, on the button that opened it, rather than out to the picture (after a
+  chapter jump it stays on the picture). Back while Player info's stats show hides them,
+  leaving the OSD open.
+- Screensaver: stopping a film that had played longer than the screensaver's wait went
+  straight into the screensaver, as Kodi counted the whole film as idle time. Idle now starts
+  once nothing is playing.
+
 ## 0.1.96
 - HT Black takes the Jellyfin web style OSD's focus: a dark fill inside a thin blue ring,
   with the icon or name in blue, in place of solid blue. On the film page's round icons and

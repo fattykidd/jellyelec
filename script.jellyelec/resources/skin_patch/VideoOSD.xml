@@ -220,6 +220,7 @@
                 <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-chapters.png</textureradioonnofocus>
                 <textureradioofffocus>jellyelec-osd-chapters.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-chapters.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,101,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,chapters,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
                 <visible>Integer.IsGreater(Player.ChapterCount,1)</visible>
@@ -323,6 +324,7 @@
                 <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-audio.png</textureradioonnofocus>
                 <textureradioofffocus>jellyelec-osd-audio.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-audio.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,105,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,audio,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -340,6 +342,7 @@
                 <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-subtitles.png</textureradioonnofocus>
                 <textureradioofffocus>jellyelec-osd-subtitles.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-subtitles.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,106,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,subtitles,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -357,6 +360,7 @@
                 <textureradioonnofocus colordiffuse="FFFFFFFF">jellyelec-osd-info.png</textureradioonnofocus>
                 <textureradioofffocus>jellyelec-osd-info.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFFFFFFF">jellyelec-osd-info.png</textureradiooffnofocus>
+                <onback condition="Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onback>
                 <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">RunScript(script.signde.tinyppi)</onclick>
                 <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">Dialog.Close(videoosd)</onclick>
                 <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onclick>
@@ -558,6 +562,7 @@
             <orientation>horizontal</orientation>
             <itemgap>10</itemgap>
             <onup>250</onup>
+            <ondown>260</ondown>
             <control type="radiobutton" id="212">
                 <width>72</width>
                 <height>72</height>
@@ -639,28 +644,76 @@
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-forward.png</textureradiooffnofocus>
                 <onclick>Seek(30)</onclick>
             </control>
-            <control type="image">
-                <width>946</width>
+            <control type="button">
+                <width>468</width>
                 <height>72</height>
-                <texture>-</texture>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
                 <visible>Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
-            <control type="image">
-                <width>1028</width>
+            <control type="button">
+                <width>468</width>
                 <height>72</height>
-                <texture>-</texture>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus>SetFocus(213)</onfocus>
+                <visible>Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="button">
+                <width>509</width>
+                <height>72</height>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
                 <visible>Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
-            <control type="image">
-                <width>1028</width>
+            <control type="button">
+                <width>509</width>
                 <height>72</height>
-                <texture>-</texture>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus>SetFocus(213)</onfocus>
+                <visible>Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="button">
+                <width>509</width>
+                <height>72</height>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
                 <visible>!Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
-            <control type="image">
-                <width>1110</width>
+            <control type="button">
+                <width>509</width>
                 <height>72</height>
-                <texture>-</texture>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus>SetFocus(213)</onfocus>
+                <visible>!Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="button">
+                <width>550</width>
+                <height>72</height>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
+                <visible>!Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="button">
+                <width>550</width>
+                <height>72</height>
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <label></label>
+                <onfocus>SetFocus(213)</onfocus>
                 <visible>!Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
             <control type="radiobutton" id="201">
@@ -677,6 +730,7 @@
                 <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-chapters.png</textureradioonnofocus>
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-chapters.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-chapters.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,201,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,chapters,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
                 <visible>Integer.IsGreater(Player.ChapterCount,1)</visible>
@@ -695,6 +749,7 @@
                 <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-audio.png</textureradioonnofocus>
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-audio.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-audio.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,205,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,audio,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -712,6 +767,7 @@
                 <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-subtitles.png</textureradioonnofocus>
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-subtitles.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-subtitles.png</textureradiooffnofocus>
+                <onclick>SetProperty(script.jellyelec.osd_return,206,home)</onclick>
                 <onclick>SetProperty(script.jellyelec.request,subtitles,home)</onclick>
                 <onclick>Dialog.Close(videoosd)</onclick>
             </control>
@@ -747,6 +803,7 @@
                 <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-info.png</textureradioonnofocus>
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-info.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-info.png</textureradiooffnofocus>
+                <onback condition="Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onback>
                 <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">RunScript(script.signde.tinyppi)</onclick>
                 <onclick condition="System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)">Dialog.Close(videoosd)</onclick>
                 <onclick condition="![System.HasAddon(script.signde.tinyppi) + System.AddonIsEnabled(script.signde.tinyppi)] + Window.IsVisible(playerprocessinfo)">Dialog.Close(playerprocessinfo)</onclick>
@@ -779,6 +836,67 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFD5D6DE</textcolor>
             <label>$INFO[Player.FinishTime,Ends at ,]</label>
+        </control>
+
+        <!-- About (Down from the buttons): the title's details and plot in a panel over the
+             picture, while an unseen button below the buttons has focus. Up goes back. -->
+        <control type="button" id="260">
+            <left>36</left>
+            <top>1064</top>
+            <width>200</width>
+            <height>8</height>
+            <texturefocus>-</texturefocus>
+            <texturenofocus>-</texturenofocus>
+            <label></label>
+            <onup>200</onup>
+            <ondown>200</ondown>
+        </control>
+        <control type="group">
+            <left>36</left>
+            <top>560</top>
+            <visible>Control.HasFocus(260)</visible>
+            <animation effect="fade" time="150">Visible</animation>
+            <animation effect="fade" time="150">Hidden</animation>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>1200</width>
+                <height>356</height>
+                <texture border="16">jellyelec-box.png</texture>
+                <colordiffuse>EB07080C</colordiffuse>
+            </control>
+        <control type="label">
+            <left>36</left>
+            <top>24</top>
+            <width>1128</width>
+            <height>52</height>
+            <aligny>center</aligny>
+            <font>JE_LightLarge</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_title)]</label>
+        </control>
+        <control type="label">
+            <left>36</left>
+            <top>80</top>
+            <width>1128</width>
+            <height>36</height>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFB7B9C6</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_about)]</label>
+        </control>
+            <control type="textbox">
+                <left>36</left>
+                <top>128</top>
+                <width>1128</width>
+                <height>204</height>
+                <font>JE_Light</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <autoscroll delay="5000" time="2500" repeat="4000">true</autoscroll>
+                <label>$INFO[Window(Home).Property(script.jellyelec.osd_plot)]</label>
+            </control>
         </control>
 
         <!-- The seek bar as a stop (Up from the buttons): an unseen button over it. Left and

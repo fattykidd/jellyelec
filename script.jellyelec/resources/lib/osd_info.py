@@ -26,6 +26,7 @@ from resources.lib.formatting import (
     media_badges,
     minutes_text,
     parse_date,
+    spotlight_meta,
     time_range_text,
 )
 from resources.lib.key_requests import HOME_WINDOW_ID
@@ -39,7 +40,8 @@ LIVE_SEGMENTS = 40
 # Behind live by less than this counts as live (the buffer is always a little behind).
 BEHIND_LIVE_SECONDS = 10
 NAMES = (
-    ["logo", "title", "subtitle", "panel", "live", "live_left", "live_right", "behind"]
+    ["logo", "title", "subtitle", "panel", "live", "live_left", "live_right", "behind", "about", "plot",
+     "return"]
     + [f"badge_{number}" for number in range(1, MAX_BADGES + 1)]
     + [f"segment_{number}" for number in range(1, LIVE_SEGMENTS + 1)]
 )
@@ -55,12 +57,29 @@ def show(client, data, source):
         title, subtitle = data.get("Name", ""), "  ·  ".join(part for part in parts if part)
     badges = media_badges(data, source)
 
-    values = {"logo": logo_url(client, data) or "", "title": title, "subtitle": subtitle}
+    values = {"logo": logo_url(client, data) or "", "title": title, "subtitle": subtitle,
+              # Down from the Jellyfin web style OSD's buttons: about the title, and its plot.
+              "about": _about(data), "plot": data.get("Overview") or ""}
     for number in range(1, MAX_BADGES + 1):
         values[f"badge_{number}"] = badges[number - 1] if number <= len(badges) else ""
     home = xbmcgui.Window(HOME_WINDOW_ID)
     for name, value in values.items():
         home.setProperty(PREFIX + name, value)
+
+
+def _about(data):
+    """Year · rating · runtime · genres, for the OSD's About panel."""
+    genres = " / ".join((data.get("Genres") or [])[:3])
+    return "  ·  ".join(part for part in (spotlight_meta(data), genres) if part)
+
+
+def take_return_button():
+    """The OSD button that opened a panel (Chapters, Audio, Subtitles), so the OSD can come
+    back on it when the panel closes; "" if the panel was opened with a key."""
+    home = xbmcgui.Window(HOME_WINDOW_ID)
+    button = home.getProperty(PREFIX + "return")
+    home.clearProperty(PREFIX + "return")
+    return button
 
 
 def show_live(channel, logo, now):

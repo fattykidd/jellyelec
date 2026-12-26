@@ -107,7 +107,7 @@ tour and how to get started.
   Play/Pause, on 10 and 30, then Chapters, Audio, Subtitles, Sound, Player info and Stop), the
   focused one in a dark circle with its icon in blue. Up from the buttons puts focus on the
   seek bar, where Left and Right jump a chapter; a preview of the chapter, its picture from
-  Jellyfin, shows there and while seeking.
+  Jellyfin, shows there and while seeking. Down from them shows the title's details and plot.
 - A **Sound view** during playback, with [Soundstage](https://github.com/fattykidd/soundstage)
   on the server: a room seen from behind the seat, each speaker of the track lit by how loud it
   is, and Atmos and DTS:X objects where the mix puts them, in step with the picture. The blue
