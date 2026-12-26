@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.108
+- HT Black: Need a suggestion? in HT Black's style, restyled from Classic's Something to watch.
+  The choices take the dark focus with a ring that's blue, or lilac once the choice is picked;
+  Find three films, Play, Details and the rest take the dark focus with a blue ring; the rows'
+  names are grey capitals, and the key hints are gone (Help explains them).
+
 ## 0.1.107
 - HT Black: Search in HT Black's style (mockups 9a, 9b). The keys, Space, Delete and Clear
   and the recent searches take the dark focus with a blue ring; what's typed sits in a dark

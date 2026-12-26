@@ -1343,13 +1343,48 @@ def ht_search(page):
     return page
 
 
+# Need a suggestion?: Classic's Something to watch, in HT Black's style ---------------------
+
+def ht_something(page):
+    """htblack-something.xml from Classic's jellyelec-something.xml (tools/something_xml.py),
+    under HT Black's name for it, Need a suggestion?, with HT Black's dark focus: a choice's
+    ring is blue, or lilac once it's chosen (something_to_watch.py's ring_ properties). The
+    key hints go, as Help explains them."""
+    def sub(pattern, replacement, text, count=0):
+        changed, made = re.subn(pattern, replacement, text, count=count, flags=re.S)
+        assert made, f"nothing matched {pattern!r}"
+        return changed
+
+    page = page.replace("<!--", "<!--\n    HT Black's copy of jellyelec-something.xml, made by tools/htblack_xml.py\n"
+                        "    (ht_something()); change tools/something_xml.py, then run both.\n", 1)
+    page = sub(r"<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>", page)
+    page = sub(r"<label>Something to watch</label>", "<label>NEED A SUGGESTION?</label>", page)
+    for name in ("Mood", "Length", "Era", "Seen it?"):
+        page = sub(rf"<textcolor>FFD5D6DE</textcolor>(\s*)<label>{re.escape(name)}</label>",
+                   rf"<textcolor>{MUTED}</textcolor>\1<label>{name.upper()}</label>", page, 1)
+    # The choices: the ring tinted per choice.
+    page = sub(r'<texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>(\s*)'
+               r'<texturenofocus border="26" colordiffuse="\$INFO\[Window\.Property\(tint_(\d+)\)\]">',
+               r'<texturefocus border="26" colordiffuse="$INFO[Window.Property(ring_\2)]">jellyelec-focus-pill-ring.png</texturefocus>\1'
+               r'<texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_\2)]">', page)
+    # The other buttons (Find three films, Play, Details, Three more and the rest).
+    page = sub(r'<texturefocus border="(\d+)" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+               r'<texturefocus border="\1">jellyelec-focus-pill.png</texturefocus>', page)
+    page = page.replace("<focusedcolor>FFFFFFFF</focusedcolor>", f"<focusedcolor>{BLUE}</focusedcolor>")
+    # No key hints.
+    page = sub(r'\s*<control type="label">(?:(?!</control>).)*<label>OK  [^<]*</label>(?:(?!</control>).)*</control>', "", page)
+    return page
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
 (SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
 (SKIN / "htblack-episodes.xml").write_text(episodes_page(), encoding="utf-8")
+(SKIN / "htblack-something.xml").write_text(ht_something((SKIN / "jellyelec-something.xml").read_text(encoding="utf-8")),
+                                            encoding="utf-8")
 (SKIN / "htblack-search.xml").write_text(ht_search((SKIN / "jellyelec-search.xml").read_text(encoding="utf-8")),
                                          encoding="utf-8")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -help.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, -picker.xml and -filters.xml")

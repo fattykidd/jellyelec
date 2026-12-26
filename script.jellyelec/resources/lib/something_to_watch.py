@@ -42,6 +42,9 @@ MOOD_SLOTS = 12
 # above the three picks, a little stronger).
 CHOICE_TINT = "17FFFFFF"
 CHOSEN_TINT = "73AA5CC3"
+# HT Black's focus on a choice: its ring blue, or lilac once chosen (htblack-something.xml).
+FOCUS_RING = "FF00A4DC"
+CHOSEN_FOCUS_RING = "FFC88BDC"
 REMEMBER_SETTING = "remember_picks"
 LAST_CHOICES_FILE = os.path.join(PROFILE_PATH, "something_to_watch.json")
 PICKS = 3
@@ -306,6 +309,7 @@ class SomethingWindow(xbmcgui.WindowXML):
     def _paint_choice(self, control_id, chosen):
         """A chosen choice's pill is purple; the others are faint grey."""
         self.setProperty(f"tint_{control_id}", CHOSEN_TINT if chosen else CHOICE_TINT)
+        self.setProperty(f"ring_{control_id}", CHOSEN_FOCUS_RING if chosen else FOCUS_RING)
 
     # The three picks --------------------------------------------------------------------
 

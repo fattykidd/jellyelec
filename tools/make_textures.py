@@ -244,6 +244,16 @@ def web_osd_textures():
     save(credits, "jellyelec-osd-tick-credits.png")
 
 
+def dark_focus_white_ring(size, radius):
+    """As dark_focus, with a white ring, for a colordiffuse to tint: only the ring takes the
+    colour (the fill is black). Need a suggestion?'s choices use it: blue, or lilac once chosen."""
+    def paint(draw, s):
+        box = (0, 0, size * s - 1, size * s - 1)
+        draw.rounded_rectangle(box, radius=radius * s, fill=(0, 0, 0, 170))
+        draw.rounded_rectangle(box, radius=radius * s, outline=(255, 255, 255, 190), width=3 * s)
+    return smooth(size, size, paint)
+
+
 def dark_focus(size, radius):
     """HT Black's focus, as the Jellyfin web style OSD's: a dark fill inside a thin blue ring.
     For buttons and list rows, stretched with a border of the radius."""
@@ -484,6 +494,7 @@ def main():
     # For the HT Black menu's smaller entries (Search): 52 high, as its focus bar is, since a
     # bar shorter than the 64 texture's rounded ends drew a stray mark at its tip.
     save(dark_focus(52, 26), "jellyelec-focus-pill-small.png")
+    save(dark_focus_white_ring(64, 32), "jellyelec-focus-pill-ring.png")
     start_card()
     sound_view()
     weather_icons()
