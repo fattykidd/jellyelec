@@ -26,6 +26,7 @@ from resources.lib import (
     network_screen,
     output_setup,
     picker,
+    player_controls,
     popups,
     remote_control,
     restart,
@@ -106,6 +107,7 @@ SOUND_VIEW = "sound_view"
 SOUND_KEY = "sound_view_key"
 SOUND_SYNC = "sound_view_sync"
 MENU_SOUNDS = "menu_sounds"
+PLAYER_CONTROLS = "player_controls"
 BROWSE_ADDONS_ROW = "browse_addons_row"
 TMDB_KEY = "tmdb_key"
 WIKIPEDIA = "cast_wikipedia"
@@ -140,7 +142,7 @@ COPY_LOGS = "copy_logs"
 SECTIONS = (
     ("Picture and Sound", (CONNECTION, DOLBY_VISION, SUBTITLES, MEDIA_DETAILS, START_BADGES,
                            START_BADGES_DELAY, START_BADGES_DURATION, SIGNDE_PPI,
-                           SOUND_VIEW, SOUND_KEY, SOUND_SYNC, MENU_SOUNDS)),
+                           SOUND_VIEW, SOUND_KEY, SOUND_SYNC, PLAYER_CONTROLS, MENU_SOUNDS)),
     ("Library", (COLLECTIONS, NEXT_EPISODE, NEXT_FILM, FILM_CREDITS, KEEP_TRACKS, REMEMBER_PICKS)),
     ("Cinema mode", (CINEMA_TRAILERS, CINEMA_WHICH, CINEMA_COMING, CINEMA_NOTICE, CINEMA_NOTICE_LENGTH,
                      CINEMA_FEATURE, CINEMA_INTRO, CINEMA_PLAY)),
@@ -213,6 +215,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             NEXT_FILM: up_next.toggle_next_film,
             REMEMBER_PICKS: something_to_watch.toggle_remember,
             MENU_SOUNDS: menu_sounds.change,
+            PLAYER_CONTROLS: lambda: _choose_setting(
+                "Player controls", player_controls.SETTING, player_controls.CHOICES, player_controls.labels()),
             LOOK: self._change_look,
             CINEMA_TRAILERS: lambda: _choose_setting(
                 "Trailers before the film", cinema_mode.TRAILERS_SETTING, cinema_mode.TRAILER_CHOICES,
@@ -388,6 +392,13 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
                  "On" if something_to_watch.remember_enabled() else "Off",
                  "Something to watch saves the mood, length, era and Seen it? you last found films "
                  "with, and adds a Same as last time button that finds three more with them."),
+            _row(PLAYER_CONTROLS, "Player controls", player_controls.setting(),
+                 "How the OSD and seek bar look. JellyELEC: a row of ringed buttons, each named as "
+                 "you move along it. Jellyfin web: a thin bar with the chapters marked and the "
+                 "credits in purple, a preview of the chapter while seeking, and the buttons as on "
+                 "Jellyfin's web app. Match the look: Jellyfin web for HT Black, JellyELEC for "
+                 "Classic. Live TV always has the JellyELEC style. Needs a JellyELEC image from "
+                 "0.1.94 on."),
             _row(MENU_SOUNDS, "Menu sounds", menu_sounds.summary(),
                  "The clicks Kodi plays as you move around: Kodi's own Play GUI sounds setting. If "
                  "your receiver loses the sound between clicks and takes a few to find it again, "

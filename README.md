@@ -101,6 +101,11 @@ tour and how to get started.
   buttons for Chapters, back 10 seconds, Play/Pause, forward 30 seconds, Audio, Subtitles,
   Player info (Kodi's player process info, or signde PPI's overlay when that add-on is
   installed), Sound (with the Sound view on) and Stop.
+- Or, in Settings › Picture and Sound › Player controls (and by default with HT Black), the
+  OSD in **Jellyfin web's style**: the title and clock along the top, a thin seek bar with the
+  chapters marked and the credits in purple, a preview of the chapter (its picture from
+  Jellyfin) while seeking, and round buttons with previous and next chapter, the focused one
+  in a dark circle with its icon in blue.
 - A **Sound view** during playback, with [Soundstage](https://github.com/fattykidd/soundstage)
   on the server: a room seen from behind the seat, each speaker of the track lit by how loud it
   is, and Atmos and DTS:X objects where the mix puts them, in step with the picture. The blue

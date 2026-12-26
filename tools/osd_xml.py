@@ -54,6 +54,15 @@ LIVE = f"!String.IsEmpty({P.format('live')})"
 NOT_LIVE = f"String.IsEmpty({P.format('live')})"
 SEGMENTS = 40
 
+CINEMA = f"!String.IsEmpty({P.format('cinema')})"
+NO_CINEMA = f"String.IsEmpty({P.format('cinema')})"
+
+# The Jellyfin web style player controls (player_controls.py says when): everything but Live TV,
+# which keeps the JellyELEC style for its programme bar and Return to live.
+WEB = f"String.IsEqual({P.format('web')},true) + {NOT_LIVE}"
+NOT_WEB = f"![{WEB}]"
+
+
 def live_segment(n):
     left = 96 + round(1728 * (n - 1) / SEGMENTS)
     width = 96 + round(1728 * n / SEGMENTS) - left
@@ -80,6 +89,107 @@ SEEK_BAR_SHOWN = (f"[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | 
                   f" | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty({P.format('panel')})"
                   f" + !Window.IsVisible(playerprocessinfo)")
 
+# The Jellyfin web style seek bar ---------------------------------------------------------
+
+BAR_LEFT, BAR_RIGHT, BAR_TOP, BAR_HEIGHT = 200, 1720, 959, 6
+PREVIEW_SLOTS = 11
+PREVIEW_W, PREVIEW_H = 420, 236
+
+
+def preview_card(slot):
+    """The chapter preview while seeking: the chapter's picture from Jellyfin, its name and the
+    time, above the bar near where the seek will land (one of PREVIEW_SLOTS places along it,
+    which player_controls.py picks)."""
+    centre = BAR_LEFT + round((BAR_RIGHT - BAR_LEFT) * slot / (PREVIEW_SLOTS - 1))
+    left = min(max(centre - PREVIEW_W // 2, 36), 1920 - 36 - PREVIEW_W)
+    top = BAR_TOP - 24 - PREVIEW_H
+    return f'''        <control type="group">
+            <left>{left}</left>
+            <top>{top}</top>
+            <visible>String.IsEqual({P.format("preview_slot")},{slot})</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>{PREVIEW_W}</width>
+                <height>{PREVIEW_H}</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>{PREVIEW_W}</width>
+                <height>{PREVIEW_H}</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[{P.format("preview_image")}]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>{PREVIEW_H - 120}</top>
+                <width>{PREVIEW_W}</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+{label(16, PREVIEW_H - 92, PREVIEW_W - 32, f"$INFO[{P.format('preview_name')}]", "JE_Light", "FFD5D6DE", height=34)}
+{label(16, PREVIEW_H - 58, PREVIEW_W - 32, f"$INFO[{P.format('preview_time')}]", "JE_LabelBold", "FFFFFFFF", height=44)}
+        </control>'''
+
+
+def ranges(top, height, info, left_texture, mid_texture, colour):
+    return f'''        <control type="ranges">
+            <left>{BAR_LEFT}</left>
+            <top>{top}</top>
+            <width>{BAR_RIGHT - BAR_LEFT}</width>
+            <height>{height}</height>
+            <texturebg>-</texturebg>
+            <lefttexture colordiffuse="{colour}">{left_texture}</lefttexture>
+            <midtexture colordiffuse="{colour}">{mid_texture}</midtexture>
+            <righttexture>-</righttexture>
+            <info>{info}</info>
+        </control>'''
+
+
+web_seek_bar = f'''        <!-- The seek bar, Jellyfin web style: a shade up from the bottom, the time and length
+             either side of a thin bar with the chapters marked on it, and the credits in purple;
+             while seeking, the chapter there, with its picture -->
+        <control type="group">
+            <visible>[{SEEK_BAR_SHOWN}] + {WEB}</visible>
+            <animation effect="fade" time="200">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
+        <control type="image">
+            <left>0</left>
+            <top>760</top>
+            <width>1920</width>
+            <height>320</height>
+            <texture>jellyelec-fade-bottom.png</texture>
+            <colordiffuse>E6FFFFFF</colordiffuse>
+        </control>
+{label(36, 900, 600, "PAUSED", "JE_Kicker", "FF00A4DC", "Player.Paused + !Window.IsActive(videoosd)", height=36)}
+{label(24, BAR_TOP - 17, BAR_LEFT - 48, "$INFO[Player.Time]", "JE_Light", "FFF2F2F5", "!Player.Seeking", align="right", aligny="center")}
+{label(24, BAR_TOP - 17, BAR_LEFT - 48, "$INFO[Player.SeekTime]", "JE_Light", "FF00A4DC", "Player.Seeking", align="right", aligny="center")}
+        <control type="progress">
+            <left>{BAR_LEFT}</left>
+            <top>{BAR_TOP}</top>
+            <width>{BAR_RIGHT - BAR_LEFT}</width>
+            <height>{BAR_HEIGHT}</height>
+            <texturebg colordiffuse="47FFFFFF">jellyelec-white.png</texturebg>
+            <midtexture colordiffuse="FF00A4DC">jellyelec-white.png</midtexture>
+            <info>Player.Progress</info>
+        </control>
+        <!-- The credits, from where they start to the end (player_controls.py), then the chapters -->
+{ranges(BAR_TOP, BAR_HEIGHT, P.format("credits"), "-", "jellyelec-white.png", "99C88BDC")}
+{ranges(BAR_TOP - 8, BAR_HEIGHT + 16, "Player.Chapters", "jellyelec-osd-tick.png", "-", "FFFFFFFF")}
+{ranges(BAR_TOP - 10, BAR_HEIGHT + 20, P.format("credits"), "jellyelec-osd-tick-credits.png", "-", "FFC88BDC")}
+{label(BAR_RIGHT + 24, BAR_TOP - 17, 180, "$INFO[Player.Duration]", "JE_Light", "FFF2F2F5", aligny="center")}
+        <control type="group">
+            <visible>[Player.Seeking | Player.DisplayAfterSeek] + !String.IsEmpty({P.format("preview_name")})</visible>
+            <animation effect="fade" time="150">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
+{chr(10).join(preview_card(slot) for slot in range(PREVIEW_SLOTS))}
+        </control>
+        </control>
+'''
+
 seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!--
     JellyELEC's seek bar, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
@@ -100,9 +210,9 @@ seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
     <controls>
 
 {sound_xml.controls()}
-        <!-- The seek bar itself -->
+        <!-- The seek bar itself, JellyELEC style -->
         <control type="group">
-            <visible>{SEEK_BAR_SHOWN}</visible>
+            <visible>[{SEEK_BAR_SHOWN}] + {NOT_WEB}</visible>
             <animation effect="fade" time="200">Visible</animation>
             <animation effect="fade" time="200">Hidden</animation>
 
@@ -209,6 +319,8 @@ seekbar = f'''<?xml version="1.0" encoding="UTF-8"?>
 {label(1024, 852, 800, f"$INFO[{P.format('live_right')}]", "JE_Label", "FFD5D6DE", LIVE, align="right")}
 
         </control>
+
+{web_seek_bar}
     </controls>
 </window>
 '''
@@ -285,21 +397,91 @@ name_labels = "\n".join(label(560, 1018, 800, text, "JE_Label", "FFF2F2F5",
 name_labels += "\n" + label(560, 1018, 800, "Play", "JE_Label", "FFF2F2F5", "Control.HasFocus(103) + Player.Paused", align="center", height=40)
 name_labels += "\n" + label(560, 1018, 800, "Pause", "JE_Label", "FFF2F2F5", "Control.HasFocus(103) + !Player.Paused", align="center", height=40)
 
+WEB_BUTTONS_LEFT = [
+    # id, icon, actions, visible
+    (202, "back", ["Seek(-10)"], None),
+    (210, "prevchapter", ["Action(ChapterOrBigStepBack)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (203, None, ["PlayerControl(Play)"], None),
+    (211, "nextchapter", ["Action(ChapterOrBigStepForward)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (204, "forward", ["Seek(30)"], None),
+]
+WEB_BUTTONS_RIGHT = [
+    (201, "chapters", [REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
+    (205, "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
+    (206, "subtitles", [REQ.format("subtitles"), "Dialog.Close(videoosd)"], None),
+    (209, "sound", [REQ.format("sound"), "Dialog.Close(videoosd)"],
+     "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))"),
+    (207, "info", None, None),
+    (208, "stop", ["PlayerControl(Stop)"], None),
+]
+
+
+def web_button(cid, icon, actions, visible, on_icon=None, selected=None):
+    """A round button, Jellyfin web style: just the icon, until focused, when it sits in a dark
+    circle and turns blue."""
+    on_icon = on_icon or icon
+    if actions is None:
+        onclicks = "".join(f'\n                <onclick condition="{condition}">{action}</onclick>'
+                           for condition, action in PROCESS_INFO)
+    else:
+        onclicks = "".join(f"\n                <onclick>{action}</onclick>" for action in actions)
+    sel = f"\n                <selected>{selected}</selected>" if selected else ""
+    vis = f"\n                <visible>{visible}</visible>" if visible else ""
+    return f'''            <control type="radiobutton" id="{cid}">
+                <width>72</width>
+                <height>72</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <radioposx>18</radioposx>
+                <radioposy>18</radioposy>
+                <radiowidth>36</radiowidth>
+                <radioheight>36</radioheight>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-{on_icon}.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-{on_icon}.png</textureradioonnofocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-{icon}.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-{icon}.png</textureradiooffnofocus>{sel}{onclicks}{vis}
+            </control>'''
+
+
+def web_buttons(entries):
+    out = []
+    for cid, icon, actions, visible in entries:
+        if cid == 203:
+            out.append(web_button(cid, "pause", actions, visible, on_icon="play", selected="Player.Paused"))
+        else:
+            out.append(web_button(cid, icon, actions, visible))
+    return "\n".join(out)
+
+
 osd = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!--
     JellyELEC's OSD, in place of the skin's own (JellyELEC copies it in; see skin_patch.py).
-    Opened with OK during full-screen video; the seek bar (DialogSeekBar.xml) shows above it.
-    Buttons, left to right: Chapters (when the file has them), back 10 seconds, Play/Pause,
-    forward 30 seconds, Audio, Subtitles, Player info (Kodi's player process info), Sound (the
-    Sound view, when it's on in Settings) and Stop.
-    For Live TV, back 30 seconds and Return to live take the place of the skip buttons.
+    Generated by tools/osd_xml.py. Opened with OK during full-screen video; the seek bar
+    (DialogSeekBar.xml) shows with it.
+
+    Two styles (Settings > Picture and Sound > Player controls; player_controls.py):
+    JellyELEC: a row of ringed buttons along the bottom, left to right Chapters (when the file
+    has them), back 10 seconds, Play/Pause, forward 30 seconds, Audio, Subtitles, Player info,
+    Sound (the Sound view, when it's on in Settings) and Stop, with the focused one's name
+    under them. For Live TV, back 30 seconds and Return to live take the place of the skips.
+    Jellyfin web: the title and clock along the top; along the bottom, back 10 seconds,
+    previous chapter, Play/Pause, next chapter, forward 30 seconds and Ends at on the left,
+    Chapters, Audio, Subtitles, Sound, Player info and Stop on the right; the focused one in a
+    dark circle, its icon blue. Live TV always has the JellyELEC style.
+
     Chapters, Audio, Subtitles, Sound and Return to live ask JellyELEC to do it (key_requests.py).
     Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
     info over the OSD, and OK hides it again.
-    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons).
+    While an episode's intro plays, a Skip intro button sits top right (Up from the buttons);
+    while Cinema mode plays a trailer, Next trailer and Skip to the feature do.
 -->
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
+    <!-- While Cinema mode plays a trailer, OK opens the OSD on Skip to the feature -->
+    <onload condition="{CINEMA}">SetFocus(132)</onload>
+    <!-- The Jellyfin web style starts on its own Play/Pause -->
+    <onload condition="{WEB} + {NO_CINEMA}">SetFocus(203)</onload>
     <!-- Above the seek bar, which is open at the same time -->
     <zorder>2</zorder>
     <animation effect="fade" time="200">WindowOpen</animation>
@@ -308,7 +490,10 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
     <onunload>Dialog.Close(playerprocessinfo)</onunload>
     <controls>
 
-        <!-- Clock, top right, with a little shade behind it -->
+        <!-- The JellyELEC style's clock, top right, with a little shade behind it, and its dark
+             backing behind the buttons, continuing the seek bar's -->
+        <control type="group">
+            <visible>{NOT_WEB}</visible>
         <control type="image">
             <left>1120</left>
             <top>0</top>
@@ -318,8 +503,6 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <colordiffuse>B3FFFFFF</colordiffuse>
         </control>
 {label(1530, 40, 294, "$INFO[System.Time]", "JE_Clock", "FFF2F2F5", align="right", aligny="center", height=64)}
-
-        <!-- Continues the seek bar's dark backing down behind the buttons -->
         <control type="image">
             <left>0</left>
             <top>910</top>
@@ -328,6 +511,80 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <texture>jellyelec-white.png</texture>
             <colordiffuse>F00B0C11</colordiffuse>
         </control>
+        </control>
+
+        <!-- The Jellyfin web style's top: a shade, the title and the clock -->
+        <control type="group">
+            <visible>{WEB}</visible>
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>1920</width>
+            <height>180</height>
+            <texture flipy="true">jellyelec-fade-bottom.png</texture>
+            <colordiffuse>BFFFFFFF</colordiffuse>
+        </control>
+{label(48, 32, 1300, f"$INFO[{P.format('title')}]$INFO[{P.format('subtitle')},[COLOR FFB7B9C6]  ·  ,[/COLOR]]", "JE_LightLarge", "FFF2F2F5", f"{NO_CINEMA}", aligny="center", height=56)}
+{label(1460, 32, 412, "$INFO[System.Time]", "JE_LightLarge", "FFF2F2F5", align="right", aligny="center", height=56)}
+        </control>
+
+        <!-- Cinema mode, while a trailer plays: which trailer it is, top left, and Next trailer
+             and Skip to the feature, top right (Up from the buttons) -->
+        <control type="label">
+            <left>64</left>
+            <top>48</top>
+            <width>900</width>
+            <height>56</height>
+            <aligny>center</aligny>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFE2CBEA</textcolor>
+            <label>CINEMA MODE  [COLOR FFD5D6DE]·  $INFO[{P.format("cinema")}][/COLOR]</label>
+            <visible>{CINEMA}</visible>
+        </control>
+        <control type="grouplist" id="130">
+            <left>1024</left>
+            <top>120</top>
+            <width>800</width>
+            <height>64</height>
+            <orientation>horizontal</orientation>
+            <align>right</align>
+            <itemgap>16</itemgap>
+            <ondown condition="{NOT_WEB}">100</ondown>
+            <ondown condition="{WEB}">200</ondown>
+            <visible>{CINEMA}</visible>
+            <control type="button" id="131">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <label>Next trailer</label>
+                <onclick>{REQ.format("cinemanext")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+            <control type="button" id="132">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <label>Skip to the feature</label>
+                <onclick>{REQ.format("cinemaskip")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
+        </control>
+
         <!-- Skip intro, while an episode's intro plays (Up from the buttons) -->
         <control type="button" id="120">
             <left>1584</left>
@@ -342,11 +599,16 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
             <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
             <label>Skip intro</label>
-            <ondown>100</ondown>
+            <ondown condition="{NOT_WEB}">100</ondown>
+            <ondown condition="{WEB}">200</ondown>
             <onclick>{REQ.format("skipintro")}</onclick>
             <onclick>Dialog.Close(videoosd)</onclick>
             <visible>!String.IsEmpty({P.format("skip_intro")})</visible>
         </control>
+
+        <!-- The JellyELEC style's buttons, and the focused one's name -->
+        <control type="group">
+            <visible>{NOT_WEB}</visible>
         <control type="grouplist" id="100">
             <left>96</left>
             <top>918</top>
@@ -355,15 +617,55 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <orientation>horizontal</orientation>
             <align>center</align>
             <itemgap>24</itemgap>
-            <onup>120</onup>
+            <onup condition="{CINEMA}">130</onup>
+            <onup condition="{NO_CINEMA}">120</onup>
 {chr(10).join(buttons)}
         </control>
-
-        <!-- The focused button's name -->
 {name_labels}
+        </control>
+
+        <!-- The Jellyfin web style's buttons: skips and chapters round Play/Pause, then Ends at,
+             on the left; the rest on the right -->
+        <control type="group">
+            <visible>{WEB}</visible>
+        <control type="grouplist" id="200">
+            <left>36</left>
+            <top>984</top>
+            <width>1000</width>
+            <height>72</height>
+            <orientation>horizontal</orientation>
+            <itemgap>10</itemgap>
+            <onright>230</onright>
+            <onup condition="{CINEMA}">130</onup>
+            <onup condition="{NO_CINEMA}">120</onup>
+{web_buttons(WEB_BUTTONS_LEFT)}
+            <control type="label">
+                <width>auto</width>
+                <height>72</height>
+                <aligny>center</aligny>
+                <font>JE_Light</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <label>$INFO[Player.FinishTime,      Ends at ,]</label>
+            </control>
+        </control>
+        <control type="grouplist" id="230">
+            <left>1040</left>
+            <top>984</top>
+            <width>844</width>
+            <height>72</height>
+            <orientation>horizontal</orientation>
+            <align>right</align>
+            <itemgap>10</itemgap>
+            <onleft>200</onleft>
+            <onup condition="{CINEMA}">130</onup>
+            <onup condition="{NO_CINEMA}">120</onup>
+{web_buttons(WEB_BUTTONS_RIGHT)}
+        </control>
+        </control>
 
         <!-- While the stats show: how to hide them -->
-{label(560, 1018, 800, "OK hides player info", "JE_Label", "FFF2F2F5", "Window.IsVisible(playerprocessinfo)", align="center", height=40)}
+{label(560, 1018, 800, "OK hides player info", "JE_Label", "FFF2F2F5", f"Window.IsVisible(playerprocessinfo) + {NOT_WEB}", align="center", height=40)}
+{label(560, 920, 800, "OK hides player info", "JE_Label", "FFF2F2F5", f"Window.IsVisible(playerprocessinfo) + {WEB}", align="center", height=40)}
 
     </controls>
 </window>

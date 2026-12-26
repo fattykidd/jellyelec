@@ -2,6 +2,19 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.94
+- Player controls in Jellyfin web's style (Settings › Picture and Sound › Player controls:
+  Match the look, JellyELEC or Jellyfin web; Match the look gives HT Black the web style).
+  The title and clock along the top; a thin seek bar with the time and length either side,
+  the chapters marked on it and the credits in purple; while seeking, a card above the bar
+  with the chapter's picture from Jellyfin, its name and the time. Round buttons along the
+  bottom: back 10 seconds, previous chapter, Play/Pause, next chapter, forward 30 seconds
+  and Ends at on the left; Chapters, Audio, Subtitles, Sound, Player info and Stop on the
+  right. The focused one sits in a dark circle, its icon blue. Live TV keeps the JellyELEC
+  style. The OSD is part of the skin, so this needs the next JellyELEC image.
+- The Cinema mode buttons on the OSD are now part of tools/osd_xml.py, so regenerating the
+  OSD keeps them.
+
 ## 0.1.93
 - HT Black film page: Back from a person card, another title, a season or a MORE OF list
   returns to the card or chip you picked, rather than to the icons.

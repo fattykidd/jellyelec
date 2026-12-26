@@ -113,6 +113,11 @@ def jump_to_kodi_chapter(number, monitor):
 
 # Helpers ----------------------------------------------------------------------------
 
+def jellyfin_chapters(client, data):
+    """The item's chapters, from Jellyfin (also for the seek bar's chapter preview)."""
+    return _chapters(client, data)
+
+
 def _chapters(client, data):
     """The item's chapters. Asks Jellyfin again if the details we were given have none, as
     they may be out of date."""

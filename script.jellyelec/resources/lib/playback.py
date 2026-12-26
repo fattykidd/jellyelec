@@ -11,8 +11,8 @@ import uuid
 import xbmc
 
 from resources.lib import (
-    cinema_mode, osd_info, player_tracks, popups, sound_view, track_choice, unfinished_playback,
-    versions,
+    cinema_mode, osd_info, player_controls, player_tracks, popups, sound_view, track_choice,
+    unfinished_playback, versions,
 )
 from resources.lib.start_card import StartCard
 from resources.lib.sound_view import SoundView
@@ -134,10 +134,12 @@ class PlaybackSession:
         self.start_card = None  # the media badge card, once playing
         self.sound = None  # the Sound view, once playing
         self.tracks = None  # the tracks playing, as last noted (track_choice.playing_tracks())
+        self.seek_bar = None  # the Jellyfin web style's credits mark and chapter preview
 
     def run(self, item, url, start_seconds, carried=None):
         clear_requests()
         osd_info.show(self.client, self.data, self.source)
+        self.seek_bar = player_controls.SeekBarExtras(self.client, self.data)
         try:
             self._player.play(url, item)
             if not wait_for_video(self._player, self._monitor):
@@ -169,6 +171,7 @@ class PlaybackSession:
                 self.sound.close()
             osd_info.set_sound_enabled(False)
             osd_info.clear()
+            self.seek_bar.close()
             clear_requests()
 
     def _watch(self, position):
@@ -196,6 +199,7 @@ class PlaybackSession:
 
             is_paused = xbmc.getCondVisibility("Player.Paused")
             self.extras.update(position, total, is_paused)
+            self.seek_bar.update(total, self.extras.credits)
             if self.start_card is not None:
                 self.start_card.update(position, is_paused)
             if checks_since_report >= PROGRESS_INTERVAL_SECONDS * CHECKS_PER_SECOND or is_paused != was_paused:

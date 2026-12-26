@@ -2286,9 +2286,9 @@
         </control>
         </control>
 
-        <!-- The seek bar itself -->
+        <!-- The seek bar itself, JellyELEC style -->
         <control type="group">
-            <visible>[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)</visible>
+            <visible>[[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)] + ![String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))]</visible>
             <animation effect="fade" time="200">Visible</animation>
             <animation effect="fade" time="200">Hidden</animation>
 
@@ -2930,5 +2930,647 @@
         </control>
 
         </control>
+
+        <!-- The seek bar, Jellyfin web style: a shade up from the bottom, the time and length
+             either side of a thin bar with the chapters marked on it, and the credits in purple;
+             while seeking, the chapter there, with its picture -->
+        <control type="group">
+            <visible>[[Player.Seeking | Player.DisplayAfterSeek | Player.Paused | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(videoosd)] + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_panel)) + !Window.IsVisible(playerprocessinfo)] + String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+            <animation effect="fade" time="200">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
+        <control type="image">
+            <left>0</left>
+            <top>760</top>
+            <width>1920</width>
+            <height>320</height>
+            <texture>jellyelec-fade-bottom.png</texture>
+            <colordiffuse>E6FFFFFF</colordiffuse>
+        </control>
+        <control type="label">
+            <left>36</left>
+            <top>900</top>
+            <width>600</width>
+            <height>36</height>
+            <font>JE_Kicker</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FF00A4DC</textcolor>
+            <label>PAUSED</label>
+            <visible>Player.Paused + !Window.IsActive(videoosd)</visible>
+        </control>
+        <control type="label">
+            <left>24</left>
+            <top>942</top>
+            <width>152</width>
+            <height>40</height>
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[Player.Time]</label>
+            <visible>!Player.Seeking</visible>
+        </control>
+        <control type="label">
+            <left>24</left>
+            <top>942</top>
+            <width>152</width>
+            <height>40</height>
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FF00A4DC</textcolor>
+            <label>$INFO[Player.SeekTime]</label>
+            <visible>Player.Seeking</visible>
+        </control>
+        <control type="progress">
+            <left>200</left>
+            <top>959</top>
+            <width>1520</width>
+            <height>6</height>
+            <texturebg colordiffuse="47FFFFFF">jellyelec-white.png</texturebg>
+            <midtexture colordiffuse="FF00A4DC">jellyelec-white.png</midtexture>
+            <info>Player.Progress</info>
+        </control>
+        <!-- The credits, from where they start to the end (player_controls.py), then the chapters -->
+        <control type="ranges">
+            <left>200</left>
+            <top>959</top>
+            <width>1520</width>
+            <height>6</height>
+            <texturebg>-</texturebg>
+            <lefttexture colordiffuse="99C88BDC">-</lefttexture>
+            <midtexture colordiffuse="99C88BDC">jellyelec-white.png</midtexture>
+            <righttexture>-</righttexture>
+            <info>Window(Home).Property(script.jellyelec.osd_credits)</info>
+        </control>
+        <control type="ranges">
+            <left>200</left>
+            <top>951</top>
+            <width>1520</width>
+            <height>22</height>
+            <texturebg>-</texturebg>
+            <lefttexture colordiffuse="FFFFFFFF">jellyelec-osd-tick.png</lefttexture>
+            <midtexture colordiffuse="FFFFFFFF">-</midtexture>
+            <righttexture>-</righttexture>
+            <info>Player.Chapters</info>
+        </control>
+        <control type="ranges">
+            <left>200</left>
+            <top>949</top>
+            <width>1520</width>
+            <height>26</height>
+            <texturebg>-</texturebg>
+            <lefttexture colordiffuse="FFC88BDC">jellyelec-osd-tick-credits.png</lefttexture>
+            <midtexture colordiffuse="FFC88BDC">-</midtexture>
+            <righttexture>-</righttexture>
+            <info>Window(Home).Property(script.jellyelec.osd_credits)</info>
+        </control>
+        <control type="label">
+            <left>1744</left>
+            <top>942</top>
+            <width>180</width>
+            <height>40</height>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFF2F2F5</textcolor>
+            <label>$INFO[Player.Duration]</label>
+        </control>
+        <control type="group">
+            <visible>[Player.Seeking | Player.DisplayAfterSeek] + !String.IsEmpty(Window(Home).Property(script.jellyelec.osd_preview_name))</visible>
+            <animation effect="fade" time="150">Visible</animation>
+            <animation effect="fade" time="200">Hidden</animation>
+        <control type="group">
+            <left>36</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),0)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>142</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),1)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>294</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),2)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>446</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),3)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>598</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),4)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>750</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),5)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>902</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),6)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>1054</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),7)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>1206</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),8)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>1358</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),9)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        <control type="group">
+            <left>1464</left>
+            <top>699</top>
+            <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_preview_slot),10)</visible>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-white.png</texture>
+                <colordiffuse>FF000000</colordiffuse>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>420</width>
+                <height>236</height>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>116</top>
+                <width>420</width>
+                <height>120</height>
+                <texture diffuse="jellyelec-mask-landscape.png">jellyelec-fade-bottom.png</texture>
+            </control>
+        <control type="label">
+            <left>16</left>
+            <top>144</top>
+            <width>388</width>
+            <height>34</height>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_name)]</label>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>178</top>
+            <width>388</width>
+            <height>44</height>
+            <font>JE_LabelBold</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(script.jellyelec.osd_preview_time)]</label>
+        </control>
+        </control>
+        </control>
+        </control>
+
     </controls>
 </window>

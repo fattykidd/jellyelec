@@ -55,6 +55,8 @@
                  label="Sound view sync, in milliseconds (later is positive)"/>
         <setting id="playback_badges_duration" type="select" values="5|10|15|20" default="5"
                  label="Badge card: seconds on screen"/>
+        <setting id="player_controls" type="select" values="Match the look|JellyELEC|Jellyfin web"
+                 default="Match the look" label="Player controls: JellyELEC's style or Jellyfin web's"/>
     </category>
     <category label="Cast info">
         <setting id="tmdb_key" type="text" default="" option="hidden"
