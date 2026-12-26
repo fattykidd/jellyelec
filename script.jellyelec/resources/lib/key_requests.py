@@ -28,6 +28,7 @@ SKIP_INTRO_REQUEST = "skipintro"
 # Cinema mode's OSD buttons while a trailer plays (cinema_mode.py has them).
 CINEMA_NEXT_REQUEST = "cinemanext"
 CINEMA_SKIP_REQUEST = "cinemaskip"
+CINEMA_LATER_REQUEST = "cinemalater"
 # The Sound view (sound_view.py): its key, the OSD's Sound button, or
 # RunScript(script.jellyelec,soundstage).
 SOUND_REQUEST = "sound"

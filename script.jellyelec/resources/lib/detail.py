@@ -17,7 +17,15 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import cinema_mode, go_home, media_details, popups, track_choice, versions
+from resources.lib import (
+    cinema_mode,
+    go_home,
+    media_details,
+    popups,
+    track_choice,
+    versions,
+    watch_later,
+)
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.formatting import (
     ends_at_text,
@@ -48,6 +56,7 @@ TRAILER_BUTTON = 303
 VERSION_BUTTON = 304
 WATCHED_BUTTON = 305
 FAVOURITE_BUTTON = 306
+WATCH_LATER_BUTTON = 342
 MEDIA_INFO_BUTTON = 307
 ARTWORK_BUTTON = 308
 TRACKS_BUTTON = 309
@@ -155,6 +164,8 @@ class DetailWindow(xbmcgui.WindowXML):
             self._toggle_watched()
         elif control_id == FAVOURITE_BUTTON:
             self._toggle_favourite()
+        elif control_id == WATCH_LATER_BUTTON:
+            self._toggle_watch_later()
         elif self._chips and control_id in self._chips:
             self._open_titles_with(*self._chips[control_id])
         elif control_id == CAST_ROW:
@@ -305,6 +316,12 @@ class DetailWindow(xbmcgui.WindowXML):
         user_data = self._item.get("UserData") or {}
         self.getControl(WATCHED_BUTTON).setSelected(bool(user_data.get("Played")))
         self.getControl(FAVOURITE_BUTTON).setSelected(bool(user_data.get("IsFavorite")))
+
+        # Watch later, for films (watch_later.py).
+        is_film = self._item.get("Type") == "Movie"
+        self.setProperty("later_shown", "true" if is_film else "")
+        if is_film:
+            self.getControl(WATCH_LATER_BUTTON).setSelected(watch_later.contains(self.client, self.item_id))
 
     def _series_play_label(self):
         """A show's Play button starts the next episode to watch, or the first if it's unstarted."""
@@ -462,6 +479,23 @@ class DetailWindow(xbmcgui.WindowXML):
             log(f"Couldn't set favourite={favourite} on {self.item_id}: {error}", xbmc.LOGWARNING)
             _notify("Couldn't save that to Jellyfin.")
             self.getControl(FAVOURITE_BUTTON).setSelected(not favourite)
+
+    def _toggle_watch_later(self):
+        later = self.getControl(WATCH_LATER_BUTTON).isSelected()
+        name = self._item.get("Name", "")
+        try:
+            if later:
+                watch_later.add(self.client, self.item_id)
+            else:
+                watch_later.remove(self.client, self.item_id)
+        except JellyfinError as error:
+            log(f"Couldn't change Watch later for {self.item_id}: {error}", xbmc.LOGWARNING)
+            _notify("Couldn't save that to Jellyfin.")
+            self.getControl(WATCH_LATER_BUTTON).setSelected(not later)
+            return
+        xbmcgui.Dialog().notification(
+            watch_later.NAME, f"{name} is on your list" if later else f"{name} is off your list",
+            xbmcgui.NOTIFICATION_INFO, 3000, False)
 
     def _refresh(self):
         """Reload the item after playback or a change, keeping focus where it was if it's still there."""

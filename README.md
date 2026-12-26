@@ -26,6 +26,11 @@ tour and how to get started.
   and a Random row of posters.
 - Weather (Open-Meteo) and a clock that follows the regional 12- or 24-hour setting.
 
+### Watch later
+- Spot a film you want to see, in a Cinema mode trailer or on its page, and put it on **Watch
+  later**: a playlist on your Jellyfin server (so Jellyfin's other apps show it too), shown as
+  a row on the home screen until you've watched it.
+
 ### HT Black
 - A second look, chosen in Settings › This Box › Look, after the black skins of Plex Home
   Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then

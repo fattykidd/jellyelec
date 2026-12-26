@@ -1013,7 +1013,7 @@
                 <control type="list" id="205">
                     <onleft>Control.Move(205,-1)</onleft>
                     <onup>200</onup>
-                    <ondown>210</ondown>
+                    <ondown>215</ondown>
                     <left>68</left>
                     <top>40</top>
                     <width>1836</width>
@@ -1145,6 +1145,154 @@
                 </control>
             </control>
 
+            <!-- Watch later (watch_later.py): films put by to see, from Cinema mode or a film's page -->
+            <control type="group">
+                <width>1920</width>
+                <height>350</height>
+                <visible>Integer.IsGreater(Container(215).NumItems,0)</visible>
+                <control type="label">
+                    <left>80</left>
+                    <top>0</top>
+                    <width>900</width>
+                    <height>40</height>
+                    <font>JE_LabelBold</font>
+                    <textcolor>FFC88BDC</textcolor>
+                    <label>WATCH LATER</label>
+                </control>
+                <control type="list" id="215">
+                    <onleft>Control.Move(215,-1)</onleft>
+                    <onup>205</onup>
+                    <ondown>210</ondown>
+                    <left>68</left>
+                    <top>40</top>
+                    <width>1836</width>
+                    <height>306</height>
+                    <orientation>horizontal</orientation>
+                    <scrolltime tween="cubic" easing="out">220</scrolltime>
+                    <itemlayout width="408" height="306">
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>scale</aspectratio>
+                            <colordiffuse>D9FFFFFF</colordiffuse>
+                            <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(landscape)]</texture>
+                        </control>
+                        <control type="progress">
+                            <left>24</left>
+                            <top>218</top>
+                            <width>360</width>
+                            <height>6</height>
+                            <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                            <midtexture colordiffuse="FFD5D6DE">jellyelec-white.png</midtexture>
+                            <info>ListItem.PercentPlayed</info>
+                            <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>240</top>
+                            <width>380</width>
+                            <height>30</height>
+                            <font>JE_LabelBold</font>
+                            <textcolor>FFD5D6DE</textcolor>
+                            <label>$INFO[ListItem.Property(card_title)]</label>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>270</top>
+                            <width>380</width>
+                            <height>28</height>
+                            <font>JE_Small</font>
+                            <textcolor>FF8D90A0</textcolor>
+                            <label>$INFO[ListItem.Property(card_subtitle)]</label>
+                        </control>
+                    </itemlayout>
+                    <focusedlayout width="408" height="306">
+                        <control type="image">
+                            <left>4</left>
+                            <top>8</top>
+                            <width>400</width>
+                            <height>232</height>
+                            <texture border="18">jellyelec-ring.png</texture>
+                            <colordiffuse>FFAA5CC3</colordiffuse>
+                            <visible>Control.HasFocus(210)</visible>
+                        </control>
+                        <!-- A title with only a poster: the poster, whole, on a dark card -->
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <texture diffuse="jellyelec-mask-landscape.png" colordiffuse="FF1A1D28">jellyelec-white.png</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>keep</aspectratio>
+                            <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+                            <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                        </control>
+                        <control type="image">
+                            <left>12</left>
+                            <top>16</top>
+                            <width>384</width>
+                            <height>216</height>
+                            <aspectratio>scale</aspectratio>
+                            <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(landscape)]</texture>
+                        </control>
+                        <control type="progress">
+                            <left>24</left>
+                            <top>218</top>
+                            <width>360</width>
+                            <height>6</height>
+                            <texturebg colordiffuse="80000000">jellyelec-white.png</texturebg>
+                            <midtexture colordiffuse="FFAA5CC3">jellyelec-white.png</midtexture>
+                            <info>ListItem.PercentPlayed</info>
+                            <visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>240</top>
+                            <width>380</width>
+                            <height>30</height>
+                            <font>JE_LabelBold</font>
+                            <textcolor>FFF2F2F5</textcolor>
+                            <label>$INFO[ListItem.Property(card_title)]</label>
+                        </control>
+                        <control type="label">
+                            <left>14</left>
+                            <top>270</top>
+                            <width>380</width>
+                            <height>28</height>
+                            <font>JE_Small</font>
+                            <textcolor>FF8D90A0</textcolor>
+                            <label>$INFO[ListItem.Property(card_subtitle)]</label>
+                        </control>
+                    </focusedlayout>
+                </control>
+            </control>
             <control type="group">
                 <width>1920</width>
                 <height>350</height>
@@ -1160,7 +1308,7 @@
                 </control>
                 <control type="list" id="210">
                     <onleft>Control.Move(210,-1)</onleft>
-                    <onup>205</onup>
+                    <onup>215</onup>
                     <ondown>220</ondown>
                     <left>68</left>
                     <top>40</top>

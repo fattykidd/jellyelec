@@ -491,7 +491,7 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
     Player info opens signde PPI when it's installed; otherwise it shows Kodi's player process
     info over the OSD, and OK hides it again.
     While an episode's intro plays, a Skip intro button sits top right (Up from the buttons);
-    while Cinema mode plays a trailer, Next trailer and Skip to the feature do.
+    while Cinema mode plays a trailer, Watch later, Next trailer and Skip to the feature do.
 -->
 <window>
     <defaultcontrol always="true">103</defaultcontrol>
@@ -555,8 +555,9 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
 {label(1460, 32, 412, "$INFO[System.Time]", "JE_LightLarge", "FFF2F2F5", align="right", aligny="center", height=56)}
         </control>
 
-        <!-- Cinema mode, while a trailer plays: which trailer it is, top left, and Next trailer
-             and Skip to the feature, top right (Up from the buttons) -->
+        <!-- Cinema mode, while a trailer plays: whose trailer it is, top left, and Watch later
+             (its film goes on the list), Next trailer and Skip to the feature, top right (Up
+             from the buttons) -->
         <control type="label">
             <left>64</left>
             <top>48</top>
@@ -580,6 +581,21 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <ondown condition="{NOT_WEB}">100</ondown>
             <ondown condition="{WEB}">200</ondown>
             <visible>{CINEMA}</visible>
+            <control type="button" id="133">
+                <width min="200" max="400">auto</width>
+                <height>64</height>
+                <textoffsetx>30</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>JE_LabelBold</font>
+                <textcolor>FFD5D6DE</textcolor>
+                <focusedcolor>FFFFFFFF</focusedcolor>
+                <texturenofocus border="32" colordiffuse="40FFFFFF">jellyelec-pill.png</texturenofocus>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <label>Watch later</label>
+                <onclick>{REQ.format("cinemalater")}</onclick>
+                <onclick>Dialog.Close(videoosd)</onclick>
+            </control>
             <control type="button" id="131">
                 <width min="200" max="400">auto</width>
                 <height>64</height>

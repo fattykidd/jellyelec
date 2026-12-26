@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, go_home, recent_channels, storage
+from resources.lib import appliance, go_home, recent_channels, storage, watch_later
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_line, programme_meta, spotlight_meta
@@ -48,9 +48,10 @@ MOVES = (xbmcgui.ACTION_MOVE_UP, xbmcgui.ACTION_MOVE_DOWN, xbmcgui.ACTION_MOVE_L
 RECENT_CHANNELS_ROW = 230
 CONTINUE_WATCHING_ROW = 200
 NEXT_UP_ROW = 205
+WATCH_LATER_ROW = 215
 RECENTLY_ADDED_ROW = 210
 RANDOM_ROW = 220
-ROWS = (RECENT_CHANNELS_ROW, CONTINUE_WATCHING_ROW, NEXT_UP_ROW, RECENTLY_ADDED_ROW, RANDOM_ROW)
+ROWS = (RECENT_CHANNELS_ROW, CONTINUE_WATCHING_ROW, NEXT_UP_ROW, WATCH_LATER_ROW, RECENTLY_ADDED_ROW, RANDOM_ROW)
 
 # The item type each library holds, as Jellyfin names it.
 LIBRARY_ITEM_TYPES = {"movies": "Movie", "tvshows": "Series"}
@@ -283,6 +284,8 @@ class HomeWindow(xbmcgui.WindowXML):
             self._load_spotlight(library_id, item_type)
         self._fill_row(CONTINUE_WATCHING_ROW, lambda: self.client.get_resume_items(library_id))
         self._fill_row(NEXT_UP_ROW, lambda: self.client.get_next_up_items(library_id) if is_tv else [])
+        # Watch later is one list across the server, shown in the film libraries.
+        self._fill_row(WATCH_LATER_ROW, lambda: [] if is_tv else watch_later.items(self.client))
         self._fill_row(RECENTLY_ADDED_ROW, lambda: self.client.get_latest_items(library_id))
         if not keep_random:
             self._fill_row(RANDOM_ROW, lambda: self.client.get_random_items(library_id, item_type))
