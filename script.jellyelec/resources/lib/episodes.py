@@ -26,7 +26,12 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 def show_episodes(client, series, season_id):
     """Open the episodes screen for a show, starting on one season. Returns when the user goes back."""
-    window = EpisodesWindow(*screen("jellyelec-episodes.xml"))
+    layout = screen("jellyelec-episodes.xml")
+    if layout[0].startswith("htblack-"):
+        from resources.lib.ht_episodes import HTBlackEpisodesWindow as window_class  # it builds on this module
+    else:
+        window_class = EpisodesWindow
+    window = window_class(*layout)
     window.client = client
     window.series = series
     window.season_id = season_id

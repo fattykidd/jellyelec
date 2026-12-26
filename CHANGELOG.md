@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.106
+- HT Black: a show's seasons and episodes (mockups 8a and 8b). Down the left, the show's name,
+  years, rating, stars and number of seasons, its plot (scrolling when long) and its seasons,
+  as the home menu. Beside them, the season's episodes, each with its picture, number and
+  name, length and progress (a purple bar, or a check once watched), under the season's name,
+  episode count and how many are watched and to go. The focused episode shows its details
+  with Ends at and its plot. Right to the episodes, Left or Back to the seasons; OK opens an
+  episode's page and Play plays it.
+
 ## 0.1.105
 - HT Black menu: Search's focus bar had a small stray mark at its rounded end. The smaller
   entries' bar now has a texture made for its height.

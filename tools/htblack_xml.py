@@ -1,6 +1,7 @@
 """Generates the HT Black look's screens (htblack-*.xml), beside Classic's in the same folder
 so they share its textures. So far: the home screen (htblack-home.xml), the library grid
-(htblack-library.xml) and the detail page (htblack-detail.xml).
+(htblack-library.xml), the detail page (htblack-detail.xml), a show's seasons and episodes
+(htblack-episodes.xml) and Help (htblack-help.xml).
 
 The home screen's rows are Classic's own (the stack of rows in jellyelec-home.xml), copied
 in with their headings restyled, so both looks fill and move through them the same way.
@@ -1091,10 +1092,218 @@ def help_page():
 '''
 
 
+# A show's seasons and episodes --------------------------------------------------------------
+
+SHOW_PANE_W = 560
+EPISODES_LEFT, EPISODES_RIGHT = 620, 1824
+EPISODE_H = 204
+THUMB_W, THUMB_H = 320, 180
+
+
+def season_entry(focused):
+    """A season in the left pane, as the home menu's entries: in focus, HT Black's focus; the
+    season showing while the episodes have focus, a lilac bar beside it."""
+    focus_bar = f'''<control type="image">
+    <left>-40</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>62</height>
+    <texture border="31">jellyelec-focus-pill.png</texture>
+    <visible>Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>10</top>
+    <width>6</width>
+    <height>50</height>
+    <texture colordiffuse="FFAA5CC3">jellyelec-white.png</texture>
+    <visible>!Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+''' if focused else ""
+    name_colour = BLUE if focused else SOFT
+    return focus_bar + f'''<control type="label">
+    <left>80</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W - 200}</width>
+    <height>62</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{name_colour}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+    {"<visible>Control.HasFocus(" + str(SEASON_BAR_ID) + ")</visible>" if focused else ""}
+</control>
+''' + (f'''<control type="label">
+    <left>80</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W - 200}</width>
+    <height>62</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{WHITE}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+    <visible>!Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+''' if focused else "")
+
+
+def episode_row(focused):
+    """An episode: its picture (with a progress bar, or a dot once watched), its number and
+    name, length and how far you've got; in focus, in HT Black's focus with its plot."""
+    frame = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{EPISODES_RIGHT - EPISODES_LEFT}</width>
+    <height>{EPISODE_H - 8}</height>
+    <texture border="16">jellyelec-focus-box.png</texture>
+    <visible>Control.HasFocus({EPISODE_LIST_ID})</visible>
+</control>
+''' if focused else ""
+    title = BLUE if focused else WHITE
+    text_left = 12 + THUMB_W + 28
+    text_w = EPISODES_RIGHT - EPISODES_LEFT - text_left - 24
+    body = frame + f'''<control type="image">
+    <left>12</left>
+    <top>8</top>
+    <width>{THUMB_W}</width>
+    <height>{THUMB_H}</height>
+    <aspectratio>scale</aspectratio>
+    <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(thumb)]</texture>
+</control>
+<control type="progress">
+    <left>24</left>
+    <top>{8 + THUMB_H - 16}</top>
+    <width>{THUMB_W - 24}</width>
+    <height>6</height>
+    <texturebg colordiffuse="4DFFFFFF">jellyelec-white.png</texturebg>
+    <midtexture colordiffuse="FFAA5CC3">jellyelec-white.png</midtexture>
+    <info>ListItem.PercentPlayed</info>
+    <visible>Integer.IsGreater(ListItem.PercentPlayed,0) + String.IsEmpty(ListItem.Property(watched))</visible>
+</control>
+<control type="image">
+    <left>{12 + THUMB_W - 42}</left>
+    <top>18</top>
+    <width>30</width>
+    <height>30</height>
+    <texture colordiffuse="FFAA5CC3">jellyelec-icon-check-on.png</texture>
+    <visible>!String.IsEmpty(ListItem.Property(watched))</visible>
+</control>
+''' + label(text_left, 14, text_w, 44, "$INFO[ListItem.Label]", "JE_LightLarge", title, shadow=False)
+    if focused:
+        body += f'''<control type="group">
+    <visible>Control.HasFocus({EPISODE_LIST_ID})</visible>
+{indent(label(text_left, 60, text_w, 32, "$INFO[Window.Property(episode_meta)]", "JE_Light", MUTED, shadow=False), 4)}    <control type="textbox">
+        <left>{text_left}</left>
+        <top>96</top>
+        <width>{text_w}</width>
+        <height>96</height>
+        <font>JE_Light</font>
+        <textcolor>{SOFT}</textcolor>
+        <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
+        <label>$INFO[Window.Property(episode_plot)]</label>
+    </control>
+</control>
+<control type="group">
+    <visible>!Control.HasFocus({EPISODE_LIST_ID})</visible>
+{indent(label(text_left, 60, text_w, 32, "$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]", "JE_Light", MUTED, shadow=False), 4)}</control>
+'''
+    else:
+        body += label(text_left, 60, text_w, 32, "$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]",
+                      "JE_Light", MUTED, shadow=False)
+    return body
+
+
+SEASON_BAR_ID, EPISODE_LIST_ID = 600, 610
+
+
+def episodes_page():
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>400</fadetime>
+    <texture background="true">$INFO[Window.Property(backdrop)]</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="C707080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>1080</height>
+    <texture colordiffuse="8C07080C">jellyelec-white.png</texture>
+</control>
+'''
+    body += label(80, 50, SHOW_PANE_W - 120, 64, "$INFO[Window.Property(series_caps)]", "JE_Menu", WHITE)
+    body += label(80, 122, SHOW_PANE_W - 120, 36, "$INFO[Window.Property(series_meta)]", "JE_Light", LIGHT)
+    body += f'''<control type="textbox">
+    <left>80</left>
+    <top>172</top>
+    <width>{SHOW_PANE_W - 140}</width>
+    <height>200</height>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
+    <label>$INFO[Window.Property(series_plot)]</label>
+</control>
+<control type="list" id="{SEASON_BAR_ID}">
+    <left>0</left>
+    <top>400</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>640</height>
+    <orientation>vertical</orientation>
+    <onright>{EPISODE_LIST_ID}</onright>
+    <scrolltime tween="cubic" easing="out">200</scrolltime>
+    <itemlayout width="{SHOW_PANE_W}" height="72">
+{indent(season_entry(False), 8)}    </itemlayout>
+    <focusedlayout width="{SHOW_PANE_W}" height="72">
+{indent(season_entry(True), 8)}    </focusedlayout>
+</control>
+'''
+    body += label(EPISODES_LEFT, 50, 800, 40, "$INFO[Window.Property(season_heading)]", "JE_LabelBold", LILAC, shadow=False)
+    body += label(EPISODES_RIGHT - 600, 50, 600, 40, "$INFO[Window.Property(season_progress)]", "JE_Light", MUTED,
+                  align="right", shadow=False)
+    body += f'''<control type="list" id="{EPISODE_LIST_ID}">
+    <left>{EPISODES_LEFT}</left>
+    <top>104</top>
+    <width>{EPISODES_RIGHT - EPISODES_LEFT}</width>
+    <height>{1080 - 104 - 24}</height>
+    <orientation>vertical</orientation>
+    <onleft>{SEASON_BAR_ID}</onleft>
+    <scrolltime tween="cubic" easing="out">220</scrolltime>
+    <itemlayout width="{EPISODES_RIGHT - EPISODES_LEFT}" height="{EPISODE_H}">
+{indent(episode_row(False), 8)}    </itemlayout>
+    <focusedlayout width="{EPISODES_RIGHT - EPISODES_LEFT}" height="{EPISODE_H}">
+{indent(episode_row(True), 8)}    </focusedlayout>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    A show's seasons and episodes, HT Black look (mockups 8a and 8b). Generated by
+    tools/htblack_xml.py; run by resources/lib/ht_episodes.py, which builds on episodes.py.
+      600  the seasons, down the left
+      610  the chosen season's episodes
+-->
+<window>
+    <defaultcontrol always="true">{EPISODE_LIST_ID}</defaultcontrol>
+    <backgroundcolor>0xFF07080C</backgroundcolor>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
 (SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
+(SKIN / "htblack-episodes.xml").write_text(episodes_page(), encoding="utf-8")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -help.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -help.xml, -picker.xml and -filters.xml")
