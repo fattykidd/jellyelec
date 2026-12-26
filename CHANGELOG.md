@@ -2,6 +2,14 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.116
+- The Sound view drops its "Sound" heading: the format (Dolby TrueHD Atmos · 7.1) is the
+  heading now, at the top left.
+
+## 0.1.115
+- The project page has an HT Black tour, with screenshots of the menu, the rows, a film's
+  page and its rows, a show, the player controls, the start card and the Sound view.
+
 ## 0.1.114
 - Jellyfin web style OSD: the Cinema mode buttons (Watch later, Next trailer, Skip to the
   feature) take the dark focus with a blue ring; the JellyELEC style keeps its own.

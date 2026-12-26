@@ -163,9 +163,7 @@ def layout_group(name, places, big):
                 <height>{room_height}</height>
                 <texture>jellyelec-sound-room-{name}.png</texture>
             </control>
-{label(left + 24, top + 14, 200 if not big else 260, 40, "Sound", title_font, "FFF2F2F5")}
-{label(left + (110 if not big else 150), top + 14, width - (134 if not big else 174), 40,
-       f"$INFO[{P.format('format')}]", words_font, "FF8BE0FF")}
+{label(left + 24, top + 14, width - 48, 40, f"$INFO[{P.format('format')}]", title_font, "FF8BE0FF")}
 {label(left + 24, top + height - 52, width - 48, 36, f"$INFO[{P.format('summary')}]", words_font, "FFA6A8B5")}
 {label(left + 24, top + height - 52, width - 48, 36, f"$INFO[{P.format('note')}]", words_font, "FFA6A8B5", align="right")}
         </control>'''

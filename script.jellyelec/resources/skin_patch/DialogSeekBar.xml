@@ -45,22 +45,11 @@
             <control type="label">
                 <left>1260</left>
                 <top>70</top>
-                <width>200</width>
+                <width>580</width>
                 <height>40</height>
                 <align>left</align>
                 <aligny>center</aligny>
                 <font>JE_LabelBold</font>
-                <textcolor>FFF2F2F5</textcolor>
-                <label>Sound</label>
-            </control>
-            <control type="label">
-                <left>1346</left>
-                <top>70</top>
-                <width>494</width>
-                <height>40</height>
-                <align>left</align>
-                <aligny>center</aligny>
-                <font>JE_Small</font>
                 <textcolor>FF8BE0FF</textcolor>
                 <label>$INFO[Window(Home).Property(script.jellyelec.sound_format)]</label>
             </control>
@@ -107,22 +96,11 @@
             <control type="label">
                 <left>184</left>
                 <top>54</top>
-                <width>260</width>
+                <width>1552</width>
                 <height>40</height>
                 <align>left</align>
                 <aligny>center</aligny>
                 <font>JE_Heading</font>
-                <textcolor>FFF2F2F5</textcolor>
-                <label>Sound</label>
-            </control>
-            <control type="label">
-                <left>310</left>
-                <top>54</top>
-                <width>1426</width>
-                <height>40</height>
-                <align>left</align>
-                <aligny>center</aligny>
-                <font>JE_Label</font>
                 <textcolor>FF8BE0FF</textcolor>
                 <label>$INFO[Window(Home).Property(script.jellyelec.sound_format)]</label>
             </control>
