@@ -29,8 +29,11 @@ tour and how to get started.
 ### HT Black
 - A second look, chosen in Settings › This Box › Look, after the black skins of Plex Home
   Theater days, in JellyELEC's colours. Its home screen is a big menu of the libraries (then
-  Something to watch, Search and Settings) over full-screen fanart of titles you haven't
-  watched, at random; Play plays the one in the corner, OK opens the library and Right brings up its rows.
+  Search) over full-screen fanart of titles you haven't watched, at random; Play plays the
+  one in the corner, OK opens the library and Right brings up its rows, starting with the
+  Spotlight (that film, with Play and Details) and, in a film library, **Need a suggestion?**
+  (Something to watch). Left opens a side panel with Settings, the weather and Help, which
+  explains the keys on every screen.
   A library is a wall of posters beside a panel with the focused title's fanart, genres,
   details and plot; Left opens the same filter menu as Classic's. A film's page has a strip of
   icons down the left (Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite,
@@ -103,8 +106,8 @@ tour and how to get started.
   installed), Sound (with the Sound view on) and Stop.
 - Or, in Settings › Picture and Sound › Player controls (and by default with HT Black), the
   OSD in **Jellyfin web's style**: the clear logo and clock along the top, a thin seek bar
-  with the chapters marked and the credits in purple, and round buttons (back 30 and 10,
-  Play/Pause, on 10 and 30, then Chapters, Audio, Subtitles, Sound, Player info and Stop), the
+  with the chapters marked and the credits in purple, and one row of round buttons (back 30
+  and 10, Play/Pause, on 10 and 30, Chapters, Audio, Subtitles, Sound, Player info, Stop), the
   focused one in a dark circle with its icon in blue. Up from the buttons puts focus on the
   seek bar, where Left and Right jump a chapter; a preview of the chapter, its picture from
   Jellyfin, shows there and while seeking. Down from them shows the title's details and plot.

@@ -551,9 +551,9 @@
              on the left; the rest on the right -->
         <control type="group">
             <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
-        <!-- One row for all of them (Kodi moves focus reliably only within a row): the left
-             half, a spacer as wide as the right half leaves room for, then the right half, so
-             it ends at the right edge whichever buttons show. Ends at sits after the left half. -->
+        <!-- One unbroken row for all of them, from the left: Kodi won't move focus across a
+             gap in a row, so the playing buttons and the rest sit side by side. Ends at sits
+             at the right end. -->
         <control type="grouplist" id="200">
             <left>36</left>
             <top>984</top>
@@ -643,78 +643,6 @@
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-forward.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-forward.png</textureradiooffnofocus>
                 <onclick>Seek(30)</onclick>
-            </control>
-            <control type="button">
-                <width>468</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
-                <visible>Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>468</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus>SetFocus(213)</onfocus>
-                <visible>Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>509</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
-                <visible>Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>509</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus>SetFocus(213)</onfocus>
-                <visible>Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>509</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
-                <visible>!Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>509</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus>SetFocus(213)</onfocus>
-                <visible>!Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>550</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus condition="Integer.IsGreater(Player.ChapterCount,1)">SetFocus(201)</onfocus><onfocus condition="!Integer.IsGreater(Player.ChapterCount,1)">SetFocus(205)</onfocus>
-                <visible>!Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
-            </control>
-            <control type="button">
-                <width>550</width>
-                <height>72</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                <onfocus>SetFocus(213)</onfocus>
-                <visible>!Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
             <control type="radiobutton" id="201">
                 <width>72</width>
@@ -827,10 +755,11 @@
             </control>
         </control>
         <control type="label">
-            <left>470</left>
+            <left>1284</left>
             <top>984</top>
-            <width>500</width>
+            <width>600</width>
             <height>72</height>
+            <align>right</align>
             <aligny>center</aligny>
             <font>JE_Light</font>
             <shadowcolor>E6000000</shadowcolor>

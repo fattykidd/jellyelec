@@ -4,8 +4,8 @@ title's details beside it.
 The icons are Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite and More (From
 start, Version, Media info and Artwork); the focused one's name shows in a tooltip beside it.
 Right from the icons brings up the rows: More of (the genres, studio and directors), then
-Seasons, Cast and crew, More like this and Special features. Left from them, or Back, goes back
-to the icons.
+Seasons, Cast and crew, More like this and Special features. Back goes back to the icons
+(Left goes round a row, as Right does).
 
 Loading, playing and the rows themselves are the Classic page's (detail.py): this class changes
 how it's laid out and moved around.

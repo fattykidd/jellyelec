@@ -2,6 +2,28 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.99
+- HT Black home, tidied (mockups 7a to 7e):
+  - The menu is your libraries and Search. Left opens a side panel with Settings, the
+    weather (its icon and the temperature now) and Help; Right or Back closes it.
+  - Help: what each key does, screen by screen (Home, Library rows, A library, A film's
+    page, Playing, Need a suggestion?), so the screens carry no hints: the menu's key hint,
+    PLAY to watch and BACK Menu are gone.
+  - The rows start with the Spotlight: the film the fanart was showing, with its poster,
+    details and plot, and Play and Details. Left on Play and Right on Details step through
+    the spotlight's films. Up from Continue watching reaches it.
+  - Need a suggestion? (Something to watch, renamed) sits top right of a film library's
+    rows, Up from the Spotlight, in place of the menu entry.
+
+## 0.1.98
+- Jellyfin web style OSD: the buttons are one unbroken row from the left (−30, −10,
+  Play/Pause, +10, +30, Chapters, Audio, Subtitles, Sound, Player info, Stop), with Ends at
+  at the right end. Kodi wouldn't move focus across the gap between the two halves, however
+  it was bridged, so Right and Left now go straight along.
+- HT Black: Left from a row's first title goes round to its last (as Right from the last goes
+  round to the first), on the home screen and the film page. Back is the way out: to the menu,
+  or to the film page's icons. The hints say BACK.
+
 ## 0.1.97
 - Jellyfin web style OSD:
   - Right from +30 reaches Chapters (or Audio), and Left from there comes back: the gap

@@ -22,6 +22,8 @@ LIGHT = "FFB7B9C6"
 MUTED = "FF8D90A0"
 
 MENU_VIEW = "!String.IsEqual(Window.Property(view),rows)"
+PANEL_VIEW = "String.IsEqual(Window.Property(view),panel)"
+PANEL_W = 460
 ROWS_VIEW = "String.IsEqual(Window.Property(view),rows)"
 EXTRA = "String.IsEqual(ListItem.Property(extra),true)"
 FIRST_EXTRA = "String.IsEqual(ListItem.Property(first_extra),true)"
@@ -46,6 +48,13 @@ def classic_control(file_name, opening_tag):
     raise ValueError(f"{opening_tag} isn't closed in {file_name}")
 
 
+def wrap_left(block, list_ids):
+    """Left from a row's first title goes round to its last, as Right from the last goes round
+    to the first: Back is the way out of the rows. (Control.Move wraps.)"""
+    return re.sub(rf'<control type="list" id="({list_ids})">',
+                  r'<control type="list" id="\1">\n                    <onleft>Control.Move(\1,-1)</onleft>', block)
+
+
 def ht_headings(block):
     """Classic's row headings in HT Black's lilac capitals."""
     return re.sub(r"<font>JE_Heading</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>([^<$]+)</label>",
@@ -54,14 +63,12 @@ def ht_headings(block):
 
 
 def classic_rows():
-    """Classic's stack of rows (grouplist 150), adapted: two rows in view, Left to the menu,
-    Up from the first row going nowhere, headings in HT Black's capitals."""
+    """Classic's stack of rows (grouplist 150), adapted: two rows in view, Left going round
+    a row (Back is the way out), Up from the first row to the Spotlight, headings in HT Black's capitals."""
     block = classic_control("jellyelec-home.xml", '<control type="grouplist" id="150">')
     block = re.sub(r"<top>730</top>(\s*)<width>1920</width>(\s*)<height>350</height>",
                    rf"<top>{ROWS_TOP}</top>\1<width>1920</width>\2<height>{ROWS_HEIGHT}</height>", block, count=1)
-    block = re.sub(r"\s*<onup>131</onup>", "", block)
-    block = re.sub(r'(<control type="list" id="2\d0">|<control type="list" id="205">)',
-                   r"\1\n                    <onleft>300</onleft>", block)
+    block = wrap_left(block, r"2\d[05]")
     block = ht_headings(block)
     block = block.replace("<left>96</left>", "<left>80</left>").replace("<left>84</left>", "<left>68</left>")
     return block
@@ -180,6 +187,164 @@ def label(left, top, width, height, text, font, colour, align="left", visible=No
     return "\n".join(lines) + "\n"
 
 
+def spotlight_row():
+    """The first of the rows: the spotlight's film (ht_home.py's row_spot_* properties), with
+    Play and Details (Classic's spotlight buttons, 131 and 132). Left on Play and Right on
+    Details step through the spotlight's films; Up goes to Need a suggestion?."""
+    button = '''<control type="button" id="{cid}">
+    <width min="150" max="520">auto</width>
+    <height>56</height>
+    <textoffsetx>30</textoffsetx>
+    <align>center</align>
+    <aligny>center</aligny>
+    <font>JE_Label</font>
+    <textcolor>{soft}</textcolor>
+    <focusedcolor>{blue}</focusedcolor>
+    <texturenofocus border="28" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
+    <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+    <label>{text}</label>{moves}
+    <onup>140</onup>
+    <ondown>200</ondown>
+</control>
+'''
+    buttons = (button.format(cid=131, soft=SOFT, blue=BLUE, text="$INFO[Window.Property(row_spot_play)]",
+                             moves="\n    <onright>132</onright>")
+               + button.format(cid=132, soft=SOFT, blue=BLUE, text="Details", moves="\n    <onleft>131</onleft>"))
+    body = (label(80, 0, 900, 40, "SPOTLIGHT", "JE_LabelBold", LILAC, shadow=False)
+            + label(1000, 0, 824, 40, "$INFO[Window.Property(row_spot_count)]", "JE_Light", MUTED, align="right",
+                    shadow=False)
+            + '''<control type="image">
+    <left>80</left>
+    <top>52</top>
+    <width>150</width>
+    <height>225</height>
+    <aspectratio>scale</aspectratio>
+    <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[Window.Property(row_spot_poster)]</texture>
+</control>
+'''
+            + label(262, 52, 1560, 56, "$INFO[Window.Property(row_spot_name)]", "JE_Menu", WHITE)
+            + label(262, 110, 1560, 36, "$INFO[Window.Property(row_spot_meta)]", "JE_Light", LIGHT)
+            + '''<control type="textbox">
+    <left>262</left>
+    <top>150</top>
+    <width>1300</width>
+    <height>60</height>
+    <font>JE_Light</font>
+    <textcolor>FFD5D6DE</textcolor>
+    <label>$INFO[Window.Property(row_spot_plot)]</label>
+</control>
+<control type="grouplist">
+    <left>262</left>
+    <top>221</top>
+    <width>800</width>
+    <height>56</height>
+    <orientation>horizontal</orientation>
+    <itemgap>14</itemgap>
+''' + indent(buttons, 4) + "</control>\n")
+    return f'''<!-- The Spotlight (ht_home.py): the film the fanart showed, with Play and Details -->
+<control type="group">
+    <width>1920</width>
+    <height>310</height>
+    <visible>!String.IsEmpty(Window.Property(row_spot))</visible>
+{indent(body, 4)}</control>
+'''
+
+
+def suggestion_button():
+    """Need a suggestion? (Classic's Something to watch button, 140): top right of a film
+    library's rows, Up from the Spotlight."""
+    return f'''<control type="button" id="140">
+    <left>1484</left>
+    <top>44</top>
+    <width>340</width>
+    <height>56</height>
+    <align>center</align>
+    <aligny>center</aligny>
+    <font>JE_Label</font>
+    <textcolor>{SOFT}</textcolor>
+    <focusedcolor>{BLUE}</focusedcolor>
+    <texturenofocus border="28" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
+    <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+    <label>Need a suggestion?</label>
+    <ondown>131</ondown>
+    <visible>{ROWS_VIEW} + !String.IsEmpty(Window.Property(suggest))</visible>
+</control>
+'''
+
+
+def side_panel():
+    """Left from the menu: Settings, the weather (its icon and the temperature now) and Help,
+    in a panel over the menu. It can take focus while hidden (ht_home.py moves focus there,
+    then the view shows it)."""
+    item = lambda focused: f'''<control type="image">
+    <left>-40</left>
+    <top>6</top>
+    <width>{PANEL_W - 32 + 40}</width>
+    <height>64</height>
+    <texture border="32">jellyelec-focus-pill.png</texture>
+    <visible>{"Control.HasFocus(320)" if focused else "false"}</visible>
+</control>
+<control type="label">
+    <left>56</left>
+    <top>6</top>
+    <width>300</width>
+    <height>64</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{BLUE if focused else SOFT}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+</control>
+<control type="image">
+    <left>{PANEL_W - 160}</left>
+    <top>20</top>
+    <width>36</width>
+    <height>36</height>
+    <texture>$INFO[Window.Property(weather_icon)]</texture>
+    <visible>String.IsEqual(ListItem.Property(kind),weather)</visible>
+</control>
+<control type="label">
+    <left>{PANEL_W - 120}</left>
+    <top>6</top>
+    <width>80</width>
+    <height>64</height>
+    <align>right</align>
+    <aligny>center</aligny>
+    <font>JE_Light</font>
+    <textcolor>{LIGHT}</textcolor>
+    <label>$INFO[Weather.Temperature]</label>
+    <visible>String.IsEqual(ListItem.Property(kind),weather)</visible>
+</control>
+'''
+    return f'''<!-- The side panel (Left from the menu): Settings, Weather, Help -->
+<control type="group">
+    <visible>{PANEL_VIEW}</visible>
+    <animation effect="slide" start="-{PANEL_W},0" end="0,0" time="200" tween="cubic" easing="out">Visible</animation>
+    <animation effect="slide" start="0,0" end="-{PANEL_W},0" time="150">Hidden</animation>
+    <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>{PANEL_W}</width>
+        <height>1080</height>
+        <texture colordiffuse="F007080C">jellyelec-white.png</texture>
+    </control>
+{indent(label(56, 64, 300, 40, "Jelly[COLOR FFAA5CC3]ELEC[/COLOR]", "JE_LabelBold", MUTED, shadow=False), 4)}{indent(label(56, 960, PANEL_W - 96, 80, "[B]RIGHT[/B] or [B]BACK[/B] to close", "JE_Light", MUTED, shadow=False), 4)}</control>
+<control type="list" id="320">
+    <left>0</left>
+    <top>128</top>
+    <width>{PANEL_W}</width>
+    <height>240</height>
+    <orientation>vertical</orientation>
+    <onright>300</onright>
+    <visible allowhiddenfocus="true">{PANEL_VIEW}</visible>
+    <animation effect="slide" start="-{PANEL_W},0" end="0,0" time="200" tween="cubic" easing="out">Visible</animation>
+    <itemlayout width="{PANEL_W}" height="76">
+{indent(item(False), 8)}    </itemlayout>
+    <focusedlayout width="{PANEL_W}" height="76">
+{indent(item(True), 8)}    </focusedlayout>
+</control>
+'''
+
+
 def home():
     fanart = '''<control type="image">
     <left>0</left>
@@ -202,21 +367,19 @@ def home():
 ''' + menu_list()
     menu_view += label(80, 960, 460, 44,
                        "$INFO[Weather.Temperature,,  ·  ]$INFO[System.Time]", "JE_LightLarge", SOFT)
-    menu_view += label(80, 1004, 300, 36, "Jelly[COLOR FFAA5CC3]ELEC[/COLOR]", "JE_LabelBold", MUTED)
-    # The title in the corner, for Play.
-    # The title's poster, as tall as its name, details and PLAY line beside it.
+    menu_view += label(80, 1004, 460, 36, "[B]LEFT[/B]  Settings, weather and help", "JE_Light", MUTED)
+    # The title in the corner (Play plays it): its poster, as tall as its name and details.
     corner = ('''<control type="image">
-    <left>1724</left>
-    <top>840</top>
-    <width>100</width>
-    <height>150</height>
+    <left>1764</left>
+    <top>900</top>
+    <width>60</width>
+    <height>90</height>
     <aspectratio>scale</aspectratio>
     <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[Window.Property(spot_poster)]</texture>
 </control>
 '''
-              + label(876, 840, 824, 52, "$INFO[Window.Property(spot_name)]", "JE_LightLarge", WHITE, align="right")
-              + label(876, 894, 824, 36, "$INFO[Window.Property(spot_meta)]", "JE_Light", SOFT, align="right")
-              + label(876, 946, 824, 40, "[B]PLAY[/B]  to watch", "JE_Label", WHITE, align="right"))
+              + label(916, 898, 824, 52, "$INFO[Window.Property(spot_name)]", "JE_LightLarge", WHITE, align="right")
+              + label(916, 952, 824, 36, "$INFO[Window.Property(spot_meta)]", "JE_Light", SOFT, align="right"))
     # Shade under the hint and the corner's title, so they read over bright fanart.
     menu_view = ('''<control type="image">
     <left>0</left>
@@ -239,9 +402,6 @@ def home():
     <visible>!String.IsEmpty(Window.Property(spot_name)) + String.IsEqual(Container(300).ListItem.Property(kind),library) + Control.HasFocus(300)</visible>
 {indent(corner, 4)}</control>
 '''
-    menu_view += label(1000, 48, 824, 36,
-                       "OK  Open     RIGHT  Rows     PLAY  Play the title shown", "JE_Light", SOFT, align="right",
-                       visible="Control.HasFocus(300) + String.IsEqual(Container(300).ListItem.Property(kind),library)")
 
     rows_view = f'''<control type="image">
     <left>0</left>
@@ -252,7 +412,6 @@ def home():
 </control>
 '''
     rows_view += label(80, 40, 1200, 64, "$INFO[Window.Property(library_title)]", "JE_Menu", WHITE)
-    rows_view += label(1000, 52, 824, 40, "LEFT  Back to the menu", "JE_Light", LIGHT, align="right")
     details = (label(80, 836, 1700, 48, "$INFO[Window.Property(spot_name)]$INFO[Window.Property(spot_episode),  ·  ,]",
                      "JE_LightLarge", WHITE)
                + label(80, 886, 1700, 34, "$INFO[Window.Property(spot_meta)]", "JE_LabelBold", MUTED)
@@ -266,7 +425,10 @@ def home():
     <label>$INFO[Window.Property(spot_plot)]</label>
 </control>
 ''')
-    rows_view += details
+    rows_view += f'''<control type="group">
+    <visible>!Control.HasFocus(131) + !Control.HasFocus(132) + !Control.HasFocus(140)</visible>
+{indent(details, 4)}</control>
+'''
 
     body = ('''<control type="image">
     <left>0</left>
@@ -280,16 +442,18 @@ def home():
             # take focus, and Left from the rows has to reach it.
             + f'''<control type="group">
     <animation effect="fade" start="100" end="0" time="150" condition="{ROWS_VIEW}">Conditional</animation>
+    <animation effect="fade" start="100" end="35" time="150" condition="{PANEL_VIEW}">Conditional</animation>
 {indent(menu_view, 4)}</control>
 <control type="group">
     <visible>{ROWS_VIEW}</visible>
     <animation effect="fade" time="200">Visible</animation>
     <animation effect="fade" time="150">Hidden</animation>
 {indent(rows_view, 4)}</control>
-''')
+''' + suggestion_button() + side_panel())
     # The rows stay in the window (a hidden list can't take focus, and Right needs to reach
     # them from the menu), faded out until the rows view shows.
-    rows = classic_rows()
+    rows = classic_rows().replace('<scrolltime tween="cubic" easing="out">220</scrolltime>',
+                                  '<scrolltime tween="cubic" easing="out">220</scrolltime>\n' + indent(spotlight_row(), 12), 1)
     rows = rows.replace('<control type="grouplist" id="150">',
                         '<control type="grouplist" id="150">\n            <onleft>300</onleft>\n'
                         f'            <animation effect="fade" start="100" end="0" time="150" condition="{MENU_VIEW}">'
@@ -602,14 +766,14 @@ def chip(control_id, prop):
 
 
 def detail_rows():
-    """Classic's stack of rows (grouplist 450), under MORE OF: more of them in view, Left back
-    to the icons, Up from the first to the chips, headings in HT Black's capitals."""
+    """Classic's stack of rows (grouplist 450), under MORE OF: more of them in view, Left going
+    round a row (Back returns to the icons), Up from the first to the chips, headings in HT Black's capitals."""
     block = classic_control("jellyelec-detail.xml", '<control type="grouplist" id="450">')
     block = re.sub(r"<top>730</top>(\s*)<width>1920</width>(\s*)<height>350</height>",
                    r"<top>170</top>\1<width>1920</width>\2<height>910</height>", block, count=1)
     assert "<top>170</top>" in block
     block = block.replace("<onup>300</onup>", "<onup>310</onup>")
-    block = re.sub(r'(<control type="list" id="4\d0">)', r"\1\n                    <onleft>300</onleft>", block)
+    block = wrap_left(block, r"4\d0")
     block = block.replace("<left>96</left>", f"<left>{ROWS_LEFT}</left>")
     block = block.replace("<left>84</left>", f"<left>{ROWS_LEFT - 12}</left>")
     block = block.replace("<width>1836</width>", f"<width>{1920 - ROWS_LEFT + 12}</width>")
@@ -736,7 +900,7 @@ def detail():
     # The rows view's top: the title, and MORE OF with its chips.
     rows_top = (label(ROWS_LEFT, 36, 1100, 56, "$INFO[Window.Property(title)]", "JE_LightLarge", WHITE)
                 + label(TEXT_RIGHT - 700, 36, 700, 56,
-                        "$INFO[Window.Property(rows_meta),,     ][B]LEFT[/B]  Back to the icons", "JE_Light", MUTED,
+                        "$INFO[Window.Property(rows_meta),,     ][B]BACK[/B]  Back to the icons", "JE_Light", MUTED,
                         align="right"))
     rows_top += label(ROWS_LEFT, 108, 130, 40, "MORE OF", "JE_Kicker", MUTED, shadow=False,
                       visible="!String.IsEmpty(Window.Property(detail_studio)) | "
@@ -824,9 +988,110 @@ def ht_copy(file_name):
     return dark_focus(page)
 
 
+# Help ------------------------------------------------------------------------------------
+
+def help_page():
+    """Help (help_screen.py): the screens down the left, the focused one's keys on the right."""
+    screen_item = lambda focused: f'''<control type="image">
+    <left>-40</left>
+    <top>6</top>
+    <width>{PANEL_W - 32 + 40}</width>
+    <height>60</height>
+    <texture border="30">jellyelec-focus-pill.png</texture>
+    <visible>{"Control.HasFocus(100)" if focused else "false"}</visible>
+</control>
+<control type="label">
+    <left>56</left>
+    <top>6</top>
+    <width>{PANEL_W - 100}</width>
+    <height>60</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{BLUE if focused else SOFT}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+</control>
+'''
+    key_item = f'''<control type="label">
+    <left>0</left>
+    <top>0</top>
+    <width>250</width>
+    <height>56</height>
+    <aligny>center</aligny>
+    <font>JE_LabelBold</font>
+    <textcolor>{LILAC}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+</control>
+<control type="label">
+    <left>280</left>
+    <top>0</top>
+    <width>1000</width>
+    <height>56</height>
+    <aligny>center</aligny>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <label>$INFO[ListItem.Label2]</label>
+</control>
+'''
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="FF07080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{PANEL_W}</width>
+    <height>1080</height>
+    <texture colordiffuse="08FFFFFF">jellyelec-white.png</texture>
+</control>
+''' + label(56, 64, 300, 40, "HELP", "JE_LabelBold", MUTED, shadow=False) + f'''<control type="list" id="100">
+    <left>0</left>
+    <top>128</top>
+    <width>{PANEL_W}</width>
+    <height>880</height>
+    <orientation>vertical</orientation>
+    <itemlayout width="{PANEL_W}" height="72">
+{indent(screen_item(False), 8)}    </itemlayout>
+    <focusedlayout width="{PANEL_W}" height="72">
+{indent(screen_item(True), 8)}    </focusedlayout>
+</control>
+''' + label(PANEL_W + 80, 56, 1300, 72, "$INFO[Window.Property(page)]", "JE_Menu", WHITE, shadow=False) \
+      + label(PANEL_W + 80, 132, 1300, 36, "$INFO[Window.Property(summary)]", "JE_Light", MUTED, shadow=False) \
+      + f'''<control type="list" id="200">
+    <left>{PANEL_W + 80}</left>
+    <top>220</top>
+    <width>1300</width>
+    <height>800</height>
+    <orientation>vertical</orientation>
+    <itemlayout width="1300" height="76">
+{indent(key_item, 8)}    </itemlayout>
+    <focusedlayout width="1300" height="76">
+{indent(key_item, 8)}    </focusedlayout>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's Help, HT Black look (the side panel on the home screen opens it). Generated by
+    tools/htblack_xml.py; filled by resources/lib/help_screen.py.
+      100  the screens
+      200  the focused screen's keys (label: the key; label2: what it does)
+-->
+<window>
+    <defaultcontrol always="true">100</defaultcontrol>
+    <animation effect="fade" time="200">WindowOpen</animation>
+    <animation effect="fade" time="150">WindowClose</animation>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
+(SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -help.xml, -picker.xml and -filters.xml")

@@ -513,7 +513,7 @@
                 <font>JE_Light</font>
                 <textcolor>FF8D90A0</textcolor>
                 <shadowcolor>B3000000</shadowcolor>
-                <label>$INFO[Window.Property(rows_meta),,     ][B]LEFT[/B]  Back to the icons</label>
+                <label>$INFO[Window.Property(rows_meta),,     ][B]BACK[/B]  Back to the icons</label>
             </control>
             <control type="label">
                 <left>180</left>
@@ -667,7 +667,7 @@
                     <label>SEASONS</label>
                 </control>
                 <control type="list" id="410">
-                    <onleft>300</onleft>
+                    <onleft>Control.Move(410,-1)</onleft>
                     <onup>310</onup>
                     <ondown>420</ondown>
                     <left>168</left>
@@ -784,7 +784,7 @@
                     <label>CAST AND CREW</label>
                 </control>
                 <control type="list" id="420">
-                    <onleft>300</onleft>
+                    <onleft>Control.Move(420,-1)</onleft>
                     <onup>410</onup>
                     <ondown>430</ondown>
                     <left>168</left>
@@ -921,7 +921,7 @@
                     <label>MORE LIKE THIS</label>
                 </control>
                 <control type="list" id="430">
-                    <onleft>300</onleft>
+                    <onleft>Control.Move(430,-1)</onleft>
                     <onup>420</onup>
                     <ondown>400</ondown>
                     <left>168</left>
@@ -978,7 +978,7 @@
                     <label>SPECIAL FEATURES</label>
                 </control>
                 <control type="list" id="400">
-                    <onleft>300</onleft>
+                    <onleft>Control.Move(400,-1)</onleft>
                     <onup>430</onup>
                     <left>168</left>
                     <top>40</top>

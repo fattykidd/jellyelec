@@ -431,38 +431,6 @@ WEB_BUTTONS_RIGHT = [
 
 
 WEB_ROW_LEFT, WEB_ROW_WIDTH, WEB_GAP, WEB_BUTTON = 36, 1848, 10, 72
-SOUND_ON = "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))"
-
-
-def web_spacers():
-    """The gap between the two halves: as wide as leaves the right half ending at the row's
-    right edge. Chapters and Sound come and go, so there's a spacer for each case.
-
-    Kodi won't move focus across a gap that can't take focus, so each spacer is two unseen
-    buttons, which pass focus straight on: the left one to the right half's first button
-    (Right from +30), the right one back to +30 (Left from that first button)."""
-    out = []
-    first_right = (f'<onfocus condition="{HAS_CHAPTERS}">SetFocus(201)</onfocus>'
-                   f'<onfocus condition="!{HAS_CHAPTERS}">SetFocus(205)</onfocus>')
-    last_left = "<onfocus>SetFocus(213)</onfocus>"
-    for chapters in (True, False):
-        for sound in (True, False):
-            right = 4 + chapters + sound
-            # The two halves of the spacer count as two items, so one more gap.
-            items = len(WEB_BUTTONS_LEFT) + right + 2
-            width = WEB_ROW_WIDTH - (len(WEB_BUTTONS_LEFT) + right) * WEB_BUTTON - (items - 1) * WEB_GAP
-            condition = f"{'' if chapters else '!'}{HAS_CHAPTERS} + {'' if sound else '!'}[{SOUND_ON}]"
-            for half_width, onfocus in ((width // 2, first_right), (width - width // 2, last_left)):
-                out.append(f'''            <control type="button">
-                <width>{half_width}</width>
-                <height>{WEB_BUTTON}</height>
-                <texturefocus>-</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <label></label>
-                {onfocus}
-                <visible>{condition}</visible>
-            </control>''')
-    return "\n".join(out)
 
 
 def web_button(cid, icon, actions, visible, on_icon=None, selected=None):
@@ -687,9 +655,9 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
              on the left; the rest on the right -->
         <control type="group">
             <visible>{WEB}</visible>
-        <!-- One row for all of them (Kodi moves focus reliably only within a row): the left
-             half, a spacer as wide as the right half leaves room for, then the right half, so
-             it ends at the right edge whichever buttons show. Ends at sits after the left half. -->
+        <!-- One unbroken row for all of them, from the left: Kodi won't move focus across a
+             gap in a row, so the playing buttons and the rest sit side by side. Ends at sits
+             at the right end. -->
         <control type="grouplist" id="200">
             <left>{WEB_ROW_LEFT}</left>
             <top>984</top>
@@ -700,10 +668,9 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <onup>{SEEK_STOP}</onup>
             <ondown>{ABOUT_STOP}</ondown>
 {web_buttons(WEB_BUTTONS_LEFT)}
-{web_spacers()}
 {web_buttons(WEB_BUTTONS_RIGHT)}
         </control>
-{label(WEB_ROW_LEFT + 5 * (72 + WEB_GAP) + 24, 984, 500, "$INFO[Player.FinishTime,Ends at ,]", "JE_Light", "FFD5D6DE", aligny="center", height=72)}
+{label(WEB_ROW_LEFT + WEB_ROW_WIDTH - 600, 984, 600, "$INFO[Player.FinishTime,Ends at ,]", "JE_Light", "FFD5D6DE", align="right", aligny="center", height=72)}
 
         <!-- About (Down from the buttons): the title's details and plot in a panel over the
              picture, while an unseen button below the buttons has focus. Up goes back. -->
