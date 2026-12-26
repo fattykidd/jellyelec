@@ -7,8 +7,8 @@ button says so), JellyELEC plays:
   2. Your own intro clip, if you've picked one.
   3. A Feature presentation card with the film's logo, then the film, as Play would.
 
-While a trailer plays, the OSD has Next trailer and Skip to the feature (playback.py passes them
-on here); on a Coming up card, OK starts the trailer now and Back skips to the feature.
+While a trailer plays, the OSD has Watch later (the trailer's film goes on the Watch later list,
+watch_later.py), Next trailer and Skip to the feature (playback.py passes them on here); on a Coming up card, OK starts the trailer now and Back skips to the feature.
 """
 
 import random
@@ -21,7 +21,8 @@ import xbmcgui
 
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import media_badges, runtime_text
-from resources.lib.key_requests import CINEMA_NEXT_REQUEST, CINEMA_SKIP_REQUEST
+from resources.lib import watch_later
+from resources.lib.key_requests import CINEMA_LATER_REQUEST, CINEMA_NEXT_REQUEST, CINEMA_SKIP_REQUEST
 from resources.lib.kodi import log, screen
 from resources.lib.listitems import backdrop_url, logo_url
 
@@ -52,6 +53,7 @@ HOME_WINDOW_ID = 10000
 OSD_PROPERTY = "script.jellyelec.osd_cinema"  # "Trailer 1 of 2" while a trailer plays
 NEXT_REQUEST = CINEMA_NEXT_REQUEST
 SKIP_REQUEST = CINEMA_SKIP_REQUEST
+LATER_REQUEST = CINEMA_LATER_REQUEST
 
 # How many films to look at for trailers, per trailer wanted: Jellyfin counts online trailers
 # too, so some turn out to have no trailer file. And the most to look at, all told.
@@ -186,14 +188,17 @@ def play_cinema(client, film):
                                          then, coming_seconds) == SKIP:
             skipped = True
             break
-        home.setProperty(OSD_PROPERTY, f"Trailer {number} of {len(trailers)}")
+        home.setProperty(OSD_PROPERTY, "  ·  ".join(
+            part for part in (trailer_film.get("Name", ""), f"Trailer {number} of {len(trailers)}") if part))
         _requests.clear()
+        _playing.update(client=client, film=trailer_film)
         if setting(NOTICE_SETTING) != "Off":
             _announce_when_playing(f"Cinema mode  ·  Trailer {number} of {len(trailers)}")
         try:
             play(client, trailer, start_seconds=0)
         finally:
             home.clearProperty(OSD_PROPERTY)
+            _playing.update(client=None, film=None)
         if SKIP_REQUEST in _requests:
             skipped = True
             break
@@ -204,17 +209,39 @@ def play_cinema(client, film):
     play(client, film, start_seconds=0)
 
 
-# The OSD's buttons, from playback.py while a trailer plays.
+# The OSD's buttons, from playback.py while a trailer plays, and the trailer's film.
 _requests = set()
+_playing = {"client": None, "film": None}
 
 
 def handle_request(request, player):
-    """Next trailer or Skip to the feature, from the OSD. True if the request was one of them."""
+    """Watch later, Next trailer or Skip to the feature, from the OSD. True if the request was
+    one of them."""
+    if request == LATER_REQUEST:
+        _put_by_for_later()
+        return True
     if request not in (NEXT_REQUEST, SKIP_REQUEST):
         return False
     _requests.add(request)
     player.stop()
     return True
+
+
+def _put_by_for_later():
+    """Watch later on the OSD: the trailer's film goes on the list, and the trailer plays on."""
+    client, film = _playing["client"], _playing["film"]
+    if client is None or not film:
+        return
+    name = film.get("Name", "")
+    try:
+        added = watch_later.add(client, film["Id"])
+    except JellyfinError as error:
+        log(f"Couldn't put {film.get('Id')} on Watch later: {error}", xbmc.LOGWARNING)
+        xbmcgui.Dialog().notification(watch_later.NAME, "Couldn't save that to Jellyfin.",
+                                      xbmcgui.NOTIFICATION_WARNING, 4000, False)
+        return
+    message = f"{name} is in your Watch later list" if added else f"{name} is already in Watch later"
+    xbmcgui.Dialog().notification(watch_later.NAME, message, CINEMA_ICON, 4000, False)
 
 
 def _announce_when_playing(heading):

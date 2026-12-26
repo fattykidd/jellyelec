@@ -189,6 +189,18 @@ def heart_icon(size, filled):
     return smooth(size, size, draw_heart)
 
 
+def later_icon(size, filled):
+    """Watch later: a bookmark, outlined when off, solid when the film is on the list."""
+    def draw_bookmark(draw, s):
+        u = size * s / 24
+        shape = [(6 * u, 3.5 * u), (18 * u, 3.5 * u), (18 * u, 20.5 * u), (12 * u, 15.5 * u), (6 * u, 20.5 * u)]
+        if filled:
+            draw.polygon(shape, fill=WHITE)
+        else:
+            draw.line(shape + shape[:2], fill=WHITE, width=round(1.9 * u), joint="curve")
+    return smooth(size, size, draw_bookmark)
+
+
 # Player OSD ---------------------------------------------------------------------------
 
 FONTS = MEDIA.parent.parent.parent / "skin_patch" / "fonts"
@@ -500,6 +512,8 @@ def main():
     save(check_circle_icon(96), "jellyelec-icon-check-on.png")
     save(heart_icon(96, filled=False), "jellyelec-icon-heart.png")
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
+    save(later_icon(96, filled=False), "jellyelec-icon-later.png")
+    save(later_icon(96, filled=True), "jellyelec-icon-later-on.png")
     ht_detail_icons()
     web_osd_textures()
     save(dark_focus(64, 32), "jellyelec-focus-pill.png")

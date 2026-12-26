@@ -40,7 +40,7 @@ PAGES = (
     )),
     ("A film's page", "Icons down the left, the details beside the poster", (
         ("UP / DOWN", "Through the icons: Play, Cinema mode, Trailer, Audio and subtitles, "
-                      "Watched, Favourite, More"),
+                      "Watched, Favourite, Watch later, More"),
         ("OK", "Use the icon in focus"),
         ("RIGHT", "More of (genres, studio, directors), Cast and crew, More like this, "
                   "Special features"),

@@ -1,8 +1,9 @@
 """The detail page in the HT Black look: a strip of icons down the left, the poster, and the
 title's details beside it.
 
-The icons are Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite and More (From
-start, Version, Media info and Artwork); the focused one's name shows in a tooltip beside it.
+The icons are Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite, Watch later
+(films) and More (From start, Version, Media info and Artwork); the focused one's name shows in
+a tooltip beside it.
 Right from the icons brings up the rows: More of (the genres, studio and directors), then
 Seasons, Cast and crew, More like this and Special features. Back goes back to the icons
 (Left goes round a row, as Right does).
@@ -30,6 +31,7 @@ from resources.lib.detail import (
     STUDIO_CHIP,
     TRACKS_BUTTON,
     TRAILER_BUTTON,
+    WATCH_LATER_BUTTON,
     WATCHED_BUTTON,
     DetailWindow,
 )
@@ -49,6 +51,7 @@ ICONS = (
     (TRACKS_BUTTON, "tracks_label"),
     (WATCHED_BUTTON, None),
     (FAVOURITE_BUTTON, None),
+    (WATCH_LATER_BUTTON, "later_shown"),
     (MORE_BUTTON, None),
 )
 ICON_IDS = tuple(control_id for control_id, _ in ICONS)
@@ -94,7 +97,7 @@ class HTBlackDetailWindow(DetailWindow):
             # (the page's default) when it comes back, so return it to the card picked. The
             # row still has that card selected.
             self._move_focus(control_id)
-        elif control_id in (WATCHED_BUTTON, FAVOURITE_BUTTON):
+        elif control_id in (WATCHED_BUTTON, FAVOURITE_BUTTON, WATCH_LATER_BUTTON):
             self._show_tips()
         elif control_id == TRACKS_BUTTON:
             self._show_item()  # the Audio and Subtitles lines show what was picked
@@ -149,6 +152,7 @@ class HTBlackDetailWindow(DetailWindow):
             TRACKS_BUTTON: self.getProperty("tracks_label"),
             WATCHED_BUTTON: self.getProperty("watched_tip"),
             FAVOURITE_BUTTON: self.getProperty("favourite_tip"),
+            WATCH_LATER_BUTTON: self.getProperty("later_tip"),
             MORE_BUTTON: "More",
         }
         self.setProperty("tip", tips[focus])
@@ -212,6 +216,9 @@ class HTBlackDetailWindow(DetailWindow):
         favourite = self.getControl(FAVOURITE_BUTTON).isSelected()
         self.setProperty("watched_tip", "Mark as not watched" if watched else "Mark as watched")
         self.setProperty("favourite_tip", "Remove from favourites" if favourite else "Add to favourites")
+        if self.getProperty("later_shown"):
+            later = self.getControl(WATCH_LATER_BUTTON).isSelected()
+            self.setProperty("later_tip", "Take off Watch later" if later else "Watch later")
         focus = self.getFocusId()
         if focus in ICON_IDS:
             self._place_tooltip(focus)

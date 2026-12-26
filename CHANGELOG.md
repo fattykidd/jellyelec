@@ -2,6 +2,27 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.114
+- Jellyfin web style OSD: the Cinema mode buttons (Watch later, Next trailer, Skip to the
+  feature) take the dark focus with a blue ring; the JellyELEC style keeps its own.
+- The image now copies every texture the player screens use into the skin: the OSD's About
+  panel, the chapter preview's rounded corners and the Cinema mode buttons' focus were
+  missing.
+- Skin patching at startup skips a copy of the skin in Kodi's add-on folder that's older than
+  the system's: Kodi ignores it (a newer image brought a newer skin), so patching it changed
+  nothing, though the log said it had. Player screen changes reach a box with such a skin only
+  through an image.
+
+## 0.1.113
+- Watch later (mockups 11a, 11b), in both looks: a list of films to see, kept on the Jellyfin
+  server as a playlist called Watch later, so it's in Jellyfin's other apps too.
+  - Cinema mode: while a trailer plays, the OSD's Watch later puts that trailer's film on the
+    list, and the trailer plays on; a note says so. The OSD's Cinema mode line now names the
+    film whose trailer it is.
+  - A film's page: a Watch later toggle (a bookmark) beside Favourite.
+  - The home screen: a Watch later row in film libraries, after Continue watching.
+  - A film leaves the list by itself once it's been watched.
+
 ## 0.1.112
 - HT Black's focus also on Settings' rows (their purple ring becomes the dark focus with a
   blue ring) and on the screens Settings opens: the file browser, network, Bluetooth, Quick

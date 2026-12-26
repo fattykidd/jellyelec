@@ -435,6 +435,41 @@ class JellyfinClient:
         method = "POST" if favorite else "DELETE"
         self._user_item_request(method, "UserFavoriteItems", "FavoriteItems", item_id)
 
+    # Playlists (Watch later, watch_later.py) ------------------------------------------
+
+    def find_playlist(self, name):
+        """The ID of this user's playlist with that name, or None."""
+        query = urllib.parse.urlencode({
+            "IncludeItemTypes": "Playlist",
+            "Recursive": "true",
+        })
+        items = self._request("GET", f"/Users/{self.user_id}/Items?{query}")["Items"]
+        return next((item["Id"] for item in items if item.get("Name") == name), None)
+
+    def create_playlist(self, name):
+        """Make a video playlist for this user; returns its ID."""
+        body = {"Name": name, "UserId": self.user_id, "MediaType": "Video", "Ids": []}
+        return (self._request("POST", "/Playlists", body) or {}).get("Id")
+
+    def get_playlist_items(self, playlist_id):
+        """A playlist's titles, in order, each with its PlaylistItemId (to take it out again)."""
+        query = urllib.parse.urlencode({
+            "UserId": self.user_id,
+            "Fields": "Overview,Genres",
+            "ImageTypeLimit": 1,
+            "EnableImageTypes": "Primary,Backdrop,Logo,Thumb",
+        })
+        return (self._request("GET", f"/Playlists/{playlist_id}/Items?{query}") or {}).get("Items", [])
+
+    def add_to_playlist(self, playlist_id, item_id):
+        query = urllib.parse.urlencode({"ids": item_id, "userId": self.user_id})
+        self._request("POST", f"/Playlists/{playlist_id}/Items?{query}")
+
+    def remove_from_playlist(self, playlist_id, entry_ids):
+        """Take titles out of a playlist, by their PlaylistItemIds."""
+        query = urllib.parse.urlencode({"entryIds": ",".join(entry_ids)})
+        self._request("DELETE", f"/Playlists/{playlist_id}/Items?{query}")
+
     def get_images(self, item_id):
         """Every image the item has: [{ImageType, ImageIndex, ImageTag, Width, Height}]."""
         return self._request("GET", f"/Items/{item_id}/Images") or []

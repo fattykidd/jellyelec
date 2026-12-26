@@ -583,6 +583,25 @@
                 <onup>320</onup>
                 <ondown>450</ondown>
             </control>
+            <!-- Watch later (watch_later.py), for films: a bookmark, solid once it's on the list -->
+            <control type="radiobutton" id="342">
+                <width>64</width>
+                <height>64</height>
+                <label></label>
+                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturenofocus border="32" colordiffuse="24FFFFFF">jellyelec-pill.png</texturenofocus>
+                <radioposx>16</radioposx>
+                <radioposy>16</radioposy>
+                <radiowidth>32</radiowidth>
+                <radioheight>32</radioheight>
+                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-icon-later-on.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFC88BDC">jellyelec-icon-later-on.png</textureradioonnofocus>
+                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-icon-later.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-icon-later.png</textureradiooffnofocus>
+                <onup>320</onup>
+                <ondown>450</ondown>
+                <visible>!String.IsEmpty(Window.Property(later_shown))</visible>
+            </control>
         </control>
 
         <!-- Stack of rows, one row tall like the home screen's: the focused row sits here and the
