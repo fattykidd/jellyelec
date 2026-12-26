@@ -13,6 +13,7 @@ how it's laid out and moved around.
 
 from datetime import datetime, timezone
 
+import xbmc
 import xbmcgui
 
 from resources.lib import popups, track_choice, versions
@@ -59,6 +60,10 @@ ICON_TOP = 70
 ICON_STEP = 64 + 18
 TOOLTIP_LEFT = 104
 
+# Moving focus: how many times to try, and how long to wait each time for Kodi to do it.
+FOCUS_TRIES = 10
+FOCUS_WAIT_MS = 30
+
 # How many actors the Cast line names.
 CAST_NAMES = 8
 
@@ -73,10 +78,11 @@ class HTBlackDetailWindow(DetailWindow):
             self._show_rows()
             return
         super().onAction(action)
-        self._show_view()
 
     def onFocus(self, control_id):
-        self._show_view()
+        # Focus changes come here whichever way they happen (Kodi's own moves, Back, setFocusId),
+        # so this is what keeps the view in step with where focus is.
+        self._show_view(control_id)
 
     def onClick(self, control_id):
         if control_id == MORE_BUTTON:
@@ -94,6 +100,10 @@ class HTBlackDetailWindow(DetailWindow):
             return
         super()._go_back()
 
+    def _focus_buttons(self):
+        """As Classic's (Play, or Watched when there's nothing to play), making sure focus lands."""
+        self._move_focus(PLAY_BUTTON if self.getProperty("play_label") else WATCHED_BUTTON)
+
     # Moving between the icons and the rows -------------------------------------------
 
     def _show_rows(self):
@@ -102,19 +112,28 @@ class HTBlackDetailWindow(DetailWindow):
         if target is None:
             target = next((row for row in ROWS_IN_ORDER if self.getControl(row).size()), None)
         if target is not None:
-            self.setProperty("view", "rows")
-            self.setFocusId(target)
+            self._move_focus(target)
 
-    def _show_view(self):
+    def _move_focus(self, control_id):
+        """setFocusId, checked: Kodi carries it out a moment later, and can pass it over while
+        the screen is switching between the details and the rows, so it's tried again until
+        focus is there."""
+        for _ in range(FOCUS_TRIES):
+            self.setFocusId(control_id)
+            xbmc.sleep(FOCUS_WAIT_MS)
+            if self.getFocusId() == control_id:
+                break
+        self._show_view(self.getFocusId())
+
+    def _show_view(self, focus):
         """The details while the icons have focus, the rows otherwise; and the tooltip."""
-        on_icons = self.getFocusId() in ICON_IDS
+        on_icons = focus in ICON_IDS
         self.setProperty("view", "info" if on_icons else "rows")
         if on_icons:
-            self._place_tooltip()
+            self._place_tooltip(focus)
 
-    def _place_tooltip(self):
+    def _place_tooltip(self, focus):
         """The focused icon's name, beside it. Hidden icons leave no gap, so count the shown ones."""
-        focus = self.getFocusId()
         shown = [control_id for control_id, prop in ICONS if prop is None or self.getProperty(prop)]
         if focus not in shown:
             return
@@ -188,8 +207,9 @@ class HTBlackDetailWindow(DetailWindow):
         favourite = self.getControl(FAVOURITE_BUTTON).isSelected()
         self.setProperty("watched_tip", "Mark as not watched" if watched else "Mark as watched")
         self.setProperty("favourite_tip", "Remove from favourites" if favourite else "Add to favourites")
-        if self.getFocusId() in ICON_IDS:
-            self._place_tooltip()
+        focus = self.getFocusId()
+        if focus in ICON_IDS:
+            self._place_tooltip(focus)
 
     # More -------------------------------------------------------------------------
 

@@ -726,7 +726,7 @@ def detail():
     <texturefocus border="22" colordiffuse="F007080C">jellyelec-pill.png</texturefocus>
     <enable>false</enable>
     <label>$INFO[Window.Property(tip)]</label>
-    <visible>!String.IsEmpty(Window.Property(tip)) + ControlGroup(300).HasFocus()</visible>
+    <visible>!String.IsEmpty(Window.Property(tip)) + ControlGroup(300).HasFocus() + {INFO_VIEW}</visible>
 </control>
 '''
 

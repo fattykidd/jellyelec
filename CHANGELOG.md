@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.92
+- HT Black film page: Right from the icons sometimes brought up the rows without moving focus
+  to them (a second press was needed), and Back from a row sometimes left focus behind. Focus
+  is now checked until it lands, and the view follows wherever focus is. The tooltip no longer
+  shows over the rows.
+
 ## 0.1.91
 - HT Black film page (also shows and episodes): a strip of round icons down the left (Play,
   Cinema mode, Trailer, Audio and subtitles, Watched, Favourite, More), with the focused one's
