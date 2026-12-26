@@ -1,4 +1,4 @@
-"""The weather icon in the top bar.
+"""The weather icon in the top bar (and the forecast screen's, weather_screen.py).
 
 Kodi's weather add-ons report the conditions as a code (Weather.FanartCode), numbered the way
 Yahoo's weather service numbered them: 0 to 47, such as 32 for sunny or 11 for showers.
@@ -24,6 +24,15 @@ ICON_CODES = {
     "sun": (32, 34, 36),
 }
 ICON_FOR_CODE = {code: icon for icon, codes in ICON_CODES.items() for code in codes}
+
+
+def icon_for_code(code):
+    """The texture for a condition code ("28", or an icon file name such as ".../28.png"), or ""."""
+    code = (code or "").strip()
+    if not code.isdigit():
+        code = os.path.splitext(os.path.basename(code))[0]
+    name = ICON_FOR_CODE.get(int(code)) if code.isdigit() else None
+    return f"jellyelec-weather-{name}.png" if name else ""
 
 
 def icon():

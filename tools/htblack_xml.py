@@ -1376,10 +1376,144 @@ def ht_something(page):
     return page
 
 
+# Weather -----------------------------------------------------------------------------------
+
+def weather_page():
+    """The forecast (weather_screen.py, mockup 10): now down the left, the next hours and the
+    week beside it."""
+    facts = "".join(
+        label(80, 420 + (n - 1) * 52, 220, 40, f"$INFO[Window.Property(fact_{n}_name)]", "JE_Light", MUTED, shadow=False)
+        + label(300, 420 + (n - 1) * 52, 180, 40, f"$INFO[Window.Property(fact_{n}_value)]", "JE_Light", LIGHT,
+                align="right", shadow=False)
+        for n in range(1, 6))
+    hour = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>140</width>
+    <height>190</height>
+    <texture border="16" colordiffuse="0DFFFFFF">jellyelec-box.png</texture>
+</control>
+{label(0, 18, 140, 30, "$INFO[ListItem.Label]", "JE_Light", MUTED, align="center", shadow=False)}<control type="image">
+    <left>46</left>
+    <top>62</top>
+    <width>48</width>
+    <height>48</height>
+    <texture>$INFO[ListItem.Icon]</texture>
+</control>
+{label(0, 126, 140, 44, "$INFO[ListItem.Label2]", "JE_LightLarge", WHITE, align="center", shadow=False)}'''
+    week_w = 1824 - 620
+    day = lambda focused: (f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{week_w}</width>
+    <height>84</height>
+    <texture border="16">jellyelec-focus-box.png</texture>
+    <visible>Control.HasFocus(200)</visible>
+</control>
+''' if focused else "") + label(24, 0, 260, 84, "$INFO[ListItem.Label]", "JE_LightLarge", BLUE if focused else WHITE, shadow=False) + f'''<control type="image">
+    <left>290</left>
+    <top>20</top>
+    <width>44</width>
+    <height>44</height>
+    <texture>$INFO[ListItem.Icon]</texture>
+</control>
+{label(360, 0, 400, 84, "$INFO[ListItem.Label2]", "JE_Light", LIGHT, shadow=False)}{label(770, 0, 90, 84, "$INFO[ListItem.Property(low)]", "JE_Light", MUTED, align="right", shadow=False)}<control type="image">
+    <left>884</left>
+    <top>38</top>
+    <width>200</width>
+    <height>8</height>
+    <texture border="4" colordiffuse="1AFFFFFF">jellyelec-pill.png</texture>
+</control>
+<control type="ranges">
+    <left>884</left>
+    <top>38</top>
+    <width>200</width>
+    <height>8</height>
+    <texturebg>-</texturebg>
+    <lefttexture>-</lefttexture>
+    <midtexture>jellyelec-range.png</midtexture>
+    <righttexture>-</righttexture>
+    <info>ListItem.Property(range)</info>
+</control>
+{label(1104, 0, 90, 84, "$INFO[ListItem.Property(high)]", "JE_Light", WHITE, shadow=False)}'''
+    no_hours = "String.IsEmpty(Window.Property(has_hours))"
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="FF07080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>560</width>
+    <height>1080</height>
+    <texture colordiffuse="08FFFFFF">jellyelec-white.png</texture>
+</control>
+''' + label(80, 50, 400, 40, "WEATHER", "JE_LabelBold", MUTED, shadow=False) \
+      + label(80, 92, 440, 56, "$INFO[Window.Property(location)]", "JE_Menu", WHITE, shadow=False) \
+      + f'''<control type="image">
+    <left>80</left>
+    <top>180</top>
+    <width>110</width>
+    <height>110</height>
+    <texture>$INFO[Window.Property(icon)]</texture>
+</control>
+''' + label(210, 170, 320, 130, "$INFO[Window.Property(temperature)]", "JE_LightHuge", WHITE, shadow=False) \
+      + label(80, 318, 440, 44, "$INFO[Window.Property(conditions)]", "JE_LightLarge", SOFT, shadow=False) \
+      + facts \
+      + f'''<control type="group">
+    <visible>!{no_hours}</visible>
+{indent(label(620, 50, 800, 40, "THE NEXT HOURS", "JE_LabelBold", LILAC, shadow=False), 4)}    <control type="list" id="100">
+        <left>620</left>
+        <top>96</top>
+        <width>{week_w}</width>
+        <height>190</height>
+        <orientation>horizontal</orientation>
+        <itemlayout width="152" height="190">
+{indent(hour, 12)}        </itemlayout>
+        <focusedlayout width="152" height="190">
+{indent(hour, 12)}        </focusedlayout>
+    </control>
+</control>
+<control type="group">
+    <animation effect="slide" start="0,0" end="0,-290" time="0" condition="{no_hours}">Conditional</animation>
+{indent(label(620, 340, 800, 40, "THE WEEK", "JE_LabelBold", LILAC, shadow=False), 4)}    <control type="list" id="200">
+        <left>620</left>
+        <top>384</top>
+        <width>{week_w}</width>
+        <height>{7 * 90}</height>
+        <orientation>vertical</orientation>
+        <itemlayout width="{week_w}" height="90">
+{indent(day(False), 12)}        </itemlayout>
+        <focusedlayout width="{week_w}" height="90">
+{indent(day(True), 12)}        </focusedlayout>
+    </control>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The weather forecast, HT Black look (mockup 10), from the home screen's side panel.
+    Generated by tools/htblack_xml.py; filled by resources/lib/weather_screen.py.
+      100  the next hours
+      200  the week
+-->
+<window>
+    <defaultcontrol always="true">200</defaultcontrol>
+    <animation effect="fade" time="200">WindowOpen</animation>
+    <animation effect="fade" time="150">WindowClose</animation>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
 (SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
+(SKIN / "htblack-weather.xml").write_text(weather_page(), encoding="utf-8")
 (SKIN / "htblack-episodes.xml").write_text(episodes_page(), encoding="utf-8")
 (SKIN / "htblack-something.xml").write_text(ht_something((SKIN / "jellyelec-something.xml").read_text(encoding="utf-8")),
                                             encoding="utf-8")
@@ -1387,4 +1521,4 @@ def ht_something(page):
                                          encoding="utf-8")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, -weather.xml, -picker.xml and -filters.xml")

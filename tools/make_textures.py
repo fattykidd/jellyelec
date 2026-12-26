@@ -244,6 +244,19 @@ def web_osd_textures():
     save(credits, "jellyelec-osd-tick-credits.png")
 
 
+def range_bar():
+    """The weather forecast's temperature range: blue (cold) to lilac (warm), left to right."""
+    width, height = 256, 8
+    image = Image.new("RGBA", (width, height))
+    start, end = (0x5C, 0xC8, 0xEE), (0xC8, 0x8B, 0xDC)
+    for x in range(width):
+        share = x / (width - 1)
+        colour = tuple(round(a + (b - a) * share) for a, b in zip(start, end)) + (255,)
+        for y in range(height):
+            image.putpixel((x, y), colour)
+    return image
+
+
 def dark_focus_white_ring(size, radius):
     """As dark_focus, with a white ring, for a colordiffuse to tint: only the ring takes the
     colour (the fill is black). Need a suggestion?'s choices use it: blue, or lilac once chosen."""
@@ -495,6 +508,7 @@ def main():
     # bar shorter than the 64 texture's rounded ends drew a stray mark at its tip.
     save(dark_focus(52, 26), "jellyelec-focus-pill-small.png")
     save(dark_focus_white_ring(64, 32), "jellyelec-focus-pill-ring.png")
+    save(range_bar(), "jellyelec-range.png")
     start_card()
     sound_view()
     weather_icons()

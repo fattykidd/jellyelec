@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, help_screen, weather
+from resources.lib import appliance, help_screen, weather, weather_screen
 from resources.lib.formatting import spotlight_meta
 from resources.lib.home import (
     CLOSE_ACTIONS,
@@ -252,7 +252,9 @@ class HTBlackHomeWindow(HomeWindow):
         elif kind == "help":
             with self._covered_by_another_screen():
                 help_screen.show_help()
-        # The weather row shows the temperature now; a forecast screen is still to come.
+        elif kind == "weather":
+            with self._covered_by_another_screen():
+                weather_screen.show_weather()
 
     def _spotlight_may_change(self):
         """The fanart takes turns only while the menu has focus, at a library."""

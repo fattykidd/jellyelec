@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.110
+- HT Black: Weather in the side panel opens the forecast (mockup 10). Down the left, the
+  place, a big temperature with its icon, the conditions, and feels like, wind, humidity,
+  sunrise and sunset; beside them the next eight hours, and the week with each day's low and
+  high and a blue-to-lilac bar for its range. It reads what Kodi's weather add-on fetched,
+  leaving off whatever that add-on doesn't give. Back or Home closes it.
+- New font JE_LightHuge (Inter Light, 110) for the temperature; until the skin has it, Kodi
+  draws the number smaller.
+
 ## 0.1.109
 - The remote's Home key goes back to the home screen from any of JellyELEC's screens (a show's
   episodes, a film's page, a person, search, a library, the guide, Settings, Help), closing
