@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details
+from resources.lib import go_home, media_details
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_heading, spotlight_meta
@@ -26,7 +26,12 @@ CLOSE_ACTIONS = (xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_PREVIOUS_MENU)
 
 def show_episodes(client, series, season_id):
     """Open the episodes screen for a show, starting on one season. Returns when the user goes back."""
-    window = EpisodesWindow(*screen("jellyelec-episodes.xml"))
+    layout = screen("jellyelec-episodes.xml")
+    if layout[0].startswith("htblack-"):
+        from resources.lib.ht_episodes import HTBlackEpisodesWindow as window_class  # it builds on this module
+    else:
+        window_class = EpisodesWindow
+    window = window_class(*layout)
     window.client = client
     window.series = series
     window.season_id = season_id
@@ -49,6 +54,8 @@ class EpisodesWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again after the detail page closes; load only once.
         if self._loaded:
             return
@@ -60,6 +67,9 @@ class EpisodesWindow(xbmcgui.WindowXML):
         self._load_seasons()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             self._go_back()
             return

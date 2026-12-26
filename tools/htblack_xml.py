@@ -1,6 +1,8 @@
 """Generates the HT Black look's screens (htblack-*.xml), beside Classic's in the same folder
 so they share its textures. So far: the home screen (htblack-home.xml), the library grid
-(htblack-library.xml) and the detail page (htblack-detail.xml).
+(htblack-library.xml), the detail page (htblack-detail.xml), a show's seasons and episodes
+(htblack-episodes.xml), Search (htblack-search.xml, restyled from Classic's) and Help
+(htblack-help.xml).
 
 The home screen's rows are Classic's own (the stack of rows in jellyelec-home.xml), copied
 in with their headings restyled, so both looks fill and move through them the same way.
@@ -91,7 +93,7 @@ def menu_item(focused):
                     <top>4</top>
                     <width>{MENU_W}</width>
                     <height>{EXTRA_ROW - 8}</height>
-                    <texture border="32">jellyelec-focus-pill.png</texture>
+                    <texture border="26">jellyelec-focus-pill-small.png</texture>
                     <visible>Control.HasFocus(300) + {EXTRA}</visible>
                 </control>
 ''' if focused else ""
@@ -1091,10 +1093,484 @@ def help_page():
 '''
 
 
+# A show's seasons and episodes --------------------------------------------------------------
+
+SHOW_PANE_W = 560
+EPISODES_LEFT, EPISODES_RIGHT = 620, 1824
+EPISODE_H = 204
+THUMB_W, THUMB_H = 320, 180
+
+
+def season_entry(focused):
+    """A season in the left pane, as the home menu's entries: in focus, HT Black's focus; the
+    season showing while the episodes have focus, a lilac bar beside it."""
+    focus_bar = f'''<control type="image">
+    <left>-40</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>62</height>
+    <texture border="31">jellyelec-focus-pill.png</texture>
+    <visible>Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>10</top>
+    <width>6</width>
+    <height>50</height>
+    <texture colordiffuse="FFAA5CC3">jellyelec-white.png</texture>
+    <visible>!Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+''' if focused else ""
+    name_colour = BLUE if focused else SOFT
+    return focus_bar + f'''<control type="label">
+    <left>80</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W - 200}</width>
+    <height>62</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{name_colour}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+    {"<visible>Control.HasFocus(" + str(SEASON_BAR_ID) + ")</visible>" if focused else ""}
+</control>
+''' + (f'''<control type="label">
+    <left>80</left>
+    <top>4</top>
+    <width>{SHOW_PANE_W - 200}</width>
+    <height>62</height>
+    <aligny>center</aligny>
+    <font>JE_MenuSmall</font>
+    <textcolor>{WHITE}</textcolor>
+    <label>$INFO[ListItem.Label]</label>
+    <visible>!Control.HasFocus({SEASON_BAR_ID})</visible>
+</control>
+''' if focused else "")
+
+
+def episode_row(focused):
+    """An episode: its picture (with a progress bar, or a dot once watched), its number and
+    name, length and how far you've got; in focus, in HT Black's focus with its plot."""
+    frame = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{EPISODES_RIGHT - EPISODES_LEFT}</width>
+    <height>{EPISODE_H - 8}</height>
+    <texture border="16">jellyelec-focus-box.png</texture>
+    <visible>Control.HasFocus({EPISODE_LIST_ID})</visible>
+</control>
+''' if focused else ""
+    title = BLUE if focused else WHITE
+    text_left = 12 + THUMB_W + 28
+    text_w = EPISODES_RIGHT - EPISODES_LEFT - text_left - 24
+    body = frame + f'''<control type="image">
+    <left>12</left>
+    <top>8</top>
+    <width>{THUMB_W}</width>
+    <height>{THUMB_H}</height>
+    <aspectratio>scale</aspectratio>
+    <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[ListItem.Art(thumb)]</texture>
+</control>
+<control type="progress">
+    <left>24</left>
+    <top>{8 + THUMB_H - 16}</top>
+    <width>{THUMB_W - 24}</width>
+    <height>6</height>
+    <texturebg colordiffuse="4DFFFFFF">jellyelec-white.png</texturebg>
+    <midtexture colordiffuse="FFAA5CC3">jellyelec-white.png</midtexture>
+    <info>ListItem.PercentPlayed</info>
+    <visible>Integer.IsGreater(ListItem.PercentPlayed,0) + String.IsEmpty(ListItem.Property(watched))</visible>
+</control>
+<control type="image">
+    <left>{12 + THUMB_W - 42}</left>
+    <top>18</top>
+    <width>30</width>
+    <height>30</height>
+    <texture colordiffuse="FFAA5CC3">jellyelec-icon-check-on.png</texture>
+    <visible>!String.IsEmpty(ListItem.Property(watched))</visible>
+</control>
+''' + label(text_left, 14, text_w, 44, "$INFO[ListItem.Label]", "JE_LightLarge", title, shadow=False)
+    if focused:
+        body += f'''<control type="group">
+    <visible>Control.HasFocus({EPISODE_LIST_ID})</visible>
+{indent(label(text_left, 60, text_w, 32, "$INFO[Window.Property(episode_meta)]", "JE_Light", MUTED, shadow=False), 4)}    <control type="textbox">
+        <left>{text_left}</left>
+        <top>96</top>
+        <width>{text_w}</width>
+        <height>96</height>
+        <font>JE_Light</font>
+        <textcolor>{SOFT}</textcolor>
+        <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
+        <label>$INFO[Window.Property(episode_plot)]</label>
+    </control>
+</control>
+<control type="group">
+    <visible>!Control.HasFocus({EPISODE_LIST_ID})</visible>
+{indent(label(text_left, 60, text_w, 32, "$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]", "JE_Light", MUTED, shadow=False), 4)}</control>
+'''
+    else:
+        body += label(text_left, 60, text_w, 32, "$INFO[ListItem.Property(runtime)]$INFO[ListItem.Property(status),  ·  ,]",
+                      "JE_Light", MUTED, shadow=False)
+    return body
+
+
+SEASON_BAR_ID, EPISODE_LIST_ID = 600, 610
+
+
+def episodes_page():
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>400</fadetime>
+    <texture background="true">$INFO[Window.Property(backdrop)]</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="C707080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>1080</height>
+    <texture colordiffuse="8C07080C">jellyelec-white.png</texture>
+</control>
+'''
+    body += label(80, 50, SHOW_PANE_W - 120, 64, "$INFO[Window.Property(series_caps)]", "JE_Menu", WHITE)
+    body += label(80, 122, SHOW_PANE_W - 120, 36, "$INFO[Window.Property(series_meta)]", "JE_Light", LIGHT)
+    body += f'''<control type="textbox">
+    <left>80</left>
+    <top>172</top>
+    <width>{SHOW_PANE_W - 140}</width>
+    <height>200</height>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
+    <label>$INFO[Window.Property(series_plot)]</label>
+</control>
+<control type="list" id="{SEASON_BAR_ID}">
+    <left>0</left>
+    <top>400</top>
+    <width>{SHOW_PANE_W}</width>
+    <height>640</height>
+    <orientation>vertical</orientation>
+    <onright>{EPISODE_LIST_ID}</onright>
+    <scrolltime tween="cubic" easing="out">200</scrolltime>
+    <itemlayout width="{SHOW_PANE_W}" height="72">
+{indent(season_entry(False), 8)}    </itemlayout>
+    <focusedlayout width="{SHOW_PANE_W}" height="72">
+{indent(season_entry(True), 8)}    </focusedlayout>
+</control>
+'''
+    body += label(EPISODES_LEFT, 50, 800, 40, "$INFO[Window.Property(season_heading)]", "JE_LabelBold", LILAC, shadow=False)
+    body += label(EPISODES_RIGHT - 600, 50, 600, 40, "$INFO[Window.Property(season_progress)]", "JE_Light", MUTED,
+                  align="right", shadow=False)
+    body += f'''<control type="list" id="{EPISODE_LIST_ID}">
+    <left>{EPISODES_LEFT}</left>
+    <top>104</top>
+    <width>{EPISODES_RIGHT - EPISODES_LEFT}</width>
+    <height>{1080 - 104 - 24}</height>
+    <orientation>vertical</orientation>
+    <onleft>{SEASON_BAR_ID}</onleft>
+    <scrolltime tween="cubic" easing="out">220</scrolltime>
+    <itemlayout width="{EPISODES_RIGHT - EPISODES_LEFT}" height="{EPISODE_H}">
+{indent(episode_row(False), 8)}    </itemlayout>
+    <focusedlayout width="{EPISODES_RIGHT - EPISODES_LEFT}" height="{EPISODE_H}">
+{indent(episode_row(True), 8)}    </focusedlayout>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    A show's seasons and episodes, HT Black look (mockups 8a and 8b). Generated by
+    tools/htblack_xml.py; run by resources/lib/ht_episodes.py, which builds on episodes.py.
+      600  the seasons, down the left
+      610  the chosen season's episodes
+-->
+<window>
+    <defaultcontrol always="true">{EPISODE_LIST_ID}</defaultcontrol>
+    <backgroundcolor>0xFF07080C</backgroundcolor>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
+# Search: Classic's, in HT Black's style ------------------------------------------------------
+
+def ht_search(page):
+    """htblack-search.xml from Classic's jellyelec-search.xml (tools/search_xml.py), restyled:
+    HT Black's dark focus for the keys, buttons and recent searches, a dark field for what's
+    typed, blue rings on the results, and lilac capitals for the headings (mockups 9a, 9b)."""
+    def sub(pattern, replacement, text, count=0):
+        changed, made = re.subn(pattern, replacement, text, count=count, flags=re.S)
+        assert made, f"nothing matched {pattern!r}"
+        return changed
+
+    page = page.replace("<!--", "<!--\n    HT Black's copy of jellyelec-search.xml, made by tools/htblack_xml.py (ht_search());\n"
+                        "    change tools/search_xml.py, then run both.\n", 1)
+    page = sub(r"<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>", page)
+    # The title, as HT Black's small capitals.
+    page = sub(r"<font>JE_TitleSmall</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>Search</label>",
+               rf"<font>JE_LabelBold</font>\1<textcolor>{MUTED}</textcolor>\2<label>SEARCH</label>", page, 1)
+    # What's typed: in a dark field with a thin blue ring.
+    page = sub(r'<texture border="32">jellyelec-pill\.png</texture>(\s*)<colordiffuse>1AFFFFFF</colordiffuse>',
+               r'<texture border="32">jellyelec-focus-pill.png</texture>', page, 1)
+    # The keys' and recent searches' focus.
+    def dark(match):
+        block = match.group(0)
+        if "Control.HasFocus(800)" not in block and "Control.HasFocus(820)" not in block:
+            return block
+        block = re.sub(r'<texture border="(\d+)">jellyelec-pill\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                       r'<texture border="\1">jellyelec-focus-pill.png</texture>', block)
+        return block.replace("<textcolor>FFFFFFFF</textcolor>", f"<textcolor>{BLUE}</textcolor>")
+    page = re.sub(r"<focusedlayout\b.*?</focusedlayout>", dark, page, flags=re.S)
+    # Space, Delete and Clear.
+    page = sub(r'<focusedcolor>FFFFFFFF</focusedcolor>(\s*)<texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+               rf'<focusedcolor>{BLUE}</focusedcolor>\1<texturefocus border="28">jellyelec-focus-pill.png</texturefocus>', page)
+    # The results' focus rings in blue, as the rest of HT Black's.
+    page = sub(r"(jellyelec-ring(?:-round)?\.png</texture>\s*)<colordiffuse>FFAA5CC3</colordiffuse>",
+               rf"\1<colordiffuse>{BLUE}</colordiffuse>", page)
+    # Headings: lilac capitals, the count after them as it was.
+    page = sub(r"<font>JE_Heading</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>([A-Za-z ]+)(\$INFO\[[^<]*)?</label>",
+               lambda m: (f"<font>JE_LabelBold</font>{m.group(1)}<textcolor>{LILAC}</textcolor>{m.group(2)}"
+                          f"<label>{m.group(3).upper()}{m.group(4) or ''}</label>"), page)
+    page = sub(r"<label>Recent</label>", "<label>RECENT</label>", page, 1)
+    return page
+
+
+# Need a suggestion?: Classic's Something to watch, in HT Black's style ---------------------
+
+def ht_something(page):
+    """htblack-something.xml from Classic's jellyelec-something.xml (tools/something_xml.py),
+    under HT Black's name for it, Need a suggestion?, with HT Black's dark focus: a choice's
+    ring is blue, or lilac once it's chosen (something_to_watch.py's ring_ properties). The
+    key hints go, as Help explains them."""
+    def sub(pattern, replacement, text, count=0):
+        changed, made = re.subn(pattern, replacement, text, count=count, flags=re.S)
+        assert made, f"nothing matched {pattern!r}"
+        return changed
+
+    page = page.replace("<!--", "<!--\n    HT Black's copy of jellyelec-something.xml, made by tools/htblack_xml.py\n"
+                        "    (ht_something()); change tools/something_xml.py, then run both.\n", 1)
+    page = sub(r"<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>", page)
+    page = sub(r"<label>Something to watch</label>", "<label>NEED A SUGGESTION?</label>", page)
+    for name in ("Mood", "Length", "Era", "Seen it?"):
+        page = sub(rf"<textcolor>FFD5D6DE</textcolor>(\s*)<label>{re.escape(name)}</label>",
+                   rf"<textcolor>{MUTED}</textcolor>\1<label>{name.upper()}</label>", page, 1)
+    # The choices: the ring tinted per choice.
+    page = sub(r'<texturefocus border="26" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>(\s*)'
+               r'<texturenofocus border="26" colordiffuse="\$INFO\[Window\.Property\(tint_(\d+)\)\]">',
+               r'<texturefocus border="26" colordiffuse="$INFO[Window.Property(ring_\2)]">jellyelec-focus-pill-ring.png</texturefocus>\1'
+               r'<texturenofocus border="26" colordiffuse="$INFO[Window.Property(tint_\2)]">', page)
+    # The other buttons (Find three films, Play, Details, Three more and the rest).
+    page = sub(r'<texturefocus border="(\d+)" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+               r'<texturefocus border="\1">jellyelec-focus-pill.png</texturefocus>', page)
+    page = page.replace("<focusedcolor>FFFFFFFF</focusedcolor>", f"<focusedcolor>{BLUE}</focusedcolor>")
+    # No key hints.
+    page = sub(r'\s*<control type="label">(?:(?!</control>).)*<label>OK  [^<]*</label>(?:(?!</control>).)*</control>', "", page)
+    return page
+
+
+# Weather -----------------------------------------------------------------------------------
+
+def weather_page():
+    """The forecast (weather_screen.py, mockup 10): now down the left, the next hours and the
+    week beside it."""
+    facts = "".join(
+        label(80, 420 + (n - 1) * 52, 220, 40, f"$INFO[Window.Property(fact_{n}_name)]", "JE_Light", MUTED, shadow=False)
+        + label(300, 420 + (n - 1) * 52, 180, 40, f"$INFO[Window.Property(fact_{n}_value)]", "JE_Light", LIGHT,
+                align="right", shadow=False)
+        for n in range(1, 6))
+    hour = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>140</width>
+    <height>190</height>
+    <texture border="16" colordiffuse="0DFFFFFF">jellyelec-box.png</texture>
+</control>
+{label(0, 18, 140, 30, "$INFO[ListItem.Label]", "JE_Light", MUTED, align="center", shadow=False)}<control type="image">
+    <left>46</left>
+    <top>62</top>
+    <width>48</width>
+    <height>48</height>
+    <texture>$INFO[ListItem.Icon]</texture>
+</control>
+{label(0, 126, 140, 44, "$INFO[ListItem.Label2]", "JE_LightLarge", WHITE, align="center", shadow=False)}'''
+    week_w = 1824 - 620
+    day = lambda focused: (f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{week_w}</width>
+    <height>84</height>
+    <texture border="16">jellyelec-focus-box.png</texture>
+    <visible>Control.HasFocus(200)</visible>
+</control>
+''' if focused else "") + label(24, 0, 260, 84, "$INFO[ListItem.Label]", "JE_LightLarge", BLUE if focused else WHITE, shadow=False) + f'''<control type="image">
+    <left>290</left>
+    <top>20</top>
+    <width>44</width>
+    <height>44</height>
+    <texture>$INFO[ListItem.Icon]</texture>
+</control>
+{label(360, 0, 400, 84, "$INFO[ListItem.Label2]", "JE_Light", LIGHT, shadow=False)}{label(770, 0, 90, 84, "$INFO[ListItem.Property(low)]", "JE_Light", MUTED, align="right", shadow=False)}<control type="image">
+    <left>884</left>
+    <top>38</top>
+    <width>200</width>
+    <height>8</height>
+    <texture border="4" colordiffuse="1AFFFFFF">jellyelec-pill.png</texture>
+</control>
+<control type="ranges">
+    <left>884</left>
+    <top>38</top>
+    <width>200</width>
+    <height>8</height>
+    <texturebg>-</texturebg>
+    <lefttexture>-</lefttexture>
+    <midtexture>jellyelec-range.png</midtexture>
+    <righttexture>-</righttexture>
+    <info>ListItem.Property(range)</info>
+</control>
+{label(1104, 0, 90, 84, "$INFO[ListItem.Property(high)]", "JE_Light", WHITE, shadow=False)}'''
+    no_hours = "String.IsEmpty(Window.Property(has_hours))"
+    body = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="FF07080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>560</width>
+    <height>1080</height>
+    <texture colordiffuse="08FFFFFF">jellyelec-white.png</texture>
+</control>
+''' + label(80, 50, 400, 40, "WEATHER", "JE_LabelBold", MUTED, shadow=False) \
+      + label(80, 92, 440, 56, "$INFO[Window.Property(location)]", "JE_Menu", WHITE, shadow=False) \
+      + f'''<control type="image">
+    <left>80</left>
+    <top>180</top>
+    <width>110</width>
+    <height>110</height>
+    <texture>$INFO[Window.Property(icon)]</texture>
+</control>
+''' + label(210, 170, 320, 130, "$INFO[Window.Property(temperature)]", "JE_LightHuge", WHITE, shadow=False) \
+      + label(80, 318, 440, 44, "$INFO[Window.Property(conditions)]", "JE_LightLarge", SOFT, shadow=False) \
+      + facts \
+      + f'''<control type="group">
+    <visible>!{no_hours}</visible>
+{indent(label(620, 50, 800, 40, "THE NEXT HOURS", "JE_LabelBold", LILAC, shadow=False), 4)}    <control type="list" id="100">
+        <left>620</left>
+        <top>96</top>
+        <width>{week_w}</width>
+        <height>190</height>
+        <orientation>horizontal</orientation>
+        <itemlayout width="152" height="190">
+{indent(hour, 12)}        </itemlayout>
+        <focusedlayout width="152" height="190">
+{indent(hour, 12)}        </focusedlayout>
+    </control>
+</control>
+<control type="group">
+    <animation effect="slide" start="0,0" end="0,-290" time="0" condition="{no_hours}">Conditional</animation>
+{indent(label(620, 340, 800, 40, "THE WEEK", "JE_LabelBold", LILAC, shadow=False), 4)}    <control type="list" id="200">
+        <left>620</left>
+        <top>384</top>
+        <width>{week_w}</width>
+        <height>{7 * 90}</height>
+        <orientation>vertical</orientation>
+        <itemlayout width="{week_w}" height="90">
+{indent(day(False), 12)}        </itemlayout>
+        <focusedlayout width="{week_w}" height="90">
+{indent(day(True), 12)}        </focusedlayout>
+    </control>
+</control>
+'''
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The weather forecast, HT Black look (mockup 10), from the home screen's side panel.
+    Generated by tools/htblack_xml.py; filled by resources/lib/weather_screen.py.
+      100  the next hours
+      200  the week
+-->
+<window>
+    <defaultcontrol always="true">200</defaultcontrol>
+    <animation effect="fade" time="200">WindowOpen</animation>
+    <animation effect="fade" time="150">WindowClose</animation>
+    <controls>
+{indent(body, 8)}    </controls>
+</window>
+'''
+
+
+# The smaller screens: Classic's, with HT Black's focus ---------------------------------------
+
+# Classic screens HT Black takes as they are but for the focus (and its background): cast
+# pages, Settings and the screens it opens (file browser, network, Bluetooth, Quick Connect,
+# TMDb), the pop-ups and the ones during playback.
+RESTYLED = ("person", "filmography", "settings", "files", "network", "bluetooth", "quickconnect",
+            "tmdbkey", "tmdbtitle", "question", "progress", "chapters", "upnext", "upnext-film",
+            "skipintro", "keyboard", "mediainfo", "artwork", "cinema")
+
+
+def ht_restyle(page, name):
+    """htblack-<name>.xml from Classic's jellyelec-<name>.xml: buttons and focused rows take
+    HT Black's dark focus (a dark fill in a thin blue ring, the text blue), focus rings on
+    pictures turn blue, and the background matches HT Black's. None if there's nothing to
+    change, so Classic's file is used as it is."""
+    original = page
+    page = page.replace("<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>")
+    # Buttons.
+    page = re.sub(r'<texturefocus border="(\d+)" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+                  r'<texturefocus border="\1">jellyelec-focus-pill.png</texturefocus>', page)
+    page = page.replace("<focusedcolor>FFFFFFFF</focusedcolor>", f"<focusedcolor>{BLUE}</focusedcolor>")
+
+    # Focused rows in lists: the blue pill or box, and the white text on it.
+    def dark(match):
+        block = match.group(0)
+        restyled = re.sub(r'<texture border="(\d+)">jellyelec-pill\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                          r'<texture border="\1">jellyelec-focus-pill.png</texture>', block)
+        restyled = re.sub(r'<texture border="(\d+)">jellyelec-box\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                          r'<texture border="\1">jellyelec-focus-box.png</texture>', restyled)
+        if restyled != block:
+            restyled = restyled.replace("<textcolor>FFFFFFFF</textcolor>", f"<textcolor>{BLUE}</textcolor>")
+        return restyled
+    page = re.sub(r"<focusedlayout\b.*?</focusedlayout>", dark, page, flags=re.S)
+    # Rows whose focus is a purple ring (Settings' and the file browser's): HT Black's focus.
+    page = re.sub(r'<texture border="(\d+)">jellyelec-pill-ring\.png</texture>(\s*)<colordiffuse>FFAA5CC3</colordiffuse>',
+                  r'<texture border="\1">jellyelec-focus-pill.png</texture>', page)
+    # Focus rings on posters and photos: blue, as the rest of HT Black's.
+    page = re.sub(r"(jellyelec-ring(?:-round)?\.png</texture>\s*)<colordiffuse>FFAA5CC3</colordiffuse>",
+                  rf"\1<colordiffuse>{BLUE}</colordiffuse>", page)
+    if page == original:
+        return None
+    return page.replace("<!--", f"<!--\n    HT Black's copy of jellyelec-{name}.xml, made by tools/htblack_xml.py (ht_restyle());\n"
+                        "    change the Classic file (or the tool that makes it), then run this one.\n", 1)
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
 (SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
+(SKIN / "htblack-weather.xml").write_text(weather_page(), encoding="utf-8")
+(SKIN / "htblack-episodes.xml").write_text(episodes_page(), encoding="utf-8")
+(SKIN / "htblack-something.xml").write_text(ht_something((SKIN / "jellyelec-something.xml").read_text(encoding="utf-8")),
+                                            encoding="utf-8")
+(SKIN / "htblack-search.xml").write_text(ht_search((SKIN / "jellyelec-search.xml").read_text(encoding="utf-8")),
+                                         encoding="utf-8")
+for name in RESTYLED:
+    restyled = ht_restyle((SKIN / f"jellyelec-{name}.xml").read_text(encoding="utf-8"), name)
+    if restyled:
+        (SKIN / f"htblack-{name}.xml").write_text(restyled, encoding="utf-8")
+    else:
+        print(f"  jellyelec-{name}.xml: nothing to restyle, Classic's is used")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -help.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -something.xml, -help.xml, "
+      "-weather.xml, -picker.xml, -filters.xml and the restyled smaller screens")

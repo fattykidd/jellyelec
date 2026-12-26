@@ -7,7 +7,7 @@ your library.
 
 import xbmcgui
 
-from resources.lib import cast_info
+from resources.lib import cast_info, go_home
 from resources.lib.kodi import screen
 from resources.lib.tmdb import Tmdb
 
@@ -45,6 +45,8 @@ class FilmographyWindow(xbmcgui.WindowXML):
     _showing = ()  # the entries in the panel, in its order
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         if self._loaded:
             return
         self._loaded = True
@@ -67,6 +69,9 @@ class FilmographyWindow(xbmcgui.WindowXML):
         self.setFocusId(TITLES if self._showing else FILTERS)
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             self.close()
 

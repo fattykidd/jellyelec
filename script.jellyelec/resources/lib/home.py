@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, popups, recent_channels, storage
+from resources.lib import appliance, go_home, recent_channels, storage
 from resources.lib.api import JellyfinError
 from resources.lib.detail import show_details
 from resources.lib.formatting import ends_at_text, episode_line, programme_meta, spotlight_meta
@@ -95,6 +95,7 @@ class HomeWindow(xbmcgui.WindowXML):
         # onInit runs again whenever a dialog closes over this window; load only once.
         if not self._loaded:
             self._loaded = True
+            go_home.arrived()  # nothing left over from a Home pressed before a restart
             self._row_data = {row: {} for row in ROWS}
             self._bar = self._make_bar()
             self.setProperty("weather_icon", weather.icon())
@@ -142,7 +143,9 @@ class HomeWindow(xbmcgui.WindowXML):
             self._go_back()
             return
         if action_id == xbmcgui.ACTION_CONTEXT_MENU:
-            self._confirm_sign_out()
+            # Home on the remote (go_home.py): already home, so to the menu. (Sign out is in
+            # Settings.)
+            self._show_menu_after_home()
             return
 
         # Kodi refreshes the weather now and then; picking up a change on the next key press is
@@ -163,6 +166,10 @@ class HomeWindow(xbmcgui.WindowXML):
             self._update_spotlight()
 
     def onClick(self, control_id):
+        self._handle_click(control_id)
+        self._finish_home_key()
+
+    def _handle_click(self, control_id):
         with self._covered_by_another_screen():
             if control_id == SETTINGS_BUTTON:
                 self._open_settings()
@@ -192,6 +199,25 @@ class HomeWindow(xbmcgui.WindowXML):
         finally:
             self._covered -= 1
             self._spot_shown_at = time.monotonic()
+            if go_home.arrived():
+                self._home_key = True  # Home was pressed on a screen opened from here
+
+    _home_key = False
+
+    def _finish_home_key(self):
+        """After a screen opened from here closes: if it was Home that closed it, show the menu.
+        True if so."""
+        if not self._home_key:
+            return False
+        self._home_key = False
+        self._show_menu_after_home()
+        return True
+
+    def _show_menu_after_home(self):
+        """Home: the library bar, on the library you were in."""
+        self._bar.focus()
+        self._update_spotlight()
+        self._last_focus = self.getFocusId()
 
     # Libraries ------------------------------------------------------------------
 
@@ -632,10 +658,6 @@ class HomeWindow(xbmcgui.WindowXML):
         elif next_step:
             self.next_step = next_step
             self.close()
-
-    def _confirm_sign_out(self):
-        if popups.yesno(ADDON_NAME, f"Sign out of {self.connection.server_name}?"):
-            self._sign_out()
 
     def _sign_out(self):
         self.connection.sign_out()

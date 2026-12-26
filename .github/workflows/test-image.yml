@@ -1,0 +1,36 @@
+# Builds a JellyELEC image to test on a box, without releasing it: the image to flash and the
+# update tar, kept for 30 days under the run's Artifacts. Nothing is published, so boxes don't
+# see it under Check for updates.
+#
+# Run it from the Actions tab, choosing the branch under "Use workflow from": main for what's
+# there now, or a p3i/... branch to try a new p3i base with the latest JellyELEC (press
+# "Update branch" on its pull request first, so it has main's commits). Once the build has
+# been tested on a box, run "Publish an image release".
+
+name: Build a test image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mtools squashfs-tools
+          sudo -E bash image/remaster.sh
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: JellyELEC-test-build-${{ github.run_number }}  # a branch name can hold a slash, which a name can't
+          path: dist/JellyELEC-*
+          retention-days: 30
+          compression-level: 0  # the image is already compressed

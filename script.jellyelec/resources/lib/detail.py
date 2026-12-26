@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import cinema_mode, media_details, popups, track_choice, versions
+from resources.lib import cinema_mode, go_home, media_details, popups, track_choice, versions
 from resources.lib.api import TICKS_PER_SECOND, JellyfinError
 from resources.lib.formatting import (
     ends_at_text,
@@ -113,6 +113,8 @@ class DetailWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again after playback or a dialog; load only once.
         if self._loaded:
             return
@@ -121,6 +123,9 @@ class DetailWindow(xbmcgui.WindowXML):
             self.close()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             self._go_back()
             return

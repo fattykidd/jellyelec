@@ -22,6 +22,7 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+from resources.lib import go_home
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import runtime_text
 from resources.lib.kodi import ADDON_NAME, PROFILE_PATH, log, screen
@@ -42,6 +43,9 @@ MOOD_SLOTS = 12
 # above the three picks, a little stronger).
 CHOICE_TINT = "17FFFFFF"
 CHOSEN_TINT = "73AA5CC3"
+# HT Black's focus on a choice: its ring blue, or lilac once chosen (htblack-something.xml).
+FOCUS_RING = "FF00A4DC"
+CHOSEN_FOCUS_RING = "FFC88BDC"
 REMEMBER_SETTING = "remember_picks"
 LAST_CHOICES_FILE = os.path.join(PROFILE_PATH, "something_to_watch.json")
 PICKS = 3
@@ -171,6 +175,8 @@ class SomethingWindow(xbmcgui.WindowXML):
     _loaded = False
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again whenever a screen opened from here closes; set up only once.
         if self._loaded:
             return
@@ -196,6 +202,9 @@ class SomethingWindow(xbmcgui.WindowXML):
         # _fetch_movies moves up to Mood if nothing's been pressed by then.
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         self._moved = True
         if action.getId() in CLOSE_ACTIONS:
             if self.getProperty("stage") == "results":
@@ -306,6 +315,7 @@ class SomethingWindow(xbmcgui.WindowXML):
     def _paint_choice(self, control_id, chosen):
         """A chosen choice's pill is purple; the others are faint grey."""
         self.setProperty(f"tint_{control_id}", CHOSEN_TINT if chosen else CHOICE_TINT)
+        self.setProperty(f"ring_{control_id}", CHOSEN_FOCUS_RING if chosen else FOCUS_RING)
 
     # The three picks --------------------------------------------------------------------
 

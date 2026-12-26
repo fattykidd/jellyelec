@@ -20,7 +20,7 @@ from resources.lib.detail import show_details
 from resources.lib.formatting import clock_text
 from resources.lib.kodi import ADDON_NAME, log, screen
 from resources.lib.listitems import backdrop_url, media_item, poster_url
-from resources.lib import film_collections, library_filters, media_details
+from resources.lib import film_collections, go_home, library_filters, media_details
 
 # Control IDs, matching jellyelec-library.xml.
 POSTER_GRID = 500
@@ -83,6 +83,8 @@ class LibraryWindow(xbmcgui.WindowXML):
     _closing = False
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again after the detail page closes; load only once.
         if self._loaded:
             return
@@ -93,6 +95,9 @@ class LibraryWindow(xbmcgui.WindowXML):
         self._load()
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() == xbmcgui.ACTION_MOVE_LEFT and self.getControl(POSTER_GRID).size() == 0:
             # Nothing matches the filters, so nothing has focus: Left still opens them.
             self._open_filters()

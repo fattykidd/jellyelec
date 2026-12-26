@@ -2,6 +2,63 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.112
+- HT Black's focus also on Settings' rows (their purple ring becomes the dark focus with a
+  blue ring) and on the screens Settings opens: the file browser, network, Bluetooth, Quick
+  Connect and the TMDb ones.
+- A "Build a test image" workflow (Actions tab): builds the image from any branch and keeps it
+  under the run's Artifacts, without releasing it, so a build can be tried on a box first.
+
+## 0.1.111
+- HT Black's focus on the smaller screens: a cast member's page and filmography, Settings,
+  the Yes/No questions, progress, chapters, media info, artwork, the on-screen keyboard, Up
+  Next (episodes and films) and Skip intro. Buttons and focused rows take the dark fill with
+  a thin blue ring and blue text, and focus rings on posters and photos turn blue. They're
+  copies of Classic's with only that changed (tools/htblack_xml.py, ht_restyle()), so they
+  keep up with Classic's.
+
+## 0.1.110
+- HT Black: Weather in the side panel opens the forecast (mockup 10). Down the left, the
+  place, a big temperature with its icon, the conditions, and feels like, wind, humidity,
+  sunrise and sunset; beside them the next eight hours, and the week with each day's low and
+  high and a blue-to-lilac bar for its range. It reads what Kodi's weather add-on fetched,
+  leaving off whatever that add-on doesn't give. Back or Home closes it.
+- New font JE_LightHuge (Inter Light, 110) for the temperature; until the skin has it, Kodi
+  draws the number smaller.
+
+## 0.1.109
+- The remote's Home key goes back to the home screen from any of JellyELEC's screens (a show's
+  episodes, a film's page, a person, search, a library, the guide, Settings, Help), closing
+  them all on the way, and lands on the menu at the library you were in. On the home screen it
+  puts the side panel or rows away. Home reaches JellyELEC as Kodi's context menu key, which
+  on the home screen used to ask about signing out: that's in Settings. During playback Home is
+  left alone. Help lists it.
+
+## 0.1.108
+- HT Black: Need a suggestion? in HT Black's style, restyled from Classic's Something to watch.
+  The choices take the dark focus with a ring that's blue, or lilac once the choice is picked;
+  Find three films, Play, Details and the rest take the dark focus with a blue ring; the rows'
+  names are grey capitals, and the key hints are gone (Help explains them).
+
+## 0.1.107
+- HT Black: Search in HT Black's style (mockups 9a, 9b). The keys, Space, Delete and Clear
+  and the recent searches take the dark focus with a blue ring; what's typed sits in a dark
+  field; the result rows have lilac capital headings and blue focus rings. It works as
+  Classic's does (Back from the results to the keyboard, then a letter at a time).
+
+## 0.1.106
+- HT Black: a show's seasons and episodes (mockups 8a and 8b). Down the left, the show's name,
+  years, rating, stars and number of seasons, its plot (scrolling when long) and its seasons,
+  as the home menu. Beside them, the season's episodes, each with its picture, number and
+  name, length and progress (a purple bar, or a check once watched), under the season's name,
+  episode count and how many are watched and to go. The focused episode shows its details
+  with Ends at and its plot. Right to the episodes, Left or Back to the seasons; OK opens an
+  episode's page and Play plays it.
+
+## 0.1.105
+- HT Black menu: Search's focus bar had a small stray mark at its rounded end. The smaller
+  entries' bar now has a texture made for its height.
+
 ## 0.1.104
 - HT Black: after Back from the rows to the menu, one Left opens the side panel; it took
   two, as the screen still thought focus had come from a row.

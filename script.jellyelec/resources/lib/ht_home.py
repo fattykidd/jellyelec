@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import appliance, help_screen, weather
+from resources.lib import appliance, help_screen, weather, weather_screen
 from resources.lib.formatting import spotlight_meta
 from resources.lib.home import (
     CLOSE_ACTIONS,
@@ -162,7 +162,8 @@ class HTBlackHomeWindow(HomeWindow):
             self._go_back()
             return
         if action_id == xbmcgui.ACTION_CONTEXT_MENU:
-            self._confirm_sign_out()
+            # Home on the remote (go_home.py): already home, so to the menu.
+            self._show_menu_after_home()
             return
 
         self.setProperty("weather_icon", weather.icon())
@@ -251,7 +252,9 @@ class HTBlackHomeWindow(HomeWindow):
         elif kind == "help":
             with self._covered_by_another_screen():
                 help_screen.show_help()
-        # The weather row shows the temperature now; a forecast screen is still to come.
+        elif kind == "weather":
+            with self._covered_by_another_screen():
+                weather_screen.show_weather()
 
     def _spotlight_may_change(self):
         """The fanart takes turns only while the menu has focus, at a library."""
@@ -259,12 +262,21 @@ class HTBlackHomeWindow(HomeWindow):
             return False
         return self.getFocusId() == MENU and self._bar.entry() == "library"
 
-    def onClick(self, control_id):
+    def _show_menu_after_home(self):
+        """Home: the menu, on the library you were in, with the side panel and rows put away."""
+        self._bar.focus()
+        self._show_view_for(MENU)
+        self._update_spotlight()
+        self._last_focus = MENU
+
+    def _handle_click(self, control_id):
         if control_id == PANEL:
             self._use_panel()
             return
         if control_id in ROWS_VIEW_CONTROLS:
-            super().onClick(control_id)
+            super()._handle_click(control_id)
+            if self._home_key:
+                return  # Home was pressed further in: onClick shows the menu
             # Back from a film, its details or Need a suggestion?: Kodi puts focus on the
             # menu (the screen's default) as this screen comes back, so return it here. A
             # row keeps its place (home.py's _refresh_rows selects the same poster).
@@ -274,7 +286,7 @@ class HTBlackHomeWindow(HomeWindow):
                 self._update_spotlight(control_id)
             return
         if control_id != MENU:
-            super().onClick(control_id)
+            super()._handle_click(control_id)
             self._show_view_for(self.getFocusId())
             return
         entry = self._bar.entry()

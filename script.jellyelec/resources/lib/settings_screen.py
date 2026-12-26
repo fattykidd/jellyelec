@@ -10,6 +10,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import (
+    go_home,
     addon_tools,
     appliance,
     bluetooth_screen,
@@ -180,6 +181,8 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         self.setProperty("about", f"{ADDON_NAME} {ADDON_VERSION}")
         if not self._loaded:
             self._loaded = True
@@ -189,6 +192,9 @@ class SettingsWindow(xbmcgui.WindowXMLDialog):
             self.setFocusId(SECTION_LIST)
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         focus = self.getFocusId()
         if action.getId() in CLOSE_ACTIONS:
             # Back from the settings goes to the sections; from the sections it closes.

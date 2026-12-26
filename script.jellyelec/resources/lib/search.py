@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import media_details
+from resources.lib import go_home, media_details
 from resources.lib.api import JellyfinError
 from resources.lib.formatting import (
     episode_line,
@@ -96,6 +96,8 @@ class SearchWindow(xbmcgui.WindowXML):
     # Kodi events ------------------------------------------------------------------
 
     def onInit(self):
+        if go_home.on_the_way(self):
+            return
         # onInit runs again whenever a screen opened from here closes; set up only once.
         if self._loaded:
             return
@@ -116,6 +118,9 @@ class SearchWindow(xbmcgui.WindowXML):
         self.setFocusId(KEYBOARD)
 
     def onAction(self, action):
+        if go_home.pressed(action):
+            go_home.leave(self)
+            return
         if action.getId() in CLOSE_ACTIONS:
             self._go_back()
             return

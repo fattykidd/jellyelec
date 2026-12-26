@@ -38,7 +38,8 @@ tour and how to get started.
   details and plot; Left opens the same filter menu as Classic's. A film's page has a strip of
   icons down the left (Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite,
   More) beside its poster, details, cast and plot; Right brings up More of, Cast and crew,
-  More like this and Special features. Screens it hasn't got yet
+  More like this and Special features. A show lists its seasons down the left, under its plot, with the
+  season's episodes beside them. Screens it hasn't got yet
   show in the Classic look. Inspired by DeadEyeFlint's Plex Black
   Edition skin for OpenPHT and RasPlex; none of its files are used.
 
