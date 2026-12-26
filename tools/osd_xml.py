@@ -182,7 +182,8 @@ web_seek_bar = f'''        <!-- The seek bar, Jellyfin web style: a shade up fro
 {ranges(BAR_TOP - 10, BAR_HEIGHT + 20, P.format("credits"), "jellyelec-osd-tick-credits.png", "-", "FFC88BDC")}
 {label(BAR_RIGHT + 24, BAR_TOP - 17, 180, "$INFO[Player.Duration]", "JE_Light", "FFF2F2F5", aligny="center")}
         <control type="group">
-            <visible>[Player.Seeking | Player.DisplayAfterSeek] + !String.IsEmpty({P.format("preview_name")})</visible>
+            <!-- player_controls.py fills it in while seeking, and while the seek bar has focus -->
+            <visible>!String.IsEmpty({P.format("preview_name")})</visible>
             <animation effect="fade" time="150">Visible</animation>
             <animation effect="fade" time="200">Hidden</animation>
 {chr(10).join(preview_card(slot) for slot in range(PREVIEW_SLOTS))}
@@ -399,12 +400,17 @@ name_labels += "\n" + label(560, 1018, 800, "Pause", "JE_Label", "FFF2F2F5", "Co
 
 WEB_BUTTONS_LEFT = [
     # id, icon, actions, visible
+    (212, "back30", ["Seek(-30)"], None),
     (202, "back", ["Seek(-10)"], None),
-    (210, "prevchapter", ["Action(ChapterOrBigStepBack)"], "Integer.IsGreater(Player.ChapterCount,1)"),
     (203, None, ["PlayerControl(Play)"], None),
-    (211, "nextchapter", ["Action(ChapterOrBigStepForward)"], "Integer.IsGreater(Player.ChapterCount,1)"),
-    (204, "forward", ["Seek(30)"], None),
+    (204, "forward10", ["Seek(10)"], None),
+    (213, "forward", ["Seek(30)"], None),
 ]
+# The seek bar, as a stop above the buttons: Left and Right there jump a chapter back or on,
+# and the chapter preview shows (player_controls.py).
+SEEK_STOP = 250
+CHAPTER_ACTIONS = ("Action(ChapterOrBigStepBack)", "Action(ChapterOrBigStepForward)")
+HAS_CHAPTERS = "Integer.IsGreater(Player.ChapterCount,1)"
 WEB_BUTTONS_RIGHT = [
     (201, "chapters", [REQ.format("chapters"), "Dialog.Close(videoosd)"], "Integer.IsGreater(Player.ChapterCount,1)"),
     (205, "audio", [REQ.format("audio"), "Dialog.Close(videoosd)"], None),
@@ -414,6 +420,29 @@ WEB_BUTTONS_RIGHT = [
     (207, "info", None, None),
     (208, "stop", ["PlayerControl(Stop)"], None),
 ]
+
+
+WEB_ROW_LEFT, WEB_ROW_WIDTH, WEB_GAP, WEB_BUTTON = 36, 1848, 10, 72
+SOUND_ON = "!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))"
+
+
+def web_spacers():
+    """The gap between the two halves: as wide as leaves the right half ending at the row's
+    right edge. Chapters and Sound come and go, so there's a spacer for each case."""
+    out = []
+    for chapters in (True, False):
+        for sound in (True, False):
+            right = 4 + chapters + sound
+            used = (len(WEB_BUTTONS_LEFT) + right) * WEB_BUTTON + (len(WEB_BUTTONS_LEFT) + right) * WEB_GAP
+            width = WEB_ROW_WIDTH - used
+            condition = f"{'' if chapters else '!'}{HAS_CHAPTERS} + {'' if sound else '!'}[{SOUND_ON}]"
+            out.append(f'''            <control type="image">
+                <width>{width}</width>
+                <height>{WEB_BUTTON}</height>
+                <texture>-</texture>
+                <visible>{condition}</visible>
+            </control>''')
+    return "\n".join(out)
 
 
 def web_button(cid, icon, actions, visible, on_icon=None, selected=None):
@@ -524,7 +553,17 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
             <texture flipy="true">jellyelec-fade-bottom.png</texture>
             <colordiffuse>BFFFFFFF</colordiffuse>
         </control>
-{label(48, 32, 1300, f"$INFO[{P.format('title')}]$INFO[{P.format('subtitle')},[COLOR FFB7B9C6]  ·  ,[/COLOR]]", "JE_LightLarge", "FFF2F2F5", f"{NO_CINEMA}", aligny="center", height=56)}
+        <!-- The clear logo, or the title when there's none -->
+        <control type="image">
+            <left>48</left>
+            <top>28</top>
+            <width>560</width>
+            <height>110</height>
+            <aspectratio align="left" aligny="top">keep</aspectratio>
+            <texture background="true">$INFO[{P.format("logo")}]</texture>
+            <visible>{has_logo} + {NO_CINEMA}</visible>
+        </control>
+{label(48, 32, 1300, f"$INFO[{P.format('title')}]$INFO[{P.format('subtitle')},[COLOR FFB7B9C6]  ·  ,[/COLOR]]", "JE_LightLarge", "FFF2F2F5", f"{no_logo} + {NO_CINEMA}", aligny="center", height=56)}
 {label(1460, 32, 412, "$INFO[System.Time]", "JE_LightLarge", "FFF2F2F5", align="right", aligny="center", height=56)}
         </control>
 
@@ -628,38 +667,47 @@ osd = f'''<?xml version="1.0" encoding="UTF-8"?>
              on the left; the rest on the right -->
         <control type="group">
             <visible>{WEB}</visible>
+        <!-- One row for all of them (Kodi moves focus reliably only within a row): the left
+             half, a spacer as wide as the right half leaves room for, then the right half, so
+             it ends at the right edge whichever buttons show. Ends at sits after the left half. -->
         <control type="grouplist" id="200">
-            <left>36</left>
+            <left>{WEB_ROW_LEFT}</left>
             <top>984</top>
-            <width>1000</width>
+            <width>{WEB_ROW_WIDTH}</width>
             <height>72</height>
             <orientation>horizontal</orientation>
-            <itemgap>10</itemgap>
-            <onright>230</onright>
-            <onup condition="{CINEMA}">130</onup>
-            <onup condition="{NO_CINEMA}">120</onup>
+            <itemgap>{WEB_GAP}</itemgap>
+            <onup>{SEEK_STOP}</onup>
 {web_buttons(WEB_BUTTONS_LEFT)}
-            <control type="label">
-                <width>auto</width>
-                <height>72</height>
-                <aligny>center</aligny>
-                <font>JE_Light</font>
-                <textcolor>FFD5D6DE</textcolor>
-                <label>$INFO[Player.FinishTime,      Ends at ,]</label>
-            </control>
-        </control>
-        <control type="grouplist" id="230">
-            <left>1040</left>
-            <top>984</top>
-            <width>844</width>
-            <height>72</height>
-            <orientation>horizontal</orientation>
-            <align>right</align>
-            <itemgap>10</itemgap>
-            <onleft>200</onleft>
-            <onup condition="{CINEMA}">130</onup>
-            <onup condition="{NO_CINEMA}">120</onup>
+{web_spacers()}
 {web_buttons(WEB_BUTTONS_RIGHT)}
+        </control>
+{label(WEB_ROW_LEFT + 5 * (72 + WEB_GAP) + 24, 984, 500, "$INFO[Player.FinishTime,Ends at ,]", "JE_Light", "FFD5D6DE", aligny="center", height=72)}
+
+        <!-- The seek bar as a stop (Up from the buttons): an unseen button over it. Left and
+             Right jump a chapter; a soft glow shows it has focus. Up goes on to Skip
+             intro or the Cinema mode buttons, when they're there. -->
+        <control type="image">
+            <left>176</left>
+            <top>936</top>
+            <width>1568</width>
+            <height>52</height>
+            <texture border="26" colordiffuse="2E00A4DC">jellyelec-pill.png</texture>
+            <visible>Control.HasFocus({SEEK_STOP})</visible>
+        </control>
+        <control type="button" id="{SEEK_STOP}">
+            <left>200</left>
+            <top>944</top>
+            <width>1520</width>
+            <height>36</height>
+            <texturefocus>-</texturefocus>
+            <texturenofocus>-</texturenofocus>
+            <label></label>
+            <onleft>{CHAPTER_ACTIONS[0]}</onleft>
+            <onright>{CHAPTER_ACTIONS[1]}</onright>
+            <ondown>203</ondown>
+            <onup condition="{CINEMA}">130</onup>
+            <onup condition="!{CINEMA} + !String.IsEmpty({P.format("skip_intro")})">120</onup>
         </control>
         </control>
 

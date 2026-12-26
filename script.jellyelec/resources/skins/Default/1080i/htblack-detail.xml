@@ -49,15 +49,15 @@
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-osd-play.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-play.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="D9D5D6DE">jellyelec-osd-play.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-osd-play.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-play.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-osd-play.png</textureradiooffnofocus>
                 <visible>!String.IsEmpty(Window.Property(play_label))</visible>
             </control>
@@ -65,15 +65,15 @@
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-ht-cinema.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-ht-cinema.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="D9D5D6DE">jellyelec-ht-cinema.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-ht-cinema.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-ht-cinema.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-ht-cinema.png</textureradiooffnofocus>
                 <visible>!String.IsEmpty(Window.Property(cinema_label))</visible>
             </control>
@@ -81,15 +81,15 @@
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-ht-trailer.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-ht-trailer.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="D9D5D6DE">jellyelec-ht-trailer.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-ht-trailer.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-ht-trailer.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-ht-trailer.png</textureradiooffnofocus>
                 <visible>!String.IsEmpty(Window.Property(trailer_label))</visible>
             </control>
@@ -97,15 +97,15 @@
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-ht-tracks.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-ht-tracks.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="D9D5D6DE">jellyelec-ht-tracks.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-ht-tracks.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-ht-tracks.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-ht-tracks.png</textureradiooffnofocus>
                 <visible>!String.IsEmpty(Window.Property(tracks_label))</visible>
             </control>
@@ -113,45 +113,45 @@
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-icon-check-on.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-icon-check-on.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="FF00A4DC">jellyelec-icon-check-on.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-icon-check.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-icon-check.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-icon-check.png</textureradiooffnofocus>
             </control>
             <control type="radiobutton" id="306">
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-icon-heart-on.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-icon-heart-on.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="FFE0457B">jellyelec-icon-heart-on.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-icon-heart.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-icon-heart.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-icon-heart.png</textureradiooffnofocus>
             </control>
             <control type="radiobutton" id="340">
                 <width>64</width>
                 <height>64</height>
                 <label></label>
-                <texturefocus border="32" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
                 <texturenofocus>-</texturenofocus>
                 <radioposx>16</radioposx>
                 <radioposy>16</radioposy>
                 <radiowidth>32</radiowidth>
                 <radioheight>32</radioheight>
-                <textureradioonfocus colordiffuse="FFFFFFFF">jellyelec-ht-more.png</textureradioonfocus>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-ht-more.png</textureradioonfocus>
                 <textureradioonnofocus colordiffuse="D9D5D6DE">jellyelec-ht-more.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FFFFFFFF">jellyelec-ht-more.png</textureradioofffocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-ht-more.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="D9D5D6DE">jellyelec-ht-more.png</textureradiooffnofocus>
             </control>
         </control>
@@ -549,9 +549,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_genre_1)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_genre_1))</visible>
             </control>
@@ -563,9 +563,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_genre_2)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_genre_2))</visible>
             </control>
@@ -577,9 +577,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_genre_3)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_genre_3))</visible>
             </control>
@@ -591,9 +591,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_genre_4)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_genre_4))</visible>
             </control>
@@ -605,9 +605,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_studio)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_studio))</visible>
             </control>
@@ -619,9 +619,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_director_1)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_director_1))</visible>
             </control>
@@ -633,9 +633,9 @@
                 <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFD5D6DE</textcolor>
-                <focusedcolor>FFFFFFFF</focusedcolor>
+                <focusedcolor>FF00A4DC</focusedcolor>
                 <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-                <texturefocus border="20" colordiffuse="FF00A4DC">jellyelec-pill.png</texturefocus>
+                <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
                 <label>$INFO[Window.Property(detail_director_2)]</label>
                 <visible>!String.IsEmpty(Window.Property(detail_director_2))</visible>
             </control>

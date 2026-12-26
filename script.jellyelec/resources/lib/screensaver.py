@@ -184,6 +184,8 @@ def show(client, style, paused):
     """Show the screensaver until it's woken or closes by itself. True if a key woke it."""
     home = xbmcgui.Window(HOME_WINDOW_ID)
     home.setProperty(SHOWING_PROPERTY, "true")
+    # A paused film's OSD, if it was left open, would show through: it closes first.
+    xbmc.executebuiltin("Dialog.Close(videoosd)")
     try:
         window = ScreensaverWindow(*screen("jellyelec-screensaver.xml"))
         window.client = client

@@ -6,8 +6,9 @@ Both styles are in the skin's OSD and seek bar (VideoOSD.xml and DialogSeekBar.x
 tools/osd_xml.py); a property on Kodi's home window says which shows. Live TV always has the
 JellyELEC style.
 
-The Jellyfin web style's seek bar marks where the credits start, and while seeking shows the
-chapter it will land in, with its picture from Jellyfin, near that spot on the bar. The skin
+The Jellyfin web style's seek bar marks where the credits start, and while seeking (or while
+it has focus on the OSD, where Left and Right jump a chapter) shows the chapter it will land in,
+with its picture from Jellyfin, near that spot on the bar. The skin
 can't place a card by a number, so it has PREVIEW_SLOTS cards along the bar and shows the one
 whose number is in a property.
 """
@@ -34,6 +35,11 @@ WEB = "web"
 CREDITS = "credits"
 PREVIEW = ("preview_slot", "preview_image", "preview_name", "preview_time")
 NAMES = (WEB, CREDITS) + PREVIEW
+
+# When the chapter preview shows: while seeking, just after a seek or a chapter jump, and while
+# the seek bar has focus on the OSD (its unseen button, 250 in VideoOSD.xml).
+PREVIEW_WANTED = ("Player.Seeking | Player.DisplayAfterSeek"
+                  " | [Window.IsVisible(videoosd) + Control.HasFocus(250)]")
 
 # Places along the bar the chapter preview can show at (DialogSeekBar.xml has a card for each).
 PREVIEW_SLOTS = 11
@@ -76,7 +82,7 @@ class SeekBarExtras:
         if not self._web:
             return
         self._show_credits(total, credits)
-        if xbmc.getCondVisibility("Player.Seeking | Player.DisplayAfterSeek"):
+        if xbmc.getCondVisibility(PREVIEW_WANTED):
             self._show_preview(total)
         elif self._slot is not None:
             self._slot = None

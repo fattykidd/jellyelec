@@ -227,19 +227,8 @@ def ht_detail_icons():
 
 
 def web_osd_textures():
-    """The Jellyfin web style player controls: previous and next chapter icons, the focused
-    button's dark circle (its icon turns blue), and the chapter and credits marks on the bar."""
-    def previous_chapter(draw, u):
-        draw.polygon([(11 * u, 6 * u), (11 * u, 18 * u), (3 * u, 12 * u)], fill=WHITE)
-        draw.polygon([(21 * u, 6 * u), (21 * u, 18 * u), (13 * u, 12 * u)], fill=WHITE)
-
-    def next_chapter(draw, u):
-        draw.polygon([(3 * u, 6 * u), (3 * u, 18 * u), (11 * u, 12 * u)], fill=WHITE)
-        draw.polygon([(13 * u, 6 * u), (13 * u, 18 * u), (21 * u, 12 * u)], fill=WHITE)
-
-    for name, paint in (("prevchapter", previous_chapter), ("nextchapter", next_chapter)):
-        save(smooth(96, 96, lambda draw, s, paint=paint: paint(draw, 96 * s / 24)), f"jellyelec-osd-{name}.png")
-
+    """The Jellyfin web style player controls: the focused button's dark circle (its icon
+    turns blue), and the chapter and credits marks on the bar."""
     def focus_circle(draw, s):
         draw.ellipse((2 * s, 2 * s, 94 * s - 1, 94 * s - 1), fill=(0, 0, 0, 170))
         draw.ellipse((2 * s, 2 * s, 94 * s - 1, 94 * s - 1), outline=(0, 164, 220, 110), width=2 * s)
@@ -253,6 +242,16 @@ def web_osd_textures():
     credits = Image.new("RGBA", (6, 32), (255, 255, 255, 0))
     ImageDraw.Draw(credits).rectangle((1, 0, 4, 31), fill=WHITE)
     save(credits, "jellyelec-osd-tick-credits.png")
+
+
+def dark_focus(size, radius):
+    """HT Black's focus, as the Jellyfin web style OSD's: a dark fill inside a thin blue ring.
+    For buttons and list rows, stretched with a border of the radius."""
+    def paint(draw, s):
+        box = (0, 0, size * s - 1, size * s - 1)
+        draw.rounded_rectangle(box, radius=radius * s, fill=(0, 0, 0, 170))
+        draw.rounded_rectangle(box, radius=radius * s, outline=(0, 164, 220, 150), width=2 * s)
+    return smooth(size, size, paint)
 
 
 def osd_icons():
@@ -323,7 +322,7 @@ def osd_icons():
 
     icons = {
         "play": play, "pause": pause, "stop": stop, "back": skip(10, False), "forward": skip(30, True),
-        "back30": skip(30, False), "live": live,
+        "back30": skip(30, False), "forward10": skip(10, True), "live": live,
         "chapters": chapters, "audio": audio, "subtitles": subtitles, "info": info, "sound": sound,
     }
     for name, draw_icon in icons.items():
@@ -480,6 +479,8 @@ def main():
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
     ht_detail_icons()
     web_osd_textures()
+    save(dark_focus(64, 32), "jellyelec-focus-pill.png")
+    save(dark_focus(64, 16), "jellyelec-focus-box.png")
     start_card()
     sound_view()
     weather_icons()

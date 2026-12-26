@@ -3038,7 +3038,8 @@
             <label>$INFO[Player.Duration]</label>
         </control>
         <control type="group">
-            <visible>[Player.Seeking | Player.DisplayAfterSeek] + !String.IsEmpty(Window(Home).Property(script.jellyelec.osd_preview_name))</visible>
+            <!-- player_controls.py fills it in while seeking, and while the seek bar has focus -->
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_preview_name))</visible>
             <animation effect="fade" time="150">Visible</animation>
             <animation effect="fade" time="200">Hidden</animation>
         <control type="group">

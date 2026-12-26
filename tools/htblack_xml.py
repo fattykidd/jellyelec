@@ -69,24 +69,26 @@ def classic_rows():
 
 def menu_item(focused):
     """One entry in the menu: a library in big thin capitals, or (smaller) one of the extras."""
+    # The focused entry: HT Black's focus (a dark fill in a thin blue ring, the name in blue),
+    # running in from off the left edge, so only its right end is rounded.
     bar = f'''                <control type="image">
-                    <left>0</left>
+                    <left>-40</left>
                     <top>4</top>
-                    <width>{MENU_W - 40}</width>
+                    <width>{MENU_W}</width>
                     <height>{MENU_ROW - 8}</height>
-                    <texture colordiffuse="D900A4DC">jellyelec-white.png</texture>
+                    <texture border="32">jellyelec-focus-pill.png</texture>
                     <visible>Control.HasFocus(300) + !{EXTRA}</visible>
                 </control>
                 <control type="image">
-                    <left>0</left>
+                    <left>-40</left>
                     <top>4</top>
-                    <width>{MENU_W - 40}</width>
+                    <width>{MENU_W}</width>
                     <height>{EXTRA_ROW - 8}</height>
-                    <texture colordiffuse="D900A4DC">jellyelec-white.png</texture>
+                    <texture border="32">jellyelec-focus-pill.png</texture>
                     <visible>Control.HasFocus(300) + {EXTRA}</visible>
                 </control>
 ''' if focused else ""
-    colour = WHITE if focused else SOFT
+    colour = BLUE if focused else SOFT
     return f'''{bar}                <control type="label">
                     <left>80</left>
                     <top>4</top>
@@ -105,7 +107,7 @@ def menu_item(focused):
                     <height>{EXTRA_ROW - 8}</height>
                     <aligny>center</aligny>
                     <font>JE_MenuSmall</font>
-                    <textcolor>{WHITE if focused else LIGHT}</textcolor>
+                    <textcolor>{BLUE if focused else LIGHT}</textcolor>
                     <label>$INFO[ListItem.Label]</label>
                     <visible>{EXTRA}</visible>
                 </control>
@@ -548,7 +550,8 @@ DETAIL_CHIPS = ((312, "detail_genre_1"), (313, "detail_genre_2"), (314, "detail_
 
 def icon_button(control_id, texture, selected_texture, selected_colour, hide_when_empty):
     """A round icon button: a radio button whose radio texture is the icon, so Watched and
-    Favourite can show their state. The rest look the same either way."""
+    Favourite can show their state. The rest look the same either way. Focused, it sits in a
+    dark circle with its icon in blue, as on the Jellyfin web style OSD."""
     on_texture = selected_texture or texture
     on_colour = selected_colour or "D9D5D6DE"
     visible = f"\n    <visible>!String.IsEmpty(Window.Property({hide_when_empty}))</visible>" if hide_when_empty else ""
@@ -556,15 +559,15 @@ def icon_button(control_id, texture, selected_texture, selected_colour, hide_whe
     <width>{ICON_SIZE}</width>
     <height>{ICON_SIZE}</height>
     <label></label>
-    <texturefocus border="32" colordiffuse="{BLUE}">jellyelec-pill.png</texturefocus>
+    <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
     <texturenofocus>-</texturenofocus>
     <radioposx>16</radioposx>
     <radioposy>16</radioposy>
     <radiowidth>32</radiowidth>
     <radioheight>32</radioheight>
-    <textureradioonfocus colordiffuse="FFFFFFFF">{on_texture}</textureradioonfocus>
+    <textureradioonfocus colordiffuse="{BLUE}">{on_texture}</textureradioonfocus>
     <textureradioonnofocus colordiffuse="{on_colour}">{on_texture}</textureradioonnofocus>
-    <textureradioofffocus colordiffuse="FFFFFFFF">{texture}</textureradioofffocus>
+    <textureradioofffocus colordiffuse="{BLUE}">{texture}</textureradioofffocus>
     <textureradiooffnofocus colordiffuse="D9D5D6DE">{texture}</textureradiooffnofocus>{visible}
 </control>
 '''
@@ -589,9 +592,9 @@ def chip(control_id, prop):
     <aligny>center</aligny>
     <font>JE_Light</font>
     <textcolor>{SOFT}</textcolor>
-    <focusedcolor>{WHITE}</focusedcolor>
+    <focusedcolor>{BLUE}</focusedcolor>
     <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-    <texturefocus border="20" colordiffuse="{BLUE}">jellyelec-pill.png</texturefocus>
+    <texturefocus border="20">jellyelec-focus-pill.png</texturefocus>
     <label>$INFO[Window.Property({prop})]</label>
     <visible>!String.IsEmpty(Window.Property({prop}))</visible>
 </control>
@@ -788,7 +791,42 @@ def detail():
 '''
 
 
+# Pop-up lists: Classic's, with HT Black's focus ------------------------------------------
+
+def dark_focus(page):
+    """A Classic list's focused rows in HT Black's focus, as on the Jellyfin web style OSD: a
+    dark fill inside a thin blue ring (jellyelec-focus-pill.png or -box.png) in place of the
+    solid blue, with the row's name in blue. Only the focused layouts change."""
+    def restyle(match):
+        block = match.group(0)
+        block = re.sub(r'<texture border="(\d+)">jellyelec-pill\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                       r'<texture border="\1">jellyelec-focus-pill.png</texture>', block)
+        block = block.replace('<texture border="16" colordiffuse="FF00A4DC">jellyelec-box.png</texture>',
+                              '<texture border="16">jellyelec-focus-box.png</texture>')
+        # The name (the first bold label) in blue; the rest light.
+        block = block.replace("<font>JE_LabelBold</font>\n                    <textcolor>FFFFFFFF</textcolor>",
+                              f"<font>JE_LabelBold</font>\n                    <textcolor>{BLUE}</textcolor>", 1)
+        block = block.replace("<font>JE_LabelBold</font>\n                        <textcolor>FFFFFFFF</textcolor>",
+                              f"<font>JE_LabelBold</font>\n                        <textcolor>{BLUE}</textcolor>", 1)
+        block = block.replace("<textcolor>FFE6F6FC</textcolor>", f"<textcolor>{SOFT}</textcolor>")
+        block = block.replace("<colordiffuse>FFFFFFFF</colordiffuse>", f"<colordiffuse>{BLUE}</colordiffuse>")
+        return block
+    restyled = re.sub(r"<focusedlayout\b.*?</focusedlayout>", restyle, page, flags=re.S)
+    assert "jellyelec-focus-" in restyled, "no focused row found to restyle"
+    return restyled
+
+
+def ht_copy(file_name):
+    """htblack-<name>.xml: Classic's jellyelec-<name>.xml with HT Black's focus."""
+    page = (SKIN / file_name).read_text(encoding="utf-8")
+    page = page.replace("<!--", "<!--\n    HT Black's copy of " + file_name + ", made by tools/htblack_xml.py with the\n"
+                        "    focused rows restyled (dark_focus()); change the Classic file, then run that.\n", 1)
+    return dark_focus(page)
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
-print("Wrote htblack-home.xml, htblack-library.xml and htblack-detail.xml")
+for name in ("picker", "filters"):
+    (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -picker.xml and -filters.xml")

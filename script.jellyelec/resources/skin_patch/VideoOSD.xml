@@ -79,6 +79,16 @@
             <texture flipy="true">jellyelec-fade-bottom.png</texture>
             <colordiffuse>BFFFFFFF</colordiffuse>
         </control>
+        <!-- The clear logo, or the title when there's none -->
+        <control type="image">
+            <left>48</left>
+            <top>28</top>
+            <width>560</width>
+            <height>110</height>
+            <aspectratio align="left" aligny="top">keep</aspectratio>
+            <texture background="true">$INFO[Window(Home).Property(script.jellyelec.osd_logo)]</texture>
+            <visible>!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))</visible>
+        </control>
         <control type="label">
             <left>48</left>
             <top>32</top>
@@ -89,7 +99,7 @@
             <shadowcolor>E6000000</shadowcolor>
             <textcolor>FFF2F2F5</textcolor>
             <label>$INFO[Window(Home).Property(script.jellyelec.osd_title)]$INFO[Window(Home).Property(script.jellyelec.osd_subtitle),[COLOR FFB7B9C6]  ·  ,[/COLOR]]</label>
-            <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))</visible>
+            <visible>String.IsEmpty(Window(Home).Property(script.jellyelec.osd_logo)) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))</visible>
         </control>
         <control type="label">
             <left>1460</left>
@@ -537,16 +547,33 @@
              on the left; the rest on the right -->
         <control type="group">
             <visible>String.IsEqual(Window(Home).Property(script.jellyelec.osd_web),true) + String.IsEmpty(Window(Home).Property(script.jellyelec.osd_live))</visible>
+        <!-- One row for all of them (Kodi moves focus reliably only within a row): the left
+             half, a spacer as wide as the right half leaves room for, then the right half, so
+             it ends at the right edge whichever buttons show. Ends at sits after the left half. -->
         <control type="grouplist" id="200">
             <left>36</left>
             <top>984</top>
-            <width>1000</width>
+            <width>1848</width>
             <height>72</height>
             <orientation>horizontal</orientation>
             <itemgap>10</itemgap>
-            <onright>230</onright>
-            <onup condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">130</onup>
-            <onup condition="String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">120</onup>
+            <onup>250</onup>
+            <control type="radiobutton" id="212">
+                <width>72</width>
+                <height>72</height>
+                <label></label>
+                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
+                <texturenofocus>-</texturenofocus>
+                <radioposx>18</radioposx>
+                <radioposy>18</radioposy>
+                <radiowidth>36</radiowidth>
+                <radioheight>36</radioheight>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-back30.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-back30.png</textureradioonnofocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-back30.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-back30.png</textureradiooffnofocus>
+                <onclick>Seek(-30)</onclick>
+            </control>
             <control type="radiobutton" id="202">
                 <width>72</width>
                 <height>72</height>
@@ -562,23 +589,6 @@
                 <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-back.png</textureradioofffocus>
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-back.png</textureradiooffnofocus>
                 <onclick>Seek(-10)</onclick>
-            </control>
-            <control type="radiobutton" id="210">
-                <width>72</width>
-                <height>72</height>
-                <label></label>
-                <texturefocus>jellyelec-osd-web-focus.png</texturefocus>
-                <texturenofocus>-</texturenofocus>
-                <radioposx>18</radioposx>
-                <radioposy>18</radioposy>
-                <radiowidth>36</radiowidth>
-                <radioheight>36</radioheight>
-                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-prevchapter.png</textureradioonfocus>
-                <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-prevchapter.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-prevchapter.png</textureradioofffocus>
-                <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-prevchapter.png</textureradiooffnofocus>
-                <onclick>Action(ChapterOrBigStepBack)</onclick>
-                <visible>Integer.IsGreater(Player.ChapterCount,1)</visible>
             </control>
             <control type="radiobutton" id="203">
                 <width>72</width>
@@ -597,7 +607,7 @@
                 <selected>Player.Paused</selected>
                 <onclick>PlayerControl(Play)</onclick>
             </control>
-            <control type="radiobutton" id="211">
+            <control type="radiobutton" id="204">
                 <width>72</width>
                 <height>72</height>
                 <label></label>
@@ -607,14 +617,13 @@
                 <radioposy>18</radioposy>
                 <radiowidth>36</radiowidth>
                 <radioheight>36</radioheight>
-                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-nextchapter.png</textureradioonfocus>
-                <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-nextchapter.png</textureradioonnofocus>
-                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-nextchapter.png</textureradioofffocus>
-                <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-nextchapter.png</textureradiooffnofocus>
-                <onclick>Action(ChapterOrBigStepForward)</onclick>
-                <visible>Integer.IsGreater(Player.ChapterCount,1)</visible>
+                <textureradioonfocus colordiffuse="FF00A4DC">jellyelec-osd-forward10.png</textureradioonfocus>
+                <textureradioonnofocus colordiffuse="FFF2F2F5">jellyelec-osd-forward10.png</textureradioonnofocus>
+                <textureradioofffocus colordiffuse="FF00A4DC">jellyelec-osd-forward10.png</textureradioofffocus>
+                <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-forward10.png</textureradiooffnofocus>
+                <onclick>Seek(10)</onclick>
             </control>
-            <control type="radiobutton" id="204">
+            <control type="radiobutton" id="213">
                 <width>72</width>
                 <height>72</height>
                 <label></label>
@@ -630,26 +639,30 @@
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-forward.png</textureradiooffnofocus>
                 <onclick>Seek(30)</onclick>
             </control>
-            <control type="label">
-                <width>auto</width>
+            <control type="image">
+                <width>946</width>
                 <height>72</height>
-                <aligny>center</aligny>
-                <font>JE_Light</font>
-                <textcolor>FFD5D6DE</textcolor>
-                <label>$INFO[Player.FinishTime,      Ends at ,]</label>
+                <texture>-</texture>
+                <visible>Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
             </control>
-        </control>
-        <control type="grouplist" id="230">
-            <left>1040</left>
-            <top>984</top>
-            <width>844</width>
-            <height>72</height>
-            <orientation>horizontal</orientation>
-            <align>right</align>
-            <itemgap>10</itemgap>
-            <onleft>200</onleft>
-            <onup condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">130</onup>
-            <onup condition="String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">120</onup>
+            <control type="image">
+                <width>1028</width>
+                <height>72</height>
+                <texture>-</texture>
+                <visible>Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="image">
+                <width>1028</width>
+                <height>72</height>
+                <texture>-</texture>
+                <visible>!Integer.IsGreater(Player.ChapterCount,1) + [!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
+            <control type="image">
+                <width>1110</width>
+                <height>72</height>
+                <texture>-</texture>
+                <visible>!Integer.IsGreater(Player.ChapterCount,1) + ![!String.IsEmpty(Window(Home).Property(script.jellyelec.sound_enabled))]</visible>
+            </control>
             <control type="radiobutton" id="201">
                 <width>72</width>
                 <height>72</height>
@@ -755,6 +768,43 @@
                 <textureradiooffnofocus colordiffuse="FFF2F2F5">jellyelec-osd-stop.png</textureradiooffnofocus>
                 <onclick>PlayerControl(Stop)</onclick>
             </control>
+        </control>
+        <control type="label">
+            <left>470</left>
+            <top>984</top>
+            <width>500</width>
+            <height>72</height>
+            <aligny>center</aligny>
+            <font>JE_Light</font>
+            <shadowcolor>E6000000</shadowcolor>
+            <textcolor>FFD5D6DE</textcolor>
+            <label>$INFO[Player.FinishTime,Ends at ,]</label>
+        </control>
+
+        <!-- The seek bar as a stop (Up from the buttons): an unseen button over it. Left and
+             Right jump a chapter; a soft glow shows it has focus. Up goes on to Skip
+             intro or the Cinema mode buttons, when they're there. -->
+        <control type="image">
+            <left>176</left>
+            <top>936</top>
+            <width>1568</width>
+            <height>52</height>
+            <texture border="26" colordiffuse="2E00A4DC">jellyelec-pill.png</texture>
+            <visible>Control.HasFocus(250)</visible>
+        </control>
+        <control type="button" id="250">
+            <left>200</left>
+            <top>944</top>
+            <width>1520</width>
+            <height>36</height>
+            <texturefocus>-</texturefocus>
+            <texturenofocus>-</texturenofocus>
+            <label></label>
+            <onleft>Action(ChapterOrBigStepBack)</onleft>
+            <onright>Action(ChapterOrBigStepForward)</onright>
+            <ondown>203</ondown>
+            <onup condition="!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema))">130</onup>
+            <onup condition="!!String.IsEmpty(Window(Home).Property(script.jellyelec.osd_cinema)) + !String.IsEmpty(Window(Home).Property(script.jellyelec.osd_skip_intro))">120</onup>
         </control>
         </control>
 

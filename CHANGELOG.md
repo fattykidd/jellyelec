@@ -2,6 +2,29 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.96
+- HT Black takes the Jellyfin web style OSD's focus: a dark fill inside a thin blue ring,
+  with the icon or name in blue, in place of solid blue. On the film page's round icons and
+  MORE OF pills, the pop-up lists (pickers) and the filter menu. Posters and cast photos keep
+  their blue rings; Classic is unchanged.
+- The HT Black home menu's highlight takes it too (mockup 1d): a dark bar running in from the
+  left edge, rounded at its end, with the library's name in blue.
+- Jellyfin web style OSD: the buttons are one row again, with a spacer keeping the right-hand
+  ones at the right edge, as Right couldn't reach them across two rows. The help text over the
+  seek bar is gone (it sat where the chapter preview shows); the glow says it has focus.
+
+## 0.1.95
+- Jellyfin web style OSD:
+  - The clear logo along the top in place of the title (the title when there's no logo).
+  - Up from the buttons puts focus on the seek bar, which glows: Left and Right jump a
+    chapter back or on, with the chapter preview showing. Up again reaches Skip intro or the
+    Cinema mode buttons.
+  - The skip buttons are now back 30, back 10, Play/Pause, on 10 and on 30 (the previous and
+    next chapter buttons went, as the seek bar does that now).
+  - Right from the left-hand buttons reaches the right-hand ones (Chapters, Audio and the
+    rest), which it couldn't before.
+- The paused-film screensaver closes the OSD when it starts, so the two don't overlap.
+
 ## 0.1.94
 - Player controls in Jellyfin web's style (Settings › Picture and Sound › Player controls:
   Match the look, JellyELEC or Jellyfin web; Match the look gives HT Black the web style).
