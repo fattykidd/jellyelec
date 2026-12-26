@@ -1,7 +1,8 @@
 """Generates the HT Black look's screens (htblack-*.xml), beside Classic's in the same folder
 so they share its textures. So far: the home screen (htblack-home.xml), the library grid
 (htblack-library.xml), the detail page (htblack-detail.xml), a show's seasons and episodes
-(htblack-episodes.xml) and Help (htblack-help.xml).
+(htblack-episodes.xml), Search (htblack-search.xml, restyled from Classic's) and Help
+(htblack-help.xml).
 
 The home screen's rows are Classic's own (the stack of rows in jellyelec-home.xml), copied
 in with their headings restyled, so both looks fill and move through them the same way.
@@ -1299,11 +1300,56 @@ def episodes_page():
 '''
 
 
+# Search: Classic's, in HT Black's style ------------------------------------------------------
+
+def ht_search(page):
+    """htblack-search.xml from Classic's jellyelec-search.xml (tools/search_xml.py), restyled:
+    HT Black's dark focus for the keys, buttons and recent searches, a dark field for what's
+    typed, blue rings on the results, and lilac capitals for the headings (mockups 9a, 9b)."""
+    def sub(pattern, replacement, text, count=0):
+        changed, made = re.subn(pattern, replacement, text, count=count, flags=re.S)
+        assert made, f"nothing matched {pattern!r}"
+        return changed
+
+    page = page.replace("<!--", "<!--\n    HT Black's copy of jellyelec-search.xml, made by tools/htblack_xml.py (ht_search());\n"
+                        "    change tools/search_xml.py, then run both.\n", 1)
+    page = sub(r"<backgroundcolor>0xFF0B0C11</backgroundcolor>", "<backgroundcolor>0xFF07080C</backgroundcolor>", page)
+    # The title, as HT Black's small capitals.
+    page = sub(r"<font>JE_TitleSmall</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>Search</label>",
+               rf"<font>JE_LabelBold</font>\1<textcolor>{MUTED}</textcolor>\2<label>SEARCH</label>", page, 1)
+    # What's typed: in a dark field with a thin blue ring.
+    page = sub(r'<texture border="32">jellyelec-pill\.png</texture>(\s*)<colordiffuse>1AFFFFFF</colordiffuse>',
+               r'<texture border="32">jellyelec-focus-pill.png</texture>', page, 1)
+    # The keys' and recent searches' focus.
+    def dark(match):
+        block = match.group(0)
+        if "Control.HasFocus(800)" not in block and "Control.HasFocus(820)" not in block:
+            return block
+        block = re.sub(r'<texture border="(\d+)">jellyelec-pill\.png</texture>(\s*)<colordiffuse>FF00A4DC</colordiffuse>',
+                       r'<texture border="\1">jellyelec-focus-pill.png</texture>', block)
+        return block.replace("<textcolor>FFFFFFFF</textcolor>", f"<textcolor>{BLUE}</textcolor>")
+    page = re.sub(r"<focusedlayout\b.*?</focusedlayout>", dark, page, flags=re.S)
+    # Space, Delete and Clear.
+    page = sub(r'<focusedcolor>FFFFFFFF</focusedcolor>(\s*)<texturefocus border="28" colordiffuse="FF00A4DC">jellyelec-pill\.png</texturefocus>',
+               rf'<focusedcolor>{BLUE}</focusedcolor>\1<texturefocus border="28">jellyelec-focus-pill.png</texturefocus>', page)
+    # The results' focus rings in blue, as the rest of HT Black's.
+    page = sub(r"(jellyelec-ring(?:-round)?\.png</texture>\s*)<colordiffuse>FFAA5CC3</colordiffuse>",
+               rf"\1<colordiffuse>{BLUE}</colordiffuse>", page)
+    # Headings: lilac capitals, the count after them as it was.
+    page = sub(r"<font>JE_Heading</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>([A-Za-z ]+)(\$INFO\[[^<]*)?</label>",
+               lambda m: (f"<font>JE_LabelBold</font>{m.group(1)}<textcolor>{LILAC}</textcolor>{m.group(2)}"
+                          f"<label>{m.group(3).upper()}{m.group(4) or ''}</label>"), page)
+    page = sub(r"<label>Recent</label>", "<label>RECENT</label>", page, 1)
+    return page
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
 (SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
 (SKIN / "htblack-help.xml").write_text(help_page(), encoding="utf-8")
 (SKIN / "htblack-episodes.xml").write_text(episodes_page(), encoding="utf-8")
+(SKIN / "htblack-search.xml").write_text(ht_search((SKIN / "jellyelec-search.xml").read_text(encoding="utf-8")),
+                                         encoding="utf-8")
 for name in ("picker", "filters"):
     (SKIN / f"htblack-{name}.xml").write_text(ht_copy(f"jellyelec-{name}.xml"), encoding="utf-8")
-print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -help.xml, -picker.xml and -filters.xml")
+print("Wrote htblack-home.xml, -library.xml, -detail.xml, -episodes.xml, -search.xml, -help.xml, -picker.xml and -filters.xml")

@@ -2,6 +2,12 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.107
+- HT Black: Search in HT Black's style (mockups 9a, 9b). The keys, Space, Delete and Clear
+  and the recent searches take the dark focus with a blue ring; what's typed sits in a dark
+  field; the result rows have lilac capital headings and blue focus rings. It works as
+  Classic's does (Back from the results to the keyboard, then a letter at a time).
+
 ## 0.1.106
 - HT Black: a show's seasons and episodes (mockups 8a and 8b). Down the left, the show's name,
   years, rating, stars and number of seasons, its plot (scrolling when long) and its seasons,
