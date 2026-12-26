@@ -68,18 +68,31 @@
                 <shadowcolor>B3000000</shadowcolor>
                 <label>$INFO[Container(500).ListItem.Property(genres)]</label>
             </control>
-            <control type="textbox">
+            <control type="label">
                 <left>40</left>
                 <top>444</top>
                 <width>480</width>
-                <height>70</height>
+                <height>36</height>
+                <align>left</align>
+                <aligny>center</aligny>
                 <font>JE_Light</font>
                 <textcolor>FFB7B9C6</textcolor>
-                <label>$INFO[Container(500).ListItem.Property(meta)]$INFO[Window.Property(focused_ends),  ·  ,]</label>
+                <label>$INFO[Container(500).ListItem.Property(meta)]</label>
+            </control>
+            <control type="label">
+                <left>40</left>
+                <top>482</top>
+                <width>480</width>
+                <height>36</height>
+                <align>left</align>
+                <aligny>center</aligny>
+                <font>JE_Light</font>
+                <textcolor>FFB7B9C6</textcolor>
+                <label>$INFO[Window.Property(focused_ends)]</label>
             </control>
             <control type="textbox">
                 <left>40</left>
-                <top>526</top>
+                <top>536</top>
                 <width>480</width>
                 <height>420</height>
                 <font>JE_Light</font>

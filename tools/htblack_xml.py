@@ -389,18 +389,13 @@ def library():
 '''
     panel += label(40, 346, PANEL_W - 80, 56, f"$INFO[{FOCUSED}.Label]", "JE_Menu", WHITE)
     panel += label(40, 408, PANEL_W - 80, 30, f"$INFO[{FOCUSED}.Property(genres)]", "JE_Kicker", LILAC)
+    # The details, then Ends at on its own line: together they're too long for the panel.
+    panel += label(40, 444, PANEL_W - 80, 36, f"$INFO[{FOCUSED}.Property(meta)]", "JE_Light", LIGHT, shadow=False)
+    panel += label(40, 482, PANEL_W - 80, 36, "$INFO[Window.Property(focused_ends)]", "JE_Light", LIGHT,
+                   shadow=False)
     panel += f'''<control type="textbox">
     <left>40</left>
-    <top>444</top>
-    <width>{PANEL_W - 80}</width>
-    <height>70</height>
-    <font>JE_Light</font>
-    <textcolor>{LIGHT}</textcolor>
-    <label>$INFO[{FOCUSED}.Property(meta)]$INFO[Window.Property(focused_ends),  ·  ,]</label>
-</control>
-<control type="textbox">
-    <left>40</left>
-    <top>526</top>
+    <top>536</top>
     <width>{PANEL_W - 80}</width>
     <height>420</height>
     <font>JE_Light</font>

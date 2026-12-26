@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.89
+- HT Black library: Ends at has its own line under the details, rather than wrapping onto a
+  second line that was cut off.
+
 ## 0.1.88
 - HT Black library: a wall of posters (six across, a blue ring on focus) beside a panel with
   the focused title's fanart, name, genres, details with Ends at, plot and its resolution and
