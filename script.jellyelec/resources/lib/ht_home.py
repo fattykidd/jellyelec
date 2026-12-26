@@ -18,6 +18,7 @@ Classic home screen's (home.py): this class changes how it's laid out and moved 
 
 import time
 
+import xbmc
 import xbmcgui
 
 from resources.lib import appliance, help_screen, weather
@@ -48,6 +49,10 @@ ROWS_VIEW_CONTROLS = ROWS + SPOTLIGHT_ROW + (SOMETHING_BUTTON,)
 # The menu's entries after the libraries.
 SEARCH = "search"
 EXTRAS = ((SEARCH, "SEARCH"),)
+
+# Moving focus: how many times to try, and how long to wait each time for Kodi to do it.
+FOCUS_TRIES = 10
+FOCUS_WAIT_MS = 30
 
 # Film libraries, which Need a suggestion? (Something to watch) is for.
 MOVIES = "movies"
@@ -176,14 +181,21 @@ class HTBlackHomeWindow(HomeWindow):
             return
         if focus == PANEL:
             return
-        if before == PLAY_BUTTON and focus == PLAY_BUTTON and action_id == LEFT:
+        # Left from Play and Right from Details step through the spotlight's films (the two
+        # buttons' row would otherwise just go round between them).
+        if before == PLAY_BUTTON and action_id == LEFT:
             self._step_spotlight(-1)
-            self._show_spotlight_row()
+            self._focus_surely(PLAY_BUTTON)
             return
-        if before == INFO_BUTTON and focus == INFO_BUTTON and action_id == RIGHT:
+        if before == INFO_BUTTON and action_id == RIGHT:
             self._step_spotlight(1)
-            self._show_spotlight_row()
+            self._focus_surely(PLAY_BUTTON)
             return
+        if (action_id == RIGHT and before == MENU and focus in ROWS_VIEW_CONTROLS
+                and self._bar.entry() == "library" and self.getProperty("row_spot")):
+            # Right from a library: the Spotlight first.
+            self._focus_surely(PLAY_BUTTON)
+            focus = PLAY_BUTTON
         if action_id == RIGHT and before == MENU and focus in ROWS_VIEW_CONTROLS and self._bar.entry() != "library":
             # Right from Search and the like: nothing to show beside them.
             self._move_focus(MENU)
@@ -208,6 +220,20 @@ class HTBlackHomeWindow(HomeWindow):
         else:
             view = "menu"
         self.setProperty("view", view)
+
+    def _focus_surely(self, control_id):
+        """setFocusId, checked: Kodi carries it out a moment later, and can pass it over while
+        the view is changing, so it's tried again until focus is there. A control in the rows
+        view shows that view first, as Need a suggestion? can't take focus until it shows."""
+        if control_id in ROWS_VIEW_CONTROLS:
+            self.setProperty("view", "rows")
+        for _ in range(FOCUS_TRIES):
+            self.setFocusId(control_id)
+            xbmc.sleep(FOCUS_WAIT_MS)
+            if self.getFocusId() == control_id:
+                break
+        self._moved_focus_to = control_id
+        self._show_view_for(self.getFocusId())
 
     # The side panel ------------------------------------------------------------------
 
@@ -238,6 +264,16 @@ class HTBlackHomeWindow(HomeWindow):
     def onClick(self, control_id):
         if control_id == PANEL:
             self._use_panel()
+            return
+        if control_id in ROWS_VIEW_CONTROLS:
+            super().onClick(control_id)
+            # Back from a film, its details or Need a suggestion?: Kodi puts focus on the
+            # menu (the screen's default) as this screen comes back, so return it here. A
+            # row keeps its place (home.py's _refresh_rows selects the same poster).
+            self._show_spotlight_row()
+            self._focus_surely(control_id)
+            if control_id in ROWS:
+                self._update_spotlight(control_id)
             return
         if control_id != MENU:
             super().onClick(control_id)

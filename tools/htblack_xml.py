@@ -33,7 +33,7 @@ MENU_ROW = 76
 EXTRA_ROW = 60
 
 # Where the rows sit in the rows view: two in sight, under the library's name.
-ROWS_TOP, ROWS_HEIGHT = 120, 700
+ROWS_TOP, ROWS_HEIGHT = 120, 730
 
 
 def classic_control(file_name, opening_tag):
@@ -130,7 +130,9 @@ def menu_list():
             <width>{MENU_W}</width>
             <height>820</height>
             <orientation>vertical</orientation>
-            <onright>150</onright>
+            <!-- Right: the Spotlight's Play when there's a Spotlight, otherwise the rows -->
+            <onright condition="!String.IsEmpty(Window.Property(row_spot))">131</onright>
+            <onright condition="String.IsEmpty(Window.Property(row_spot))">150</onright>
             <scrolltime tween="cubic" easing="out">200</scrolltime>
             <!-- Conditional layouts first: Kodi uses the first whose condition holds. -->
             <itemlayout width="{MENU_W}" height="{EXTRA_ROW + 28}" condition="{FIRST_EXTRA}">
@@ -201,7 +203,7 @@ def spotlight_row():
     <textcolor>{soft}</textcolor>
     <focusedcolor>{blue}</focusedcolor>
     <texturenofocus border="28" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
-    <texturefocus border="32">jellyelec-focus-pill.png</texturefocus>
+    <texturefocus border="28">jellyelec-focus-pill.png</texturefocus>
     <label>{text}</label>{moves}
     <onup>140</onup>
     <ondown>200</ondown>
@@ -215,27 +217,28 @@ def spotlight_row():
                     shadow=False)
             + '''<control type="image">
     <left>80</left>
-    <top>52</top>
-    <width>150</width>
-    <height>225</height>
+    <top>56</top>
+    <width>200</width>
+    <height>300</height>
     <aspectratio>scale</aspectratio>
     <texture background="true" diffuse="jellyelec-mask-poster.png">$INFO[Window.Property(row_spot_poster)]</texture>
 </control>
 '''
-            + label(262, 52, 1560, 56, "$INFO[Window.Property(row_spot_name)]", "JE_Menu", WHITE)
-            + label(262, 110, 1560, 36, "$INFO[Window.Property(row_spot_meta)]", "JE_Light", LIGHT)
+            + label(312, 52, 1510, 56, "$INFO[Window.Property(row_spot_name)]", "JE_Menu", WHITE)
+            + label(312, 110, 1510, 36, "$INFO[Window.Property(row_spot_meta)]", "JE_Light", LIGHT)
             + '''<control type="textbox">
-    <left>262</left>
-    <top>150</top>
-    <width>1300</width>
-    <height>60</height>
+    <left>312</left>
+    <top>152</top>
+    <width>1400</width>
+    <height>128</height>
     <font>JE_Light</font>
     <textcolor>FFD5D6DE</textcolor>
+    <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
     <label>$INFO[Window.Property(row_spot_plot)]</label>
 </control>
 <control type="grouplist">
-    <left>262</left>
-    <top>221</top>
+    <left>312</left>
+    <top>296</top>
     <width>800</width>
     <height>56</height>
     <orientation>horizontal</orientation>
@@ -244,7 +247,7 @@ def spotlight_row():
     return f'''<!-- The Spotlight (ht_home.py): the film the fanart showed, with Play and Details -->
 <control type="group">
     <width>1920</width>
-    <height>310</height>
+    <height>380</height>
     <visible>!String.IsEmpty(Window.Property(row_spot))</visible>
 {indent(body, 4)}</control>
 '''
@@ -412,12 +415,12 @@ def home():
 </control>
 '''
     rows_view += label(80, 40, 1200, 64, "$INFO[Window.Property(library_title)]", "JE_Menu", WHITE)
-    details = (label(80, 836, 1700, 48, "$INFO[Window.Property(spot_name)]$INFO[Window.Property(spot_episode),  ·  ,]",
+    details = (label(80, 860, 1700, 48, "$INFO[Window.Property(spot_name)]$INFO[Window.Property(spot_episode),  ·  ,]",
                      "JE_LightLarge", WHITE)
-               + label(80, 886, 1700, 34, "$INFO[Window.Property(spot_meta)]", "JE_LabelBold", MUTED)
+               + label(80, 910, 1700, 34, "$INFO[Window.Property(spot_meta)]", "JE_LabelBold", MUTED)
                + '''<control type="textbox">
     <left>80</left>
-    <top>928</top>
+    <top>952</top>
     <width>1500</width>
     <height>82</height>
     <font>JE_Light</font>

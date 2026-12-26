@@ -2,6 +2,29 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.102
+- HT Black: Back from a title opened from any of the rows (Random, Recently added and the
+  rest) returns to that poster in its row, with the rows showing, rather than to the menu
+  over that title's fanart.
+
+## 0.1.101
+- HT Black: Back from Need a suggestion? returns to it in the rows, rather than to the menu
+  (the button only shows with the rows, so the rows come back first).
+- Right from a library always lands on the Spotlight: the menu itself now says where Right
+  goes, rather than leaving it to the rows, which remembered Continue watching after Back.
+
+## 0.1.100
+- HT Black Spotlight row:
+  - Left on Play and Right on Details step through the spotlight's films; they only went
+    round between the two buttons.
+  - Right from a library lands on the Spotlight's Play, not Continue watching.
+  - Back from the film, its details or Need a suggestion? returns to the button you used,
+    rather than to the menu.
+  - Taller, with a bigger poster and room for four lines of plot, which scroll slowly when
+    there's more. Continue watching sits below it, where Recently added was, and the
+    focused poster's details moved down to match.
+  - The Play and Details pills were cut off at the bottom.
+
 ## 0.1.99
 - HT Black home, tidied (mockups 7a to 7e):
   - The menu is your libraries and Search. Left opens a side panel with Settings, the
