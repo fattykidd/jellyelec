@@ -1,6 +1,6 @@
 """Generates the HT Black look's screens (htblack-*.xml), beside Classic's in the same folder
-so they share its textures. So far: the home screen (htblack-home.xml) and the library grid
-(htblack-library.xml).
+so they share its textures. So far: the home screen (htblack-home.xml), the library grid
+(htblack-library.xml) and the detail page (htblack-detail.xml).
 
 The home screen's rows are Classic's own (the stack of rows in jellyelec-home.xml), copied
 in with their headings restyled, so both looks fill and move through them the same way.
@@ -34,27 +34,35 @@ EXTRA_ROW = 60
 ROWS_TOP, ROWS_HEIGHT = 120, 700
 
 
-def classic_rows():
-    """Classic's stack of rows (grouplist 150), adapted: two rows in view, Left to the menu,
-    Up from the first row going nowhere, headings in HT Black's capitals."""
-    page = (SKIN / "jellyelec-home.xml").read_text(encoding="utf-8")
-    start = page.index('<control type="grouplist" id="150">')
-    depth, index = 0, start
+def classic_control(file_name, opening_tag):
+    """One control from a Classic screen, everything inside it included."""
+    page = (SKIN / file_name).read_text(encoding="utf-8")
+    start = page.index(opening_tag)
+    depth = 0
     for match in re.finditer(r"<control\b|</control>", page[start:]):
         depth += 1 if match.group().startswith("<control") else -1
         if depth == 0:
-            index = start + match.end()
-            break
-    block = page[start:index]
+            return page[start:start + match.end()]
+    raise ValueError(f"{opening_tag} isn't closed in {file_name}")
+
+
+def ht_headings(block):
+    """Classic's row headings in HT Black's lilac capitals."""
+    return re.sub(r"<font>JE_Heading</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>([^<$]+)</label>",
+                  lambda m: f"<font>JE_LabelBold</font>{m.group(1)}<textcolor>{LILAC}</textcolor>"
+                            f"{m.group(2)}<label>{m.group(3).upper()}</label>", block)
+
+
+def classic_rows():
+    """Classic's stack of rows (grouplist 150), adapted: two rows in view, Left to the menu,
+    Up from the first row going nowhere, headings in HT Black's capitals."""
+    block = classic_control("jellyelec-home.xml", '<control type="grouplist" id="150">')
     block = re.sub(r"<top>730</top>(\s*)<width>1920</width>(\s*)<height>350</height>",
                    rf"<top>{ROWS_TOP}</top>\1<width>1920</width>\2<height>{ROWS_HEIGHT}</height>", block, count=1)
     block = re.sub(r"\s*<onup>131</onup>", "", block)
     block = re.sub(r'(<control type="list" id="2\d0">|<control type="list" id="205">)',
                    r"\1\n                    <onleft>300</onleft>", block)
-    # The headings: HT Black's lilac capitals.
-    block = re.sub(r"<font>JE_Heading</font>(\s*)<textcolor>FFF2F2F5</textcolor>(\s*)<label>([^<$]+)</label>",
-                   lambda m: f"<font>JE_LabelBold</font>{m.group(1)}<textcolor>{LILAC}</textcolor>"
-                             f"{m.group(2)}<label>{m.group(3).upper()}</label>", block)
+    block = ht_headings(block)
     block = block.replace("<left>96</left>", "<left>80</left>").replace("<left>84</left>", "<left>68</left>")
     return block
 
@@ -304,6 +312,37 @@ def home():
 '''
 
 
+def media_line(prefix, left, top, width):
+    """The resolution and audio, as a line of text or as badges (Settings > Media details):
+    media_details.py fills one and leaves the other empty."""
+    badges = "".join(f'''    <control type="button">
+        <width min="44" max="420">auto</width>
+        <height>36</height>
+        <textoffsetx>12</textoffsetx>
+        <align>center</align>
+        <aligny>center</aligny>
+        <font>JE_Kicker</font>
+        <textcolor>{TEXT}</textcolor>
+        <disabledcolor>{TEXT}</disabledcolor>
+        <texturenofocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturenofocus>
+        <texturefocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturefocus>
+        <enable>false</enable>
+        <label>$INFO[Window.Property({prefix}_badge_{n})]</label>
+        <visible>!String.IsEmpty(Window.Property({prefix}_badge_{n}))</visible>
+    </control>
+''' for n in range(1, 5))
+    return (label(left, top, width, 40, f"$INFO[Window.Property({prefix}_media)]", "JE_LabelBold", SOFT, shadow=False)
+            + f'''<control type="grouplist">
+    <left>{left}</left>
+    <top>{top + 2}</top>
+    <width>{width}</width>
+    <height>36</height>
+    <orientation>horizontal</orientation>
+    <itemgap>10</itemgap>
+{badges}</control>
+''')
+
+
 # The library grid ------------------------------------------------------------------------
 
 PANEL_W = 560
@@ -406,34 +445,7 @@ def library():
     <label>$INFO[{FOCUSED}.Plot]</label>
 </control>
 '''
-    # The resolution and audio, as text or badges (Settings > Media details): one is empty.
-    panel += label(40, 988, PANEL_W - 80, 40, "$INFO[Window.Property(focused_media)]", "JE_LabelBold", SOFT,
-                   shadow=False)
-    badges = "".join(f'''    <control type="button">
-        <width min="44" max="420">auto</width>
-        <height>36</height>
-        <textoffsetx>12</textoffsetx>
-        <align>center</align>
-        <aligny>center</aligny>
-        <font>JE_Kicker</font>
-        <textcolor>{TEXT}</textcolor>
-        <disabledcolor>{TEXT}</disabledcolor>
-        <texturenofocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturenofocus>
-        <texturefocus border="10" colordiffuse="99F2F2F5">jellyelec-badge.png</texturefocus>
-        <enable>false</enable>
-        <label>$INFO[Window.Property(focused_badge_{n})]</label>
-        <visible>!String.IsEmpty(Window.Property(focused_badge_{n}))</visible>
-    </control>
-''' for n in range(1, 5))
-    panel += f'''<control type="grouplist">
-    <left>40</left>
-    <top>990</top>
-    <width>{PANEL_W - 80}</width>
-    <height>36</height>
-    <orientation>horizontal</orientation>
-    <itemgap>10</itemgap>
-{badges}</control>
-'''
+    panel += media_line("focused", 40, 988, PANEL_W - 80)
     panel = f'''<control type="group">
     <visible>!String.IsEmpty({FOCUSED}.Label)</visible>
 {indent(panel, 4)}</control>
@@ -508,6 +520,275 @@ def library():
 '''
 
 
+# The detail page -------------------------------------------------------------------------
+
+INFO_VIEW = "!String.IsEqual(Window.Property(view),rows)"
+DETAIL_ROWS_VIEW = "String.IsEqual(Window.Property(view),rows)"
+STRIP_W = 104
+ICON_TOP, ICON_SIZE, ICON_GAP = 70, 64, 18
+TEXT_LEFT, TEXT_RIGHT = 820, 1824
+ROWS_LEFT = 180
+
+# The icons, top to bottom: (control ID, texture, texture once selected, colour once selected
+# and not focused, the property that hides it when empty). Watched and Favourite are toggles.
+DETAIL_ICONS = (
+    (301, "jellyelec-osd-play.png", None, None, "play_label"),
+    (330, "jellyelec-ht-cinema.png", None, None, "cinema_label"),
+    (303, "jellyelec-ht-trailer.png", None, None, "trailer_label"),
+    (309, "jellyelec-ht-tracks.png", None, None, "tracks_label"),
+    (305, "jellyelec-icon-check.png", "jellyelec-icon-check-on.png", "FF00A4DC", None),
+    (306, "jellyelec-icon-heart.png", "jellyelec-icon-heart-on.png", "FFE0457B", None),
+    (340, "jellyelec-ht-more.png", None, None, None),
+)
+# The chips under MORE OF, in the order they show: genres, the studio, the directors.
+DETAIL_CHIPS = ((312, "detail_genre_1"), (313, "detail_genre_2"), (314, "detail_genre_3"),
+                (315, "detail_genre_4"), (311, "detail_studio"), (321, "detail_director_1"),
+                (322, "detail_director_2"))
+
+
+def icon_button(control_id, texture, selected_texture, selected_colour, hide_when_empty):
+    """A round icon button: a radio button whose radio texture is the icon, so Watched and
+    Favourite can show their state. The rest look the same either way."""
+    on_texture = selected_texture or texture
+    on_colour = selected_colour or "D9D5D6DE"
+    visible = f"\n    <visible>!String.IsEmpty(Window.Property({hide_when_empty}))</visible>" if hide_when_empty else ""
+    return f'''<control type="radiobutton" id="{control_id}">
+    <width>{ICON_SIZE}</width>
+    <height>{ICON_SIZE}</height>
+    <label></label>
+    <texturefocus border="32" colordiffuse="{BLUE}">jellyelec-pill.png</texturefocus>
+    <texturenofocus>-</texturenofocus>
+    <radioposx>16</radioposx>
+    <radioposy>16</radioposy>
+    <radiowidth>32</radiowidth>
+    <radioheight>32</radioheight>
+    <textureradioonfocus colordiffuse="FFFFFFFF">{on_texture}</textureradioonfocus>
+    <textureradioonnofocus colordiffuse="{on_colour}">{on_texture}</textureradioonnofocus>
+    <textureradioofffocus colordiffuse="FFFFFFFF">{texture}</textureradioofffocus>
+    <textureradiooffnofocus colordiffuse="D9D5D6DE">{texture}</textureradiooffnofocus>{visible}
+</control>
+'''
+
+
+def heading_and_value(heading, prop, value_height=36):
+    """DIRECTOR over Brad Bird; hidden when there's nothing to say."""
+    return f'''<control type="group">
+    <width>470</width>
+    <height>{30 + value_height + 20}</height>
+    <visible>!String.IsEmpty(Window.Property({prop}))</visible>
+{indent(label(0, 0, 470, 30, heading, "JE_Kicker", MUTED, shadow=False), 4)}{indent(label(0, 30, 470, value_height, f"$INFO[Window.Property({prop})]", "JE_Light", TEXT, shadow=False), 4)}</control>
+'''
+
+
+def chip(control_id, prop):
+    return f'''<control type="button" id="{control_id}">
+    <width min="60" max="520">auto</width>
+    <height>40</height>
+    <textoffsetx>20</textoffsetx>
+    <align>center</align>
+    <aligny>center</aligny>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <focusedcolor>{WHITE}</focusedcolor>
+    <texturenofocus border="20" colordiffuse="17FFFFFF">jellyelec-pill.png</texturenofocus>
+    <texturefocus border="20" colordiffuse="{BLUE}">jellyelec-pill.png</texturefocus>
+    <label>$INFO[Window.Property({prop})]</label>
+    <visible>!String.IsEmpty(Window.Property({prop}))</visible>
+</control>
+'''
+
+
+def detail_rows():
+    """Classic's stack of rows (grouplist 450), under MORE OF: more of them in view, Left back
+    to the icons, Up from the first to the chips, headings in HT Black's capitals."""
+    block = classic_control("jellyelec-detail.xml", '<control type="grouplist" id="450">')
+    block = re.sub(r"<top>730</top>(\s*)<width>1920</width>(\s*)<height>350</height>",
+                   r"<top>170</top>\1<width>1920</width>\2<height>910</height>", block, count=1)
+    assert "<top>170</top>" in block
+    block = block.replace("<onup>300</onup>", "<onup>310</onup>")
+    block = re.sub(r'(<control type="list" id="4\d0">)', r"\1\n                    <onleft>300</onleft>", block)
+    block = block.replace("<left>96</left>", f"<left>{ROWS_LEFT}</left>")
+    block = block.replace("<left>84</left>", f"<left>{ROWS_LEFT - 12}</left>")
+    block = block.replace("<width>1836</width>", f"<width>{1920 - ROWS_LEFT + 12}</width>")
+    block = block.replace("<colordiffuse>FFAA5CC3</colordiffuse>\n                            <visible>Control.HasFocus",
+                          f"<colordiffuse>{BLUE}</colordiffuse>\n                            <visible>Control.HasFocus")
+    return ht_headings(block).replace('<control type="grouplist" id="450">',
+                                      '<control type="grouplist" id="450">\n            <onleft>300</onleft>\n'
+                                      f'            <animation effect="fade" start="100" end="0" time="150" '
+                                      f'condition="{INFO_VIEW}">Conditional</animation>', 1)
+
+
+def detail():
+    background = f'''<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>400</fadetime>
+    <texture background="true">$INFO[Window.Property(backdrop)]</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>1920</width>
+    <height>1080</height>
+    <texture colordiffuse="CC07080C">jellyelec-white.png</texture>
+</control>
+<control type="image">
+    <left>0</left>
+    <top>0</top>
+    <width>{STRIP_W}</width>
+    <height>1080</height>
+    <texture colordiffuse="9907080C">jellyelec-white.png</texture>
+</control>
+'''
+    icons = "".join(icon_button(*icon) for icon in DETAIL_ICONS)
+    strip = f'''<!-- The icons: ht_detail.py moves focus to the rows on Right -->
+<control type="grouplist" id="300">
+    <left>{(STRIP_W - ICON_SIZE) // 2}</left>
+    <top>{ICON_TOP}</top>
+    <width>{ICON_SIZE}</width>
+    <height>{len(DETAIL_ICONS) * (ICON_SIZE + ICON_GAP)}</height>
+    <orientation>vertical</orientation>
+    <itemgap>{ICON_GAP}</itemgap>
+    <animation effect="fade" start="100" end="0" time="150" condition="{DETAIL_ROWS_VIEW}">Conditional</animation>
+{indent(icons, 4)}</control>
+'''
+
+    # The details, beside the poster.
+    info = f'''<control type="image">
+    <left>180</left>
+    <top>72</top>
+    <width>560</width>
+    <height>840</height>
+    <aspectratio>scale</aspectratio>
+    <fadetime>300</fadetime>
+    <texture background="true" diffuse="jellyelec-mask-poster-large.png">$INFO[Window.Property(poster)]</texture>
+</control>
+'''
+    width = TEXT_RIGHT - TEXT_LEFT
+    info += label(TEXT_LEFT, 64, width - 180, 72, "$INFO[Window.Property(title)]", "JE_Menu", WHITE)
+    info += label(TEXT_RIGHT - 170, 64, 170, 72, "$INFO[Window.Property(year)]", "JE_Menu", WHITE, align="right")
+    info += label(TEXT_LEFT, 142, width - 300, 34, "$INFO[Window.Property(kicker)]", "JE_Label", LILAC)
+    info += label(TEXT_RIGHT - 300, 142, 300, 34, "$INFO[Window.Property(rating)]", "JE_Light", LIGHT, align="right")
+    info += label(TEXT_LEFT, 180, width, 34, "$INFO[Window.Property(ht_meta)]", "JE_Light", LIGHT)
+    left_column = (heading_and_value("DIRECTOR", "directors") + heading_and_value("WRITER", "writers")
+                   + heading_and_value("AUDIO", "audio") + heading_and_value("SUBTITLES", "subtitles"))
+    info += f'''<control type="grouplist">
+    <left>{TEXT_LEFT}</left>
+    <top>250</top>
+    <width>470</width>
+    <height>360</height>
+    <orientation>vertical</orientation>
+    <itemgap>0</itemgap>
+{indent(left_column, 4)}</control>
+<control type="group">
+    <left>{TEXT_LEFT + 530}</left>
+    <top>250</top>
+    <visible>!String.IsEmpty(Window.Property(cast))</visible>
+{indent(label(0, 0, 470, 30, "CAST", "JE_Kicker", MUTED, shadow=False), 4)}    <control type="textbox">
+        <left>0</left>
+        <top>32</top>
+        <width>{width - 530}</width>
+        <height>300</height>
+        <font>JE_Light</font>
+        <textcolor>{TEXT}</textcolor>
+        <label>$INFO[Window.Property(cast)]</label>
+    </control>
+</control>
+<control type="textbox">
+    <left>{TEXT_LEFT}</left>
+    <top>624</top>
+    <width>{width}</width>
+    <height>300</height>
+    <font>JE_Light</font>
+    <textcolor>{SOFT}</textcolor>
+    <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
+    <label>$INFO[Window.Property(plot)]</label>
+</control>
+'''
+    info += media_line("detail", 180, 990, 1000)
+    info += label(TEXT_RIGHT - 760, 990, 760, 40, "[B]RIGHT[/B]  Cast, more like this and extras", "JE_Light",
+                  MUTED, align="right", shadow=False)
+    tooltip = f'''<!-- The focused icon's name: ht_detail.py moves it beside the icon -->
+<control type="button" id="350">
+    <left>{STRIP_W}</left>
+    <top>{ICON_TOP + 10}</top>
+    <width min="40" max="700">auto</width>
+    <height>44</height>
+    <textoffsetx>18</textoffsetx>
+    <aligny>center</aligny>
+    <font>JE_Label</font>
+    <textcolor>{WHITE}</textcolor>
+    <disabledcolor>{WHITE}</disabledcolor>
+    <texturenofocus border="22" colordiffuse="F007080C">jellyelec-pill.png</texturenofocus>
+    <texturefocus border="22" colordiffuse="F007080C">jellyelec-pill.png</texturefocus>
+    <enable>false</enable>
+    <label>$INFO[Window.Property(tip)]</label>
+    <visible>!String.IsEmpty(Window.Property(tip)) + ControlGroup(300).HasFocus()</visible>
+</control>
+'''
+
+    # The rows view's top: the title, and MORE OF with its chips.
+    rows_top = (label(ROWS_LEFT, 36, 1100, 56, "$INFO[Window.Property(title)]", "JE_LightLarge", WHITE)
+                + label(TEXT_RIGHT - 700, 36, 700, 56,
+                        "$INFO[Window.Property(rows_meta),,     ][B]LEFT[/B]  Back to the icons", "JE_Light", MUTED,
+                        align="right"))
+    rows_top += label(ROWS_LEFT, 108, 130, 40, "MORE OF", "JE_Kicker", MUTED, shadow=False,
+                      visible="!String.IsEmpty(Window.Property(detail_studio)) | "
+                              "!String.IsEmpty(Window.Property(detail_genre_1)) | "
+                              "!String.IsEmpty(Window.Property(detail_director_1))")
+    chips = "".join(chip(*entry) for entry in DETAIL_CHIPS)
+
+    body = (background + strip
+            + f'''<control type="group">
+    <visible>{INFO_VIEW}</visible>
+    <animation effect="fade" time="200">Visible</animation>
+    <animation effect="fade" time="150">Hidden</animation>
+{indent(info, 4)}</control>
+''' + tooltip + f'''<control type="group">
+    <visible>{DETAIL_ROWS_VIEW}</visible>
+    <animation effect="fade" time="200">Visible</animation>
+    <animation effect="fade" time="150">Hidden</animation>
+{indent(rows_top, 4)}</control>
+<!-- MORE OF: the genres, studio and directors, each opening the titles that share it. Faded
+     rather than hidden in the details view, so focus can still reach it. -->
+<control type="grouplist" id="310">
+    <left>{ROWS_LEFT + 130}</left>
+    <top>108</top>
+    <width>{TEXT_RIGHT - ROWS_LEFT - 130}</width>
+    <height>40</height>
+    <orientation>horizontal</orientation>
+    <itemgap>12</itemgap>
+    <onleft>300</onleft>
+    <onup>300</onup>
+    <ondown>450</ondown>
+    <animation effect="fade" start="100" end="0" time="150" condition="{INFO_VIEW}">Conditional</animation>
+{indent(chips, 4)}</control>
+''')
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    JellyELEC's detail page, HT Black look. Generated by tools/htblack_xml.py; run by
+    resources/lib/ht_detail.py, which builds on detail.py.
+      300  the icons: 301 Play, 330 Cinema mode, 303 Trailer, 309 Audio and subtitles,
+           305 Watched and 306 Favourite (toggles), 340 More; 350 the tooltip beside them
+      310  MORE OF: 312-315 genres, 311 studio, 321-322 directors
+      450  the rows (Classic's, from jellyelec-detail.xml): 410 Seasons, 420 Cast and crew,
+           430 More like this, 400 Special features
+    view (info or rows) says which shows.
+-->
+<window>
+    <defaultcontrol always="true">300</defaultcontrol>
+    <backgroundcolor>0xFF07080C</backgroundcolor>
+    <controls>
+{indent(body, 8)}        {detail_rows()}
+    </controls>
+</window>
+'''
+
+
 (SKIN / "htblack-home.xml").write_text(home(), encoding="utf-8")
 (SKIN / "htblack-library.xml").write_text(library(), encoding="utf-8")
-print("Wrote htblack-home.xml and htblack-library.xml")
+(SKIN / "htblack-detail.xml").write_text(detail(), encoding="utf-8")
+print("Wrote htblack-home.xml, htblack-library.xml and htblack-detail.xml")

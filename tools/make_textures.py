@@ -194,6 +194,38 @@ def heart_icon(size, filled):
 FONTS = MEDIA.parent.parent.parent / "skin_patch" / "fonts"
 
 
+def ht_detail_icons():
+    """HT Black's film page icons, white outlines on clear (24-unit grid, as the mockup's):
+    Cinema mode (a clapperboard), Trailer (a screen with a play mark), Audio and subtitles (a
+    screen with caption lines) and More (three dots)."""
+    def line(u):
+        return round(1.8 * u)
+
+    def cinema(draw, u):
+        draw.polygon([(3.5 * u, 8.5 * u), (19.1 * u, 4.3 * u), (20 * u, 7.6 * u), (4.4 * u, 11.8 * u)],
+                     outline=WHITE, width=line(u))
+        for x in (7.2, 11.6, 16):
+            draw.line([(x * u, (7.5 - (x - 7.2) * 0.27) * u), ((x + 2.6) * u, (9.9 - (x - 7.2) * 0.27) * u)],
+                      fill=WHITE, width=line(u))
+        draw.rounded_rectangle((4 * u, 11.5 * u, 20 * u, 20 * u), radius=1.2 * u, outline=WHITE, width=line(u))
+
+    def trailer(draw, u):
+        draw.rounded_rectangle((3 * u, 5 * u, 21 * u, 19 * u), radius=2 * u, outline=WHITE, width=line(u))
+        draw.polygon([(10 * u, 9 * u), (15 * u, 12 * u), (10 * u, 15 * u)], fill=WHITE)
+
+    def tracks(draw, u):
+        draw.rounded_rectangle((3 * u, 5 * u, 21 * u, 19 * u), radius=2 * u, outline=WHITE, width=line(u))
+        for (x1, y), x2 in (((7, 15), 11), ((13, 15), 17), ((7, 11), 17)):
+            draw.line([(x1 * u, y * u), (x2 * u, y * u)], fill=WHITE, width=line(u))
+
+    def more(draw, u):
+        for x in (6, 12, 18):
+            draw.ellipse(((x - 1.8) * u, 10.2 * u, (x + 1.8) * u, 13.8 * u), fill=WHITE)
+
+    for name, paint in (("cinema", cinema), ("trailer", trailer), ("tracks", tracks), ("more", more)):
+        save(smooth(96, 96, lambda draw, s, paint=paint: paint(draw, 96 * s / 24)), f"jellyelec-ht-{name}.png")
+
+
 def osd_icons():
     """The OSD buttons' icons, white on clear, drawn on a 24-unit grid like the others."""
     from PIL import ImageFont
@@ -386,6 +418,8 @@ def main():
         (0, 0, 64 * s - 1, 36 * s - 1), radius=8 * s, outline=WHITE, width=2 * s)), "jellyelec-badge.png")
     # Rounded corners for posters, used as <texture diffuse="...">.
     save(card_mask(180, 270, 12), "jellyelec-mask-poster.png")
+    # HT Black's film page poster: big, with only slightly rounded corners.
+    save(card_mask(560, 840, 10), "jellyelec-mask-poster-large.png")
     save(card_mask(384, 216, 14), "jellyelec-mask-landscape.png")
     save(cogs_icon(96), "jellyelec-icon-settings.png")
     save(search_icon(96), "jellyelec-icon-search.png")
@@ -415,6 +449,7 @@ def main():
     save(check_circle_icon(96), "jellyelec-icon-check-on.png")
     save(heart_icon(96, filled=False), "jellyelec-icon-heart.png")
     save(heart_icon(96, filled=True), "jellyelec-icon-heart-on.png")
+    ht_detail_icons()
     start_card()
     sound_view()
     weather_icons()

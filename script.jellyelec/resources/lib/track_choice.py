@@ -114,6 +114,26 @@ def _track_option(stream):
     return parts[0], "  ·  ".join(parts[1:])
 
 
+def playing_name(item_id, source, kind):
+    """The track a title will play with, for a detail page: the one picked, or the default.
+    "English (Dolby TrueHD 7.1)"; for subtitles, "None" when none will show."""
+    streams = [stream for stream in (source or {}).get("MediaStreams") or [] if stream.get("Type") == kind]
+    index = chosen(item_id, kind)
+    if index == OFF:
+        return "None"
+    if index is not None:
+        stream = _stream(source, index)
+    else:
+        stream = next((stream for stream in streams if stream.get("IsDefault")), None)
+        if stream is None and kind == AUDIO and streams:
+            stream = streams[0]
+    if stream is None:
+        return "None" if kind == SUBTITLE else ""
+    label, detail = _track_option(stream)
+    detail = "  ·  ".join(part for part in detail.split("  ·  ") if part and part != "Default")
+    return f"{label} ({detail})" if detail else label
+
+
 def chosen(item_id, kind):
     """The stream index chosen for a title, OFF, or None if nothing was chosen."""
     return _choices.get(item_id, {}).get(kind)

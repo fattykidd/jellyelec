@@ -32,7 +32,10 @@ tour and how to get started.
   Something to watch, Search and Settings) over full-screen fanart of titles you haven't
   watched, at random; Play plays the one in the corner, OK opens the library and Right brings up its rows.
   A library is a wall of posters beside a panel with the focused title's fanart, genres,
-  details and plot; Left opens the same filter menu as Classic's. Screens it hasn't got yet
+  details and plot; Left opens the same filter menu as Classic's. A film's page has a strip of
+  icons down the left (Play, Cinema mode, Trailer, Audio and subtitles, Watched, Favourite,
+  More) beside its poster, details, cast and plot; Right brings up More of, Cast and crew,
+  More like this and Special features. Screens it hasn't got yet
   show in the Classic look. Inspired by DeadEyeFlint's Plex Black
   Edition skin for OpenPHT and RasPlex; none of its files are used.
 

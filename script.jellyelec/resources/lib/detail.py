@@ -84,7 +84,12 @@ PERSON = "person_id"
 
 def show_details(client, item_id):
     """Open the detail page for one item. Returns when the user goes back."""
-    window = DetailWindow(*screen("jellyelec-detail.xml"))
+    layout = screen("jellyelec-detail.xml")
+    if layout[0].startswith("htblack-"):
+        from resources.lib.ht_detail import HTBlackDetailWindow as window_class  # it builds on this module
+    else:
+        window_class = DetailWindow
+    window = window_class(*layout)
     window.client = client
     window.item_id = item_id
     window.doModal()

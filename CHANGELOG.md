@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.91
+- HT Black film page (also shows and episodes): a strip of round icons down the left (Play,
+  Cinema mode, Trailer, Audio and subtitles, Watched, Favourite, More), with the focused one's
+  name in a tooltip beside it. More holds From start, Version, Media info and Artwork.
+- Beside the large poster: the title and year, genres, rating, runtime with Ends at and the
+  studio, then Director, Writer, the audio and subtitles that will play, the cast and the plot
+  (scrolling when long), with the resolution and audio at the bottom.
+- Right from the icons brings up MORE OF (genres, studio and directors, each opening their
+  titles), then Seasons, Cast and crew, More like this and Special features. Left or Back
+  returns to the icons.
+
 ## 0.1.90
 - HT Black library: a plot too long for the panel scrolls up slowly after six seconds on the
   title, waits at the end and starts again from the top. Plots that fit stay still.
