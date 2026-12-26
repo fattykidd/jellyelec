@@ -2,6 +2,15 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.104
+- HT Black: after Back from the rows to the menu, one Left opens the side panel; it took
+  two, as the screen still thought focus had come from a row.
+
+## 0.1.103
+- HT Black: after Back from a title opened in a row, Right carries on along the row; it
+  jumped up to the Spotlight, taking the key for Right from the menu. Right from the menu
+  to the Spotlight is now the menu's alone (htblack-home.xml).
+
 ## 0.1.102
 - HT Black: Back from a title opened from any of the rows (Random, Recently added and the
   rest) returns to that poster in its row, with the rows showing, rather than to the menu

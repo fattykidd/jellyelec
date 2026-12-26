@@ -173,7 +173,10 @@ class HTBlackHomeWindow(HomeWindow):
                 self._use_spotlight(PLAY_BUTTON)
             self._bar.focus()
             return
-        if before == MENU and focus == MENU and action_id == LEFT:
+        if focus == MENU and action_id == LEFT:
+            # Left on the menu (the rows go round, so Left never brings focus here from them):
+            # the side panel. Not "came from the menu" as well: after Back from the rows,
+            # where focus last was can still say a row.
             self._open_panel()
             return
         if before == PANEL and action_id == RIGHT:
@@ -191,17 +194,10 @@ class HTBlackHomeWindow(HomeWindow):
             self._step_spotlight(1)
             self._focus_surely(PLAY_BUTTON)
             return
-        if (action_id == RIGHT and before == MENU and focus in ROWS_VIEW_CONTROLS
-                and self._bar.entry() == "library" and self.getProperty("row_spot")):
-            # Right from a library: the Spotlight first.
-            self._focus_surely(PLAY_BUTTON)
-            focus = PLAY_BUTTON
-        if action_id == RIGHT and before == MENU and focus in ROWS_VIEW_CONTROLS and self._bar.entry() != "library":
+        if action_id == RIGHT and focus in ROWS_VIEW_CONTROLS and self._bar.entry() != "library":
             # Right from Search and the like: nothing to show beside them.
             self._move_focus(MENU)
             focus = MENU
-        elif action_id == LEFT and before in ROWS and focus == MENU:
-            self._bar.focus()  # back to the library whose rows were showing
 
         if self._bar.follow_focus(focus):
             self._show_selected_library()
@@ -233,7 +229,9 @@ class HTBlackHomeWindow(HomeWindow):
             if self.getFocusId() == control_id:
                 break
         self._moved_focus_to = control_id
-        self._show_view_for(self.getFocusId())
+        # Where focus is now, for the next key press's "where it came from" (home.py).
+        self._last_focus = self.getFocusId()
+        self._show_view_for(self._last_focus)
 
     # The side panel ------------------------------------------------------------------
 
