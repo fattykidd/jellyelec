@@ -52,10 +52,8 @@ class HTBlackEpisodesWindow(EpisodesWindow):
         super()._load_seasons()
         bar = self.getControl(SEASON_BAR)
         count = bar.size()
-        meta = self.getProperty("series_meta")
-        if count:
-            seasons = f"{count} season{'s' if count != 1 else ''}"
-            self.setProperty("series_meta", "  ·  ".join(part for part in (meta, seasons) if part))
+        # On a line of its own: after the years, rating and score it would be cut off.
+        self.setProperty("series_seasons", f"{count} season{'s' if count != 1 else ''}" if count else "")
         # The seasons in capitals, as the home menu's entries.
         for position in range(count):
             entry = bar.getListItem(position)

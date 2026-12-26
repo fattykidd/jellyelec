@@ -2,6 +2,17 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.117
+- Watch later on the home screen shows its focus ring when it has focus. Its ring was tied
+  to Recently added's, so it lit up on the wrong row.
+- The chapter preview above the seek bar: Jellyfin now crops each chapter's picture to the
+  card's 16:9, so the rounded corners fall on the picture (they were cut off, leaving square
+  corners and a dark line along the top).
+- HT Black's show page: the number of seasons has a line of its own under the years, rating
+  and score, which ran out of room and ended in "…".
+- HT Black drops its last hints: "RIGHT Cast, more like this and extras" and "BACK Back to
+  the icons" on a title's page, and "RIGHT or BACK to close" in the side panel. Help covers them.
+
 ## 0.1.116
 - The Sound view drops its "Sound" heading: the format (Dolby TrueHD Atmos · 7.1) is the
   heading now, at the top left.

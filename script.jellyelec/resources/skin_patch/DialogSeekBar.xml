@@ -3037,7 +3037,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3085,7 +3084,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3133,7 +3131,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3181,7 +3178,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3229,7 +3225,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3277,7 +3272,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3325,7 +3319,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3373,7 +3366,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3421,7 +3413,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3469,7 +3460,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">
@@ -3517,7 +3507,6 @@
                 <top>0</top>
                 <width>420</width>
                 <height>236</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[Window(Home).Property(script.jellyelec.osd_preview_image)]</texture>
             </control>
             <control type="image">

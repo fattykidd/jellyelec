@@ -125,7 +125,6 @@ def preview_card(slot):
                 <top>0</top>
                 <width>{PREVIEW_W}</width>
                 <height>{PREVIEW_H}</height>
-                <aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="jellyelec-mask-landscape.png">$INFO[{P.format("preview_image")}]</texture>
             </control>
             <control type="image">

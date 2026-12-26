@@ -33,6 +33,7 @@ CHOICES = (MATCH_LOOK, JELLYELEC, JELLYFIN_WEB)
 PREFIX = "script.jellyelec.osd_"
 WEB = "web"
 CREDITS = "credits"
+PREVIEW_FILL = (640, 360)     # the preview card is 16:9 (420x236 on screen)
 PREVIEW = ("preview_slot", "preview_image", "preview_name", "preview_time")
 NAMES = (WEB, CREDITS) + PREVIEW
 
@@ -129,8 +130,9 @@ class SeekBarExtras:
         found = []
         for index, chapter in enumerate(chapters.jellyfin_chapters(self._client, self._data)):
             tag = chapter.get("ImageTag")
+            # Cropped to the card's 16:9, so its rounded corners fall on the picture's corners.
             picture = (self._client.image_url(self._data["Id"], f"Chapter/{index}", tag,
-                                              max_width=chapters.CHAPTER_IMAGE_WIDTH) if tag else "")
+                                              fill=PREVIEW_FILL) if tag else "")
             found.append(((chapter.get("StartPositionTicks") or 0) / TICKS_PER_SECOND,
                           chapter.get("Name") or f"Chapter {index + 1}", picture))
         return found
