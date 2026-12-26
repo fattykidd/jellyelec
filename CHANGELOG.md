@@ -2,6 +2,10 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.90
+- HT Black library: a plot too long for the panel scrolls up slowly after six seconds on the
+  title, waits at the end and starts again from the top. Plots that fit stay still.
+
 ## 0.1.89
 - HT Black library: Ends at has its own line under the details, rather than wrapping onto a
   second line that was cut off.

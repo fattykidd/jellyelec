@@ -400,6 +400,9 @@ def library():
     <height>420</height>
     <font>JE_Light</font>
     <textcolor>{SOFT}</textcolor>
+    <!-- A plot too long for the box scrolls up slowly once focus has rested on the title for
+         six seconds, waits at the end, then starts again from the top. -->
+    <autoscroll delay="6000" time="2500" repeat="4000">true</autoscroll>
     <label>$INFO[{FOCUSED}.Plot]</label>
 </control>
 '''
