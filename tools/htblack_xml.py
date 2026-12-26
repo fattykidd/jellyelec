@@ -1512,9 +1512,11 @@ def weather_page():
 # The smaller screens: Classic's, with HT Black's focus ---------------------------------------
 
 # Classic screens HT Black takes as they are but for the focus (and its background): cast
-# pages, Settings, the pop-ups and the ones during playback.
-RESTYLED = ("person", "filmography", "settings", "question", "progress", "chapters", "upnext",
-            "upnext-film", "skipintro", "keyboard", "mediainfo", "artwork", "cinema")
+# pages, Settings and the screens it opens (file browser, network, Bluetooth, Quick Connect,
+# TMDb), the pop-ups and the ones during playback.
+RESTYLED = ("person", "filmography", "settings", "files", "network", "bluetooth", "quickconnect",
+            "tmdbkey", "tmdbtitle", "question", "progress", "chapters", "upnext", "upnext-film",
+            "skipintro", "keyboard", "mediainfo", "artwork", "cinema")
 
 
 def ht_restyle(page, name):
@@ -1540,6 +1542,9 @@ def ht_restyle(page, name):
             restyled = restyled.replace("<textcolor>FFFFFFFF</textcolor>", f"<textcolor>{BLUE}</textcolor>")
         return restyled
     page = re.sub(r"<focusedlayout\b.*?</focusedlayout>", dark, page, flags=re.S)
+    # Rows whose focus is a purple ring (Settings' and the file browser's): HT Black's focus.
+    page = re.sub(r'<texture border="(\d+)">jellyelec-pill-ring\.png</texture>(\s*)<colordiffuse>FFAA5CC3</colordiffuse>',
+                  r'<texture border="\1">jellyelec-focus-pill.png</texture>', page)
     # Focus rings on posters and photos: blue, as the rest of HT Black's.
     page = re.sub(r"(jellyelec-ring(?:-round)?\.png</texture>\s*)<colordiffuse>FFAA5CC3</colordiffuse>",
                   rf"\1<colordiffuse>{BLUE}</colordiffuse>", page)

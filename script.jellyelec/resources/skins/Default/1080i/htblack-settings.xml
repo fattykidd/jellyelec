@@ -154,8 +154,7 @@
                         <top>0</top>
                         <width>1096</width>
                         <height>68</height>
-                        <texture border="32">jellyelec-pill-ring.png</texture>
-                        <colordiffuse>FFAA5CC3</colordiffuse>
+                        <texture border="32">jellyelec-focus-pill.png</texture>
                     </control>
                 </control>
                 <control type="label">

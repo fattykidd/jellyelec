@@ -2,6 +2,11 @@
 
 Every add-on version is listed from 0.0.77 on. Earlier versions are summarised by area.
 
+## 0.1.112
+- HT Black's focus also on Settings' rows (their purple ring becomes the dark focus with a
+  blue ring) and on the screens Settings opens: the file browser, network, Bluetooth, Quick
+  Connect and the TMDb ones.
+
 ## 0.1.111
 - HT Black's focus on the smaller screens: a cast member's page and filmography, Settings,
   the Yes/No questions, progress, chapters, media info, artwork, the on-screen keyboard, Up
