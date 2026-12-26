@@ -1,15 +1,15 @@
 {
-  "release": "T5",
-  "release_url": "https://github.com/pannal/CoreELEC/releases/tag/T5",
+  "release": "T5a",
+  "release_url": "https://github.com/pannal/CoreELEC/releases/tag/T5a",
   "image": {
-    "name": "Flash_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5_20261127221930-Generic.img.gz",
-    "url": "https://github.com/pannal/CoreELEC/releases/download/T5/Flash_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5_20261127221930-Generic.img.gz",
-    "sha256": "e6a19e761fbdcd6a709fccd40bd226b220a04b6afb870b67354f92712506f571"
+    "name": "Flash_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5a_20261226013659-Generic.img.gz",
+    "url": "https://github.com/pannal/CoreELEC/releases/download/T5a/Flash_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5a_20261226013659-Generic.img.gz",
+    "sha256": "61e5ea0d1a53ed29dce642e229e21f4f0583365e3d024e1232c9c73b3440d06a"
   },
   "update": {
-    "name": "Update_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5_20261127221930.tar",
-    "url": "https://github.com/pannal/CoreELEC/releases/download/T5/Update_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5_20261127221930.tar",
-    "sha256": "49de0982915c0f3ae8278226e5c666c15a909a5111ff141cea47cae8c9cbc833"
+    "name": "Update_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5a_20261226013659.tar",
+    "url": "https://github.com/pannal/CoreELEC/releases/download/T5a/Update_CoreELEC-Amlogic-ng.arm-21.3-Omega_p3i_T5a_20261226013659.tar",
+    "sha256": "640899a400e46b40c4fed034d439a4588152d76d8fbec8f2b3d883e52d63b770"
   },
   "dovi_module": "dovi.ko"
 }
